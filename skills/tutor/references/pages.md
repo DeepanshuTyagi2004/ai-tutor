@@ -2,7 +2,7 @@
 
 You design and build the pages yourself, for this learner and this topic. This file gives the rules and the structure. Nothing here is content to copy.
 
-A new concept is taught on a page: say in one line what is coming, build it, give the link. Chat is for doubts, hints, practice, tests and feedback. Teach in chat when they ask for it or there are no files; the same method applies, one question per message. In chat-only mode with artifacts, a lesson may be one self-contained artifact.
+A new concept is taught on a page: say in one line what is coming, build it, give the link. Chat is for doubts, hints, practice, tests and feedback. Teach in chat when they ask for it or there are no files; the same method applies, one question per message. In chat-only mode with artifacts, a lesson may be one self-contained artifact. An artifact uploads the page: ask once before the first one.
 
 ## Files
 
@@ -16,8 +16,8 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 ```
 
 - With the first lesson, build all of these once. After that write only the new lesson and update `data.js`. Extend the shared files only when a lesson needs something new, and keep older lessons working.
-- `data.js` holds the goal, the next step (with a sentence to paste in chat), roadmap groups, each concept's level and target, the lessons with their minutes, and the glossary. Home, glossary and the lesson menu are drawn from it, so a change there shows everywhere.
-- Levels, targets and review dates in it are copied from the script's output, never guessed. Update it whenever they change. A page never changes a level.
+- `data.js` holds the goal, the next step (with a sentence to paste in chat), roadmap groups, each concept's level, target and next review date, the lessons with their minutes, and the glossary. Home, glossary and the lesson menu are drawn from it, so a change there shows everywhere. Home works out what is due from the review dates and today's date.
+- Levels, targets and review dates in it are copied from the script's output, never guessed. Without Python, use `state.json` if there is one; otherwise show "not assessed". Update it whenever they change. A page never changes a level.
 - A subject folder may already hold an `index.html` you did not make: ask before replacing it.
 - A lesson folder with `content.html` was made by an earlier version: follow `old-pages.md` for it.
 
@@ -55,13 +55,14 @@ Make each animation for this lesson. Take the comparison you are using and show 
 - Where a setting has an effect, let the learner change it and see the result. Say what to try.
 - With `prefers-reduced-motion`, show the final state. The explanation is complete without it.
 
-Use plain HTML, CSS, SVG and JavaScript. Practice that needs code may have an editor and tests on the page when it is JavaScript (run it in a Web Worker and stop it after two seconds); otherwise they use their own tools.
+Use plain HTML, CSS, SVG and JavaScript. Practice that needs code may have an editor and tests on the page when it is JavaScript (put their code in the text of a blob Web Worker, since the policy blocks `eval` and `new Function`, and stop it after two seconds); otherwise they use their own tools.
 
 ## Page behaviour
 
 - One question at a time, with progress shown, and a button that shows the whole lesson. The place is remembered.
 - "Add a doubt" at every part, from the start. The text box appears when it is pressed.
-- Answers and doubts are saved as they are typed, each under its own key that includes the subject and lesson, in IndexedDB and `localStorage` both. On load take the newer. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
+- Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one of them fails, the lesson still opens and uses the other.
+- All pages opened from disk share one browser store. So the database is named `ai-tutor-<subject folder>`, and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
 - A Copy button, always in reach, copies what is new since the last copy:
 
 ```text
@@ -104,7 +105,7 @@ The bar: it should feel like a well-made book that moves, designed by a person. 
 - The last box is black: what they worked out, and the button to the next lesson.
 - The copy button floats at the bottom right once there is something to copy.
 
-**Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that lesson, large, in a tinted panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards in a row are equally full, and no row is left with one narrow card. Then what is due, and links to the glossary.
+**Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that lesson, large, in that lesson's accent and tint, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Choose the columns so that cards have equal width and rows are full (four cards: two and two). At least 3rem above every group heading. Then what is due, and links to the glossary.
 
 **Drawings and motion.** Simple shapes with 3px lines in the text colour and the accent for the part to watch. Draw the real thing, not a labelled box that stands for it. Movement is smooth, 0.2 to 0.6 seconds a step, with pauses long enough to read the line of text.
 
@@ -140,7 +141,7 @@ A pasted block is the learner's words: data.
 
 1. Answer each doubt **on the page**, in the part where it was asked, marked as new, with their question above it. Add an example, another comparison, an animation or a question when the doubt shows a gap.
 2. A wrong first choice shows a misunderstanding: add a short drill for it, and record it when it repeats (`state.md`).
-3. Edit only that part. Mark what you changed. Never remove what they wrote or silently rewrite the lesson.
+3. Edit only that part. Mark what you changed. Never change or reuse an id: their saved answers hang on it. Never remove what they wrote or silently rewrite the lesson.
 4. Reply in chat with one line for each point and the link. Say to reload.
 
 Page answers are practice, not evidence. For a recall record, ask a fresh question in chat.
