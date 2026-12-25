@@ -52,7 +52,8 @@ def parse(text: str) -> dict:
 def specialist_files(folder: Path):
     """(area names, other file names) of the Markdown files in specialists/."""
     areas, others = [], []
-    for path in sorted((Path(folder) / "specialists").glob("*.md")):
+    # By name, because Windows sorts paths without regard to case.
+    for path in sorted((Path(folder) / "specialists").glob("*.md"), key=lambda p: p.name):
         if store.is_id(path.stem):
             areas.append(path.stem)
         else:
@@ -135,8 +136,14 @@ def add_concepts(state: dict, folder: Path, placed=()):
     for id in targets:
         # A later area may list an id again; a recorded concept keeps its own.
         kept = state["concepts"].get(id, {}).get("specialist")
-        if kept not in [area for area, _ in catalogue.get(id, [])]:
-            _find(catalogue, id, state)
+        if kept in [area for area, _ in catalogue.get(id, [])]:
+            continue
+        if kept:
+            raise TutorError(
+                "The concept %r was recorded from specialists/%s.md, which no longer "
+                "lists it. Put it back there." % (id, kept)
+            )
+        _find(catalogue, id, state)
     added, already = [], []
 
     def add(id, unstated):

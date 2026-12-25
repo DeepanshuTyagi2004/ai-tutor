@@ -37,12 +37,12 @@ If they say they are in a real interview or assessment now, or a take-home one i
 2. Offer due reviews first (`due_now`, at most three). The learner may skip. The review of a concept under an open test waits until that test ends. Ask a fresh variation of one, unassisted. After the answer, save it to a new file, then run `review` with that file. After a hint or "just tell me" the result is `partial` or `fail`, never `pass`.
 3. Then a level test (`ai-tutor:exam`): continue one left open in `tests/`, or offer one as `state.md` says, unless its `promotion_gap` says from the next session on.
 4. Then offer once to continue an open interview record (`ai-tutor:interview`). A `to do` round in `interviews/loop.md` goes there only when they want interview practice.
-5. Otherwise continue the unfinished assignment (with work handed in or a review file: `ai-tutor:review`) or the next step in the latest session note. With neither, take the first roadmap concept that is in `available` and below level 2, then the other available ones. Teach it (`teaching.md`). Check Later areas (below) first.
+5. Otherwise continue the unfinished assignment (with work handed in or a review file: `ai-tutor:review`) or the next step in the latest session note. With neither, take the first roadmap concept that is in `available` and below level 2, then the other available ones. Teach it (`teaching.md`). Before choosing a new concept, check Later areas (below).
 6. After each meaningful step, not only at the end, update `sessions/<session id>.md`: what was done, what the learner showed, what comes next.
 
 ## Later areas
 
-Whenever you choose the next step, if `roadmap.md` has `## Later areas` and `available` is empty, or everything in it is at its target or at level 2 or more, take the next area (without Python: when `modes.md` gives no next concept). When the learner asks for a later area by name, take that one. Say what you are preparing, use `ai-tutor:specialist`, and propose its concepts. After a yes, add them to the numbered list, remove the area from Later areas, and run `roadmap apply` (`state.md`).
+Whenever you choose the next step, if `roadmap.md` has `## Later areas` and `available` is empty, or everything in it is at its target or at level 2 or more, take the next area (without Python: when `modes.md` gives no next concept). When the learner asks for a later area by name, take that one. Say what you are preparing, use `ai-tutor:specialist`, and propose its concepts. After a yes, add them to the numbered list and run `roadmap apply` (`state.md`). Remove the area from Later areas only when that has worked, so a failed run can be repeated. Without Python, change `roadmap.md` in the same way and skip the command. In chat-only mode, keep the list and its later areas in the chat.
 
 Report `warnings` from the status in plain words when they matter. Change the roadmap only after explaining why and getting a yes.
 

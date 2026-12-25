@@ -240,6 +240,8 @@ def test_an_existing_concept_whose_specialist_lost_it_is_refused(planned):
     apply(planned)
     specialist(planned, "data", [("sharding", "none")])
     assert "caching" in refused(planned)
+    specialist(planned, "queues", [("caching", "none")])  # another area has it now
+    assert "specialists/data.md" in refused(planned)
 
 
 @pytest.mark.parametrize(

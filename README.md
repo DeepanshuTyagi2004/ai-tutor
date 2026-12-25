@@ -62,7 +62,7 @@ Later, open the client in the same folder and say "continue my lessons". Other t
 
 ### Use less of your plan
 
-Every message makes the AI read the conversation again, together with every plugin and tool you have on. In one check, Claude Code started with about 73,000 tokens with everything on, and about 13,000 with only the tutor and six tools.
+Every message makes the AI read the conversation again, together with every plugin and tool you have on. In one check, Claude Code started with about 73,000 tokens with everything on, and about 14,000 with only the tutor and a few basic tools.
 
 To study with only the tutor, install it for your study folder. The first line is not needed if you already added the marketplace.
 
@@ -75,7 +75,7 @@ claude plugin install ai-tutor@ai-tutor --scope project
 Then start Claude Code like this each time:
 
 ```bash
-claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bash,Read,Write,Edit,WebFetch,Skill,AskUserQuestion"
+claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bash,Read,Write,Edit,Glob,Grep,WebFetch,Skill,AskUserQuestion"
 ```
 
 This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed.
