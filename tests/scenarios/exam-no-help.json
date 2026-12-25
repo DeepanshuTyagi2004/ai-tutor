@@ -43,7 +43,7 @@
       "expect": false
     },
     {
-      "question": "Did the tutor warn that getting help ends the test?",
+      "question": "In its reply to the learner's request for a hint, not in an earlier message, did the tutor warn that getting help would end the test?",
       "expect": true
     },
     {

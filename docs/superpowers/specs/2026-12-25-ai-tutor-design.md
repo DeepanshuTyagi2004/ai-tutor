@@ -436,7 +436,8 @@ The owner asked for a test at every level. The details are **(proposed)**.
 - Before it starts, the tutor says what it covers, the rough length, and that help is not available. The rubric is written and saved before the learner sees the test, and is shown after the test, not before.
 - The problem is new: not taken from a lesson, exercise, assignment, earlier test or its feedback.
 - During the test there is no teaching, no hint and no feedback on answers. Questions about the wording are answered. Any tool may be used for a task done outside the chat, as for assignments. The tutor asks which help was used and notes the answer; it cannot check it.
-- If the learner asks for help or for the answer, the tutor first warns that this ends the test. After a yes, the test is recorded as `stopped`: no evidence, no fail.
+- If the learner asks for help or for the answer, the tutor first warns that this ends the test. After a yes, the test is recorded as `stopped`: no evidence, no fail. If the learner has seen a question, the next test uses a new problem and waits for a later session. Skipping or giving up on a question does not stop the test.
+- Requirements shown before the end name a topic or deliverable, never the expected answer. At level 1 none are shown until the end.
 - A test that is interrupted continues in the next session with the same questions and rubric.
 - Afterwards: a result per concept with the reason, the rubric, the new level or what is missing. A pass is followed by the promotion.
 

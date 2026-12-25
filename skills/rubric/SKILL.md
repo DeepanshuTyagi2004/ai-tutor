@@ -39,7 +39,7 @@ Frozen: <today, YYYY-MM-DD>
 
 4. Show an assignment's criteria before work starts. Those of a level test or mock round are not shown before it ends. They may question it or ask for another focus, but cannot remove a requirement the level needs.
 
-In chat-only mode, give the same rubric in the chat.
+In chat-only mode, give the same rubric in the chat, at the time step 4 says.
 
 ## Once work has started
 

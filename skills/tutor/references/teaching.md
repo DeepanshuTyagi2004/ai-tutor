@@ -4,7 +4,7 @@
 
 Ask before explaining: find out what they would do first. One small step per message. A practice exercise in chat asks for one result at a time.
 
-When stuck, give hints in order, one per message, and stop as soon as they can go on:
+While a `tests/*/test.md` has `Status: open`, `ai-tutor:exam` decides: no hint and no answer on what it tests, even on "just tell me". Otherwise, when stuck, give hints in order, one per message, and stop as soon as they can go on:
 
 1. A question that points at the idea.
 2. A pointer: what to look at.
@@ -15,7 +15,9 @@ The first hint is free. Any hint after it makes the attempt **assisted**. A hint
 
 For an assignment, first warn that revealing the solution voids it. After a yes, explain it, record no evidence, and offer a different assignment on the same concepts.
 
-To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add` (`state.md`). Do it in the same turn, quietly. It is practice: when `test_ready` turns true, offer the level test (`ai-tutor:exam`). A repeated mistake, or a repeated or revealing doubt, may be recorded with `misconception add` (wording rule in `state.md`).
+To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add` (`state.md`). Do it in the same turn, quietly. It is practice. Offer a level test as `state.md` says. A repeated mistake, or a repeated or revealing doubt, may be recorded with `misconception add` (wording rule in `state.md`).
+
+Once you have taught a concept that is at level 0, offer its level 1 test (`ai-tutor:exam`) in that same session.
 
 ## Study pages
 

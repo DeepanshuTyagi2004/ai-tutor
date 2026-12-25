@@ -48,9 +48,9 @@ Save the whole review first: this attempt's file is the `--source`. Use this con
 On a resubmission, record only the concepts that had not passed before.
 
 1. Each of those concepts: `evidence add <id> --kind assignment --level <Level in brief.md> --result <result> --source assignments/<folder>/<this attempt's review file>`.
-2. Each of those concepts whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags. A concept that did not pass gets no defence pass: you have just shown them the problem.
+2. Each of those concepts whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags, without `--level`. A concept that did not pass gets no defence pass: you have just shown them the problem.
 3. `promote` each concept as `state.md` says while its `promotion_gap` is empty.
-4. Tell them in plain words the level and what comes next, from `promotion_gap`: an assignment is practice. When `test_ready` is true, offer the level test (`ai-tutor:exam`).
+4. Tell them in plain words the level and what comes next, from `promotion_gap`: an assignment is practice. Offer the level test (`ai-tutor:exam`) as `state.md` says.
 
 ## 7. Disputes and repeats
 

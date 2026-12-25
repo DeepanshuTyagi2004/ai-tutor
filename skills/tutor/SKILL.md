@@ -33,9 +33,9 @@ If they say they are in a real interview or assessment now, or a take-home one i
 
 ## Resume
 
-1. Read `profile.md`, `roadmap.md` and the latest `sessions/` note, and look in `interviews/` for a record with `Status: open`. Run `session new`, then `status`. Where `promotion_gap` is already empty, `promote` and tell them.
-2. Offer due reviews first (`due_now`, at most three). The learner may skip. Ask a fresh variation of one, unassisted. After the answer, save it to a new file, then run `review` with that file. After a hint or "just tell me" the result is `partial` or `fail`, never `pass`.
-3. Then a level test (`ai-tutor:exam`): continue one left open in `tests/`, or offer one for a concept you have taught whose `test_ready` is true, unless its `promotion_gap` says from the next session on.
+1. Read `profile.md`, `roadmap.md` and the latest `sessions/` note, and look in `tests/` and `interviews/` for a record with `Status: open`. Run `session new`, then `status`. Where `promotion_gap` is already empty, `promote` and tell them.
+2. Offer due reviews first (`due_now`, at most three). The learner may skip. The review of a concept under an open test waits until that test ends. Ask a fresh variation of one, unassisted. After the answer, save it to a new file, then run `review` with that file. After a hint or "just tell me" the result is `partial` or `fail`, never `pass`.
+3. Then a level test (`ai-tutor:exam`): continue one left open in `tests/`, or offer one as `state.md` says, unless its `promotion_gap` says from the next session on.
 4. Then offer once to continue an open interview record (`ai-tutor:interview`). A `to do` round in `interviews/loop.md` goes there only when they want interview practice.
 5. Otherwise continue the open assignment or the next step in the latest session note. With neither, take the first roadmap concept that is in `available` and below level 2, then the other available ones. Teach it (`teaching.md`).
 6. After each meaningful step, not only at the end, update `sessions/<session id>.md`: what was done, what the learner showed, what comes next.

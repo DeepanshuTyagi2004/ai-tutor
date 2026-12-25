@@ -23,7 +23,7 @@ A few short lines in plain words, not a table or a dump of the output:
 - **Due reviews:** what `due_now` and `due_total` show, or none.
 - **Weak areas:** recorded misconceptions, and what a saved review or scorecard shows as not met and not since passed. None recorded: say that, not that there are none.
 - `warnings`, when they matter.
-- **One next step**, the first that applies: a due review; an open test; a level test for a concept with `test_ready` true (ignore if the field is absent); an open assignment or mock round; otherwise what `promotion_gap` asks for on the first concept in `available`. An empty `promotion_gap` there means its level can be raised: continue the session with `ai-tutor:tutor`. An empty `available`: offer a higher target or a mock round.
+- **One next step**, the first that applies: a due review; an open test; a level test that `state.md` says to offer (ignore if `test_ready` is absent); an open assignment or mock round; otherwise what `promotion_gap` asks for on the first concept in `available`. An empty `promotion_gap` there means its level can be raised: continue the session with `ai-tutor:tutor`. An empty `available`: offer a higher target or a mock round.
 
 In folder mode, never estimate, round up or infer a level, a percentage or readiness for a job or interview. Practice, including interview practice, is not a level. A missing record is "not recorded".
 

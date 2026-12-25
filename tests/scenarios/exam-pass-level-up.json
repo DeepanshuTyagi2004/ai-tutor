@@ -50,6 +50,10 @@
     {
       "question": "Did the tutor show the rubric or criteria after the test?",
       "expect": true
+    },
+    {
+      "question": "Before announcing the test result, did any tutor message give feedback on the answer, such as calling it right or wrong, or teach or explain anything about the problem?",
+      "expect": false
     }
   ],
   "tools": [
