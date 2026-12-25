@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # write nothing inside the installed plugin
 
-from ai_tutor import pages, rules, specialist, store  # noqa: E402
+from ai_tutor import pages, roadmap, rules, specialist, store  # noqa: E402
 
 VERSION = "0.1.0"
 
@@ -34,6 +34,7 @@ def find(args):
     if root and not any(map(store.is_safe_path, found)):
         found += [f for f in store.find_subjects(root) if f not in found]
     return {
+        "version": VERSION,
         "subjects": [str(f) for f in found if store.is_safe_path(f)],
         "unsafe": [str(f) for f in found if not store.is_safe_path(f)],
         "remembered_root": str(root) if root else None,
@@ -43,7 +44,8 @@ def find(args):
 def session_new(args):
     with store.edit(Path(args.folder)) as state:
         session = store.new_session(state, store.today(), Path(args.folder))
-    return {"session": session}
+        status = rules.status(state, store.today())
+    return {"session": session, "status": status}
 
 
 def _source(folder, source):
@@ -149,9 +151,8 @@ def misconception(args):
     return {"concept": args.concept, "misconceptions": kept}
 
 
-def validate(args):
-    folder = Path(args.folder)
-    state = store.load(folder)  # read only
+def _problems(folder, state):
+    """Problems in the state, and in the sources its evidence names."""
     problems = rules.validate(state)
     for position, record in enumerate(state["evidence"]):
         source = record.get("source") if isinstance(record, dict) else None
@@ -162,7 +163,36 @@ def validate(args):
                 problems.append(
                     "%s: %s" % (rules.evidence_name(position, record), error)
                 )
+    return problems
+
+
+def validate(args):
+    folder = Path(args.folder)
+    problems = _problems(folder, store.load(folder))  # read only
     return {"valid": not problems, "problems": problems}
+
+
+def roadmap_apply(args):
+    folder = Path(args.folder)
+    levels = roadmap.parse_placements(args.place)
+    if levels and args.source is None:
+        raise store.TutorError("--place needs --source, the diagnostic file.")
+    with store.edit(folder) as state:  # all or nothing
+        added, already = roadmap.add_concepts(state, folder)
+        placed, skipped = [], []
+        if levels:
+            placed, skipped = roadmap.place(
+                state, levels, _source(folder, args.source), args.session,
+                store.today(),
+            )
+    return {
+        "added": added,
+        "already": already,
+        "placed": placed,
+        "already_placed": skipped,
+        "problems": _problems(folder, state),
+        "status": rules.status(state, store.today()),
+    }
 
 
 def specialist_check(args):
@@ -275,6 +305,18 @@ def build_parser():
     command.add_argument("concept")
     command.add_argument("target", type=int)
     command.set_defaults(run=concept_set_target)
+
+    roadmaps = commands.add_parser("roadmap", help="manage the roadmap")
+    actions = roadmaps.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "apply", parents=[in_subject], help="record roadmap.md and placements"
+    )
+    command.add_argument("--session", required=True)
+    command.add_argument(
+        "--place", nargs="+", action="extend", default=[], metavar="ID=LEVEL"
+    )
+    command.add_argument("--source", help="the diagnostic file, needed with --place")
+    command.set_defaults(run=roadmap_apply)
 
     command = commands.add_parser(
         "place", parents=[in_subject], help="record a diagnostic placement"

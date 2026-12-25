@@ -1,0 +1,215 @@
+"""`roadmap apply` records an approved roadmap in one step, and `find` and
+`session new` return what would otherwise need a second call."""
+import re
+
+import pytest
+
+from test_promotion import fails, ok, subject  # noqa: F401  (also sets the script path)
+from test_specialist import valid
+
+from ai_tutor import store
+
+SESSION = "2026-12-26-1"
+ROADMAP = """# Roadmap
+
+1. `api-design` - target 3 - the interview asks for it
+2. `caching` - target 4 - the job is about it
+
+## Capstone
+1. A booking service.
+"""
+
+
+def specialist(folder, area, rows):
+    """A valid specialist whose concept table holds `rows` of (id, requires)."""
+    table = "| id | meaning | requires |\n|----|---------|----------|\n"
+    table += "".join("| %s | what it is | %s |\n" % row for row in rows)
+    text = valid()
+    start, end = text.index("## Concepts"), text.index("## Levels")
+    text = text[:start] + "## Concepts\n" + table + "\n" + text[end:]
+    text = re.sub(r"(?m)^area:.*$", "area: " + area, text)
+    path = folder / "specialists"
+    path.mkdir(exist_ok=True)
+    (path / (area + ".md")).write_text(text, encoding="utf-8")
+
+
+def roadmap(folder, text):
+    (folder / "roadmap.md").write_text(text, encoding="utf-8", newline="")
+
+
+@pytest.fixture
+def planned(subject):
+    specialist(subject, "web", [("http-basics", "none"), ("api-design", "http-basics")])
+    specialist(subject, "data", [("caching", "none")])
+    roadmap(subject, ROADMAP)
+    assert ok(subject, "session", "new")["session"] == SESSION
+    return subject
+
+
+def apply(folder, *args):
+    return ok(folder, "roadmap", "apply", "--session", SESSION, *args)
+
+
+def refused(folder, *args):
+    return fails(folder, "roadmap", "apply", "--session", SESSION, *args)
+
+
+def concepts(folder):
+    return store.load(folder)["concepts"]
+
+
+def test_adds_in_order_with_hidden_prerequisites(planned):
+    done = apply(planned)
+    assert done["added"] == ["http-basics", "api-design", "caching"]
+    assert (done["already"], done["placed"], done["already_placed"]) == ([], [], [])
+    assert done["problems"] == []
+    assert done["status"] == ok(planned, "status")
+    saved = concepts(planned)
+    assert list(saved) == ["http-basics", "api-design", "caching"]
+    assert [c["target"] for c in saved.values()] == [2, 3, 4]
+    assert saved["http-basics"]["name"] == "Http basics"
+    assert saved["api-design"]["requires"] == ["http-basics"]
+    assert [c["specialist"] for c in saved.values()] == ["web", "web", "data"]
+
+
+def test_a_prerequisite_listed_later_keeps_its_own_target(planned):
+    roadmap(planned, "1. `api-design` - x\n2. `http-basics` - target 4 - y\n")
+    assert apply(planned)["added"] == ["http-basics", "api-design"]
+    assert concepts(planned)["http-basics"]["target"] == 4
+
+
+def test_rerun_changes_nothing(planned):
+    apply(planned, "--place", "caching=1", "--source", "review.md")
+    before = (planned / "state.json").read_bytes()
+    again = apply(planned, "--place", "caching=1", "--source", "review.md")
+    assert again["added"] == [] and again["placed"] == []
+    assert again["already"] == ["api-design", "caching"]
+    assert again["already_placed"] == ["caching"]
+    assert (planned / "state.json").read_bytes() == before
+
+
+def test_a_changed_target_is_set(planned):
+    apply(planned)
+    roadmap(planned, "1. `caching` - target 2 - enough\n")
+    done = apply(planned)
+    assert done["already"] == ["caching"] and done["added"] == []
+    assert concepts(planned)["caching"]["target"] == 2
+    assert concepts(planned)["api-design"]["target"] == 3
+
+
+@pytest.mark.parametrize("dash", ["-", "\u2013", "\u2014"])
+def test_dashes_and_a_missing_target(planned, dash):
+    roadmap(planned, "1. `caching` %s reason\n2. `api-design` %s target 2 %s why\n"
+            % (dash, dash, dash))
+    apply(planned)
+    assert concepts(planned)["caching"]["target"] == 3
+    assert concepts(planned)["api-design"]["target"] == 2
+
+
+def test_crlf_and_a_byte_order_mark(planned):
+    roadmap(planned, "\ufeff1. `caching` - target 1 - x\r\n2. `api-design`\r\n")
+    path = planned / "specialists" / "data.md"
+    path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes().replace(b"\n", b"\r\n"))
+    assert apply(planned)["added"] == ["caching", "http-basics", "api-design"]
+    assert concepts(planned)["caching"]["target"] == 1
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "2. caching - target 3 - no backticks",
+        "2. `Caching` - target 3 - bad id",
+        "2. `caching` target 3",
+        "2. `caching` - target high - why",
+        "2. `caching` - target 7 - why",
+        "2. `caching` - target 3 extra - why",
+    ],
+)
+def test_a_line_that_does_not_fit_is_named(planned, line):
+    roadmap(planned, "1. `api-design` - fine\n%s\n" % line)
+    error = refused(planned)
+    assert "line 2" in error and line in error
+    assert concepts(planned) == {}
+
+
+@pytest.mark.parametrize(
+    "text,word",
+    [
+        ("1. `caching` - x\n2. `caching` - y\n", "twice"),
+        ("## Later\n1. `caching` - x\n", "no numbered"),
+        ("1. `queues` - x\n", "queues"),
+    ],
+)
+def test_refused_roadmaps(planned, text, word):
+    roadmap(planned, text)
+    assert word in refused(planned)
+
+
+def test_no_roadmap_file(planned):
+    (planned / "roadmap.md").unlink()
+    assert "roadmap.md" in refused(planned)
+
+
+def test_an_id_in_two_specialists(planned):
+    specialist(planned, "other", [("caching", "none")])
+    error = refused(planned)
+    assert "caching" in error and "data" in error and "other" in error
+
+
+def test_an_invalid_specialist_is_named(planned):
+    (planned / "specialists" / "data.md").write_text("no", encoding="utf-8")
+    assert "specialists/data.md" in refused(planned)
+
+
+def test_a_late_error_changes_nothing(planned):
+    roadmap(planned, "1. `caching` - x\n2. `queues` - y\n")
+    assert "queues" in refused(planned)
+    roadmap(planned, ROADMAP)
+    # The concepts are added before the placement fails.
+    refused(planned, "--place", "caching=3", "--source", "review.md")
+    assert concepts(planned) == {}
+
+
+def test_placing(planned):
+    done = apply(planned, "--place", "http-basics=2", "caching=0",
+                 "--source", "review.md")
+    assert done["placed"] == [
+        {"concept": "http-basics", "level": 2}, {"concept": "caching", "level": 0},
+    ]
+    saved = concepts(planned)
+    assert (saved["http-basics"]["level"], saved["http-basics"]["due"]) == (2, "2026-12-28")
+    assert saved["caching"]["level_session"] == SESSION
+    assert done["status"]["concepts"]["http-basics"]["level"] == 2
+    assert done["problems"] == []
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--place", "caching=1"),
+        ("--place", "caching", "--source", "review.md"),
+        ("--place", "caching=one", "--source", "review.md"),
+        ("--place", "caching=1", "caching=2", "--source", "review.md"),
+        ("--place", "queues=1", "--source", "review.md"),
+        ("--place", "caching=1", "--source", "missing.md"),
+        ("--place", "caching=1", "--source", "state.json"),
+    ],
+)
+def test_refused_placements(planned, args):
+    refused(planned, *args)
+
+
+def test_placing_needs_the_latest_session(planned):
+    ok(planned, "session", "new")
+    assert "latest session" in refused(
+        planned, "--place", "caching=1", "--source", "review.md"
+    )
+
+
+def test_session_new_returns_the_status(planned):
+    result = ok(planned, "session", "new")
+    assert result == {"session": "2026-12-26-2", "status": ok(planned, "status")}
+
+
+def test_find_returns_the_version(planned):
+    assert ok(planned, "find")["version"] == ok(planned, "version")["version"]
