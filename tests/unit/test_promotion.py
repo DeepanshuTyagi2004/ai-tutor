@@ -331,11 +331,11 @@ def test_place_allows_0_to_2_only(level):
     state = new_state()
     for bad in (-1, 3, 4):
         with pytest.raises(TutorError):
-            rules.place(state, "caching", bad, "profile.md", s(1), DAY)
+            rules.place(state, "caching", bad, "profile.md", s(5), DAY)
     assert state["evidence"] == [] and concept(state)["level"] == 0
-    rules.place(state, "caching", level, "profile.md", s(1), DAY)
+    rules.place(state, "caching", level, "profile.md", s(5), DAY)
     assert concept(state)["level"] == level
-    assert concept(state)["level_session"] == s(1)
+    assert concept(state)["level_session"] == s(5)
     assert state["evidence"] == [
         {
             "id": "e1",
@@ -348,42 +348,42 @@ def test_place_allows_0_to_2_only(level):
             "used_for_level": level or None,
             "source": "profile.md",
             "date": "2026-12-26",
-            "session": s(1),
+            "session": s(5),
         }
     ]
 
 
 def test_place_only_once_and_only_without_evidence():
     state = new_state()
-    rules.place(state, "caching", 0, "profile.md", s(1), DAY)
+    rules.place(state, "caching", 0, "profile.md", s(5), DAY)
     with pytest.raises(TutorError):
-        rules.place(state, "caching", 2, "profile.md", s(2), DAY)
+        rules.place(state, "caching", 2, "profile.md", s(5), DAY)
 
     state = new_state()
     add(state, "recall", 1, result="fail")
     with pytest.raises(TutorError):
-        rules.place(state, "caching", 2, "profile.md", s(2), DAY)
+        rules.place(state, "caching", 2, "profile.md", s(5), DAY)
     assert concept(state)["level"] == 0
 
     rules.add_concept(state, "later", "Added later", "sd")
-    rules.place(state, "later", 2, "profile.md", s(2), DAY)
+    rules.place(state, "later", 2, "profile.md", s(5), DAY)
     assert state["concepts"]["later"]["level"] == 2
 
 
 def test_place_at_level_1_starts_reviews():
     state = new_state()
-    rules.place(state, "caching", 1, "profile.md", s(1), DAY)
+    rules.place(state, "caching", 1, "profile.md", s(5), DAY)
     assert concept(state)["review_step"] == 0
     assert concept(state)["due"] == "2026-12-28"
 
     state = new_state()
-    rules.place(state, "caching", 0, "profile.md", s(1), DAY)
+    rules.place(state, "caching", 0, "profile.md", s(5), DAY)
     assert concept(state)["due"] is None
 
 
 def test_diagnostic_never_supports_a_promotion():
     state = new_state()
-    rules.place(state, "caching", 0, "profile.md", s(1), DAY)
+    rules.place(state, "caching", 0, "profile.md", s(5), DAY)
     refused(state)
 
 

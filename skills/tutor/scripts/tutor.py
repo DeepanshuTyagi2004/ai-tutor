@@ -107,6 +107,54 @@ def promote(args):
     return {"concept": args.concept, "level": level, "used_evidence": used, "due": due}
 
 
+def review(args):
+    with store.edit(Path(args.folder)) as state:
+        source = _source(args.folder, args.source)
+        evidence = rules.review(
+            state, args.concept, args.result, source, args.session, store.today()
+        )
+        concept = state["concepts"][args.concept]
+    return {
+        "concept": args.concept,
+        "evidence": evidence,
+        "result": args.result,
+        "level": concept["level"],
+        "review_step": concept["review_step"],
+        "due": concept["due"],
+    }
+
+
+def status(args):
+    return rules.status(store.load(Path(args.folder)), store.today())
+
+
+def misconception(args):
+    change = {
+        "add": rules.add_misconception,
+        "resolve": rules.resolve_misconception,
+    }[args.action]
+    with store.edit(Path(args.folder)) as state:
+        change(state, args.concept, args.text)
+        kept = state["concepts"][args.concept]["misconceptions"]
+    return {"concept": args.concept, "misconceptions": kept}
+
+
+def validate(args):
+    folder = Path(args.folder)
+    state = store.load(folder)  # read only
+    problems = rules.validate(state)
+    for position, record in enumerate(state["evidence"]):
+        source = record.get("source") if isinstance(record, dict) else None
+        if isinstance(source, str) and source.strip():
+            try:
+                store.check_source(folder, source)
+            except store.TutorError as error:
+                problems.append(
+                    "%s: %s" % (rules.evidence_name(position, record), error)
+                )
+    return {"valid": not problems, "problems": problems}
+
+
 def build_parser():
     in_subject = argparse.ArgumentParser(add_help=False)
     in_subject.add_argument("--folder", default=".", help="the subject folder")
@@ -177,6 +225,35 @@ def build_parser():
     command.add_argument("concept")
     command.add_argument("--session", required=True)
     command.set_defaults(run=promote)
+
+    command = commands.add_parser(
+        "review", parents=[in_subject], help="record the answer to a due review"
+    )
+    command.add_argument("concept")
+    command.add_argument("--result", required=True, help=", ".join(rules.RESULTS))
+    command.add_argument("--source", required=True, help="a file in the subject folder")
+    command.add_argument("--session", required=True)
+    command.set_defaults(run=review)
+
+    command = commands.add_parser(
+        "status", parents=[in_subject], help="show levels and due reviews"
+    )
+    command.set_defaults(run=status)
+
+    misconceptions = commands.add_parser("misconception", help="manage misconceptions")
+    actions = misconceptions.add_subparsers(dest="action", required=True)
+    for action in ("add", "resolve"):
+        command = actions.add_parser(
+            action, parents=[in_subject], help="%s a misconception" % action
+        )
+        command.add_argument("concept")
+        command.add_argument("text")
+        command.set_defaults(run=misconception)
+
+    command = commands.add_parser(
+        "validate", parents=[in_subject], help="check the saved state and sources"
+    )
+    command.set_defaults(run=validate)
     return parser
 
 

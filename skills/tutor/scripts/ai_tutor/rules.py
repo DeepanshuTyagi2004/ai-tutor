@@ -4,6 +4,7 @@ Every function takes the loaded state and changes it in place. This module
 reads and writes no files: callers check that each `source` exists inside the
 subject folder before passing it here.
 """
+import re
 from datetime import date, timedelta
 
 from .store import TutorError
@@ -76,6 +77,18 @@ def _check_session(state: dict, session: str) -> None:
         )
 
 
+def _check_latest_session(state: dict, session: str, action: str) -> None:
+    """level_session decides which evidence is new enough for level 4, so an
+    older session must not be recorded as the one that changed a level.
+    """
+    _check_session(state, session)
+    if session != state["sessions"][-1]:
+        raise TutorError(
+            "%s in the latest session, %s, not %s."
+            % (action, state["sessions"][-1], session)
+        )
+
+
 def _record(state, id, kind, result, source, session, today, assisted, variant) -> dict:
     number = max((int(e["id"][1:]) for e in state["evidence"]), default=0) + 1
     record = {
@@ -112,7 +125,8 @@ def add_evidence(
             ):
                 raise TutorError(
                     "%s already records a passed %s for %r from %s. One piece of "
-                    "work counts once." % (e["id"], kind, id, source)
+                    "work counts once. Save new work as a new source file."
+                    % (e["id"], kind, id, source)
                 )
     record = _record(
         state, id, kind, result, source, session, today, assisted, variant
@@ -136,7 +150,8 @@ def place(state, id, level, source, session, today):
             "Placement can only set level 0 to %d. Higher levels need evidence "
             "and `promote`." % MAX_PLACEMENT
         )
-    _check_session(state, session)
+    # The placement session becomes level_session, as in promote().
+    _check_latest_session(state, session, "Place")
     if any(e["concept"] == id for e in state["evidence"]):
         raise TutorError(
             "%r already has evidence, so it cannot be placed. Use `promote`." % id
@@ -152,14 +167,19 @@ def place(state, id, level, source, session, today):
 
 
 def _usable(state: dict, id: str) -> list:
-    """Passed records of this concept that have not supported a level yet."""
-    return [
-        e
-        for e in state["evidence"]
-        if e["concept"] == id
-        and e["result"] == "pass"
-        and e["used_for_level"] is None
-    ]
+    """Passed records of this concept that can still support a level.
+
+    A failed due review cancels everything recorded before it.
+    """
+    usable = []
+    for e in state["evidence"]:  # in the order of recording
+        if e["concept"] != id:
+            continue
+        if e.get("due_review") and e["result"] == "fail":
+            usable = []
+        elif e["result"] == "pass" and e["used_for_level"] is None:
+            usable.append(e)
+    return usable
 
 
 def _solo(records: list, *kinds) -> list:
@@ -206,14 +226,9 @@ def _spend(records: list, level: int) -> list:
     Returns it in a list, which is empty if no record qualifies.
     """
     found = _candidates(records, level)
-
-    def next_possible(rest):
-        return bool(_candidates(rest, 1)) if level == 0 else _has_pair(rest)
-
-    for good in (lambda rest: _enough(rest, level + 1), next_possible):
-        for spent in found:
-            if good(_without(records, spent)):
-                return [spent]
+    for spent in found:
+        if _enough(_without(records, spent), level + 1):
+            return [spent]
     return found[:1]
 
 
@@ -288,14 +303,7 @@ def promotion_gap(state, id) -> list:
 def promote(state, id, session, today) -> int:
     """Raise the concept by one level, or refuse and say what is missing."""
     concept = _concept(state, id)
-    _check_session(state, session)
-    # level_session decides which evidence is new enough for level 4, so an
-    # older session must not be recorded as the one that reached a level.
-    if session != state["sessions"][-1]:
-        raise TutorError(
-            "Promote in the latest session, %s, not %s."
-            % (state["sessions"][-1], session)
-        )
+    _check_latest_session(state, session, "Promote")
     records, missing = _select(state, id)
     if missing:
         raise TutorError(
@@ -310,3 +318,283 @@ def promote(state, id, session, today) -> int:
     if concept["due"] is None:  # later promotions keep the review schedule
         _start_reviews(concept, today)
     return level
+
+
+# --- reviews --------------------------------------------------------------
+
+
+def review(state, id, result, source, session, today) -> str:
+    """Record the answer to a due review, move the schedule, return the id.
+
+    A review is an unassisted recall. A fail lowers the level by one.
+    """
+    concept = _concept(state, id)
+    if result not in RESULTS:
+        raise TutorError("The result must be one of: %s." % ", ".join(RESULTS))
+    _check_latest_session(state, session, "Review")
+    problems = _concept_problems(id, concept)
+    if problems:
+        raise TutorError("\n".join(problems))
+    if concept["level"] == 0 or concept["due"] is None:
+        raise TutorError("%r has no review scheduled." % id)
+    if concept["due"] > today.isoformat():
+        raise TutorError("The review of %r is not due until %s." % (id, concept["due"]))
+
+    # Not add_evidence(): a review counts even if its source already has a pass.
+    record = _record(state, id, "recall", result, source, session, today, False, False)
+    record["due_review"] = True
+    if result == "fail":
+        concept["level"] -= 1
+        concept["level_session"] = session
+        concept["review_step"] = 0
+    elif result == "pass":
+        concept["review_step"] = min(concept["review_step"] + 1, len(INTERVALS) - 1)
+    if concept["level"]:
+        days = INTERVALS[concept["review_step"]]
+        concept["due"] = (today + timedelta(days=days)).isoformat()
+    else:
+        concept["due"] = None
+    return record["id"]
+
+
+# --- misconceptions -------------------------------------------------------
+
+
+def _misconceptions(state: dict, id: str, text: str):
+    found = _concept(state, id).get("misconceptions")
+    if not isinstance(found, list):
+        raise TutorError("The misconceptions of %r are not a list." % id)
+    if not text.strip():
+        raise TutorError("A misconception needs some text.")
+    return found, text.strip()
+
+
+def add_misconception(state, id, text):
+    found, text = _misconceptions(state, id, text)
+    if text not in found:
+        found.append(text)
+
+
+def resolve_misconception(state, id, text):
+    found, text = _misconceptions(state, id, text)
+    if text not in found:
+        raise TutorError("%r has no misconception %r." % (id, text))
+    found.remove(text)
+
+
+# --- validation and status ------------------------------------------------
+# state.json can be edited by hand, so nothing here assumes a value's type.
+
+
+def _is_date(value) -> bool:
+    # The pattern keeps Python 3.9 and 3.11 in step: 3.11 also reads 20261226.
+    if not isinstance(value, str) or not re.match(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z", value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_session(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    day, _, number = value.rpartition("-")
+    return _is_date(day) and bool(re.match(r"[1-9][0-9]*\Z", number))
+
+
+def _is_text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _is_texts(value) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def _is_int(value, low, high) -> bool:
+    return type(value) is int and low <= value <= high
+
+
+def _bad_fields(owner: str, record, checks: dict) -> list:
+    """One problem for each field that is missing or has an unusable value."""
+    if not isinstance(record, dict):
+        return ["%s is not an object." % owner]
+    problems = []
+    for field, good in checks.items():
+        if field not in record:
+            problems.append("%s has no %s." % (owner, field))
+        elif not good(record[field]):
+            problems.append("%s has a bad %s: %r." % (owner, field, record[field]))
+    return problems
+
+
+_CONCEPT_FIELDS = {
+    "name": _is_text,
+    "specialist": _is_text,
+    "requires": _is_texts,
+    "level": lambda v: _is_int(v, 0, MAX_LEVEL),
+    "target": lambda v: _is_int(v, 1, MAX_LEVEL),
+    "level_session": lambda v: v is None or _is_session(v),
+    "review_step": lambda v: _is_int(v, 0, len(INTERVALS) - 1),
+    "due": lambda v: v is None or _is_date(v),
+    "misconceptions": _is_texts,
+}
+
+_EVIDENCE_FIELDS = {
+    "id": lambda v: isinstance(v, str) and bool(re.match(r"e[0-9]+\Z", v)),
+    "concept": _is_text,
+    "kind": lambda v: v in KINDS + ("diagnostic",),
+    "result": lambda v: v in RESULTS,
+    "assisted": lambda v: type(v) is bool,
+    "variant": lambda v: type(v) is bool,
+    "due_review": lambda v: type(v) is bool,
+    "used_for_level": lambda v: v is None or _is_int(v, 1, MAX_LEVEL),
+    "source": _is_text,
+    "date": _is_date,
+    "session": _is_session,
+}
+
+
+def _concept_problems(id: str, concept) -> list:
+    return _bad_fields("Concept %r" % id, concept, _CONCEPT_FIELDS)
+
+
+def evidence_name(position: int, record) -> str:
+    """How a problem refers to an evidence record, even a damaged one."""
+    if isinstance(record, dict) and isinstance(record.get("id"), str):
+        return "Evidence %s" % record["id"]
+    return "Evidence number %d" % (position + 1)
+
+
+def _loops(requires: dict) -> list:
+    """Each prerequisite loop once, as a path that returns to its start."""
+    loops, done = [], set()
+    for start in requires:
+        if start in done:
+            continue
+        path = [start]  # walked with a stack, so long chains cannot overflow
+        pending = [iter(requires[start])]
+        while pending:
+            following = next(pending[-1], None)
+            if following is None:
+                pending.pop()
+                done.add(path.pop())
+            elif following in path:
+                loops.append(path[path.index(following):] + [following])
+            elif following in requires and following not in done:
+                path.append(following)
+                pending.append(iter(requires[following]))
+    return loops
+
+
+def validate(state) -> list:
+    """Every problem found in the state. Sources are checked by the caller."""
+    problems, sessions = [], set()
+    for session in state["sessions"]:
+        if not _is_session(session):
+            problems.append("There is a bad session id: %r." % (session,))
+        elif session in sessions:
+            problems.append("The session %s is listed twice." % session)
+        else:
+            sessions.add(session)
+
+    concepts, requires = state["concepts"], {}
+    for id, concept in concepts.items():
+        found = _concept_problems(id, concept)
+        problems.extend(found)
+        if isinstance(concept, dict) and _is_texts(concept.get("requires")):
+            requires[id] = concept["requires"]
+            problems.extend(
+                "Concept %r requires the unknown concept %r." % (id, required)
+                for required in concept["requires"]
+                if required not in concepts
+            )
+        if found:
+            continue
+        reached, level = concept["level_session"], concept["level"]
+        if reached is not None and reached not in sessions:
+            problems.append("Concept %r has the unknown session %s." % (id, reached))
+        if level and reached is None:
+            problems.append("Concept %r has level %d but no level_session." % (id, level))
+        if level and concept["due"] is None:
+            problems.append("Concept %r has level %d but no review date." % (id, level))
+        if not level and concept["due"] is not None:
+            problems.append("Concept %r has level 0 but a review date." % id)
+    problems.extend(
+        "The prerequisites form a loop: %s." % " -> ".join(loop)
+        for loop in _loops(requires)
+    )
+
+    ids = set()
+    for position, record in enumerate(state["evidence"]):
+        owner = evidence_name(position, record)
+        found = _bad_fields(owner, record, _EVIDENCE_FIELDS)
+        problems.extend(found)
+        if found:
+            continue
+        if record["id"] in ids:
+            problems.append("The evidence id %s is used twice." % record["id"])
+        ids.add(record["id"])
+        if record["concept"] not in concepts:
+            problems.append(
+                "%s is for the unknown concept %r." % (owner, record["concept"])
+            )
+        if record["session"] not in sessions:
+            problems.append(
+                "%s has the unknown session %s." % (owner, record["session"])
+            )
+    return problems
+
+
+def status(state, today) -> dict:
+    """Levels, due reviews, what can be worked on next, and any problems."""
+    warnings = validate(state)
+    concepts = state["concepts"]
+    # Damaged entries are reported above and left out of the calculations.
+    sound = {
+        "sessions": [s for s in state["sessions"] if _is_session(s)],
+        "evidence": [
+            e for e in state["evidence"] if not _bad_fields("", e, _EVIDENCE_FIELDS)
+        ],
+        "concepts": {
+            id: c for id, c in concepts.items() if not _concept_problems(id, c)
+        },
+    }
+    with_evidence = {e["concept"] for e in sound["evidence"]}
+
+    def met(id):
+        concept = sound["concepts"].get(id)
+        return concept is not None and concept["level"] >= min(2, concept["target"])
+
+    listed, available, due = {}, [], []
+    for id, concept in concepts.items():
+        if id not in sound["concepts"]:
+            listed[id] = {"promotion_gap": None}
+            if isinstance(concept, dict):
+                listed[id] = dict(concept, promotion_gap=None)
+            continue
+        listed[id] = dict(concept, promotion_gap=promotion_gap(sound, id))
+        unmet = [required for required in concept["requires"] if not met(required)]
+        started = concept["level"] > 0 or id in with_evidence
+        if concept["level"] < concept["target"] and (started or not unmet):
+            available.append(id)
+        if started and unmet:
+            warnings.append(
+                "%r stays open, but its prerequisites are no longer met: %s."
+                % (id, ", ".join(repr(required) for required in unmet))
+            )
+        if (
+            concept["level"]
+            and concept["due"] is not None
+            and concept["due"] <= today.isoformat()
+        ):
+            due.append((concept["due"], id))
+    due.sort()
+    return {
+        "concepts": listed,
+        "due_now": [{"concept": id, "due": day} for day, id in due[:3]],
+        "due_total": len(due),
+        "available": available,
+        "warnings": warnings,
+    }
