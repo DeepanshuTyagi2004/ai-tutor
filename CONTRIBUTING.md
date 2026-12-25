@@ -66,7 +66,7 @@ A skill description starts with "Use in an AI Tutor learning session" or names a
 
 - A level rises only on recorded evidence, one level at a time.
 - One record supports one promotion.
-- Only the script writes `state.json`, `points.json` and, when Python is available, `index.html`.
+- Only the script writes `state.json`, `points.json` and, when Python is available, `index.html`. The one exception is restoring a damaged `state.json` from its backup, after the learner agrees.
 - The script checks that evidence exists. It cannot check that the AI graded correctly.
 
 **Level tests**

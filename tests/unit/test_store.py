@@ -280,6 +280,22 @@ def test_find_reports_an_unsafe_current_folder(tmp_path, subject):
     assert (found["subjects"], found["unsafe"]) == ([], [str(unsafe.resolve())])
 
 
+def test_find_looks_past_unsafe_folders_to_the_remembered_root(tmp_path, subject):
+    store.remember_root(subject.parent)
+    nearby = tmp_path / "nearby"
+    nearby.mkdir()
+    unsafe = store.init_subject(nearby, "Other").rename(nearby / "a$b")
+    store.remember_root(subject.parent)
+    found = json.loads(run("find", cwd=nearby).stdout)
+    assert (found["subjects"], found["unsafe"]) == ([str(subject)], [str(unsafe.resolve())])
+
+
+# PowerShell also ends a quoted string at a curly double quote.
+@pytest.mark.parametrize("quote", ["\u201c", "\u201d", "\u201e"])
+def test_curly_double_quotes_are_unsafe(quote):
+    assert not store.is_safe_path("a" + quote + "b")
+
+
 # --- load, save, locking -------------------------------------------------
 
 

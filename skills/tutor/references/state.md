@@ -2,7 +2,7 @@
 
 `T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that passed the version check in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html` (two exceptions: Damaged state below, and pages without Python in `teaching.md`).
 
-In every command: never put a path or name that contains `$`, a backtick, a double quote, a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
+In every command: never put a path or name that contains `$`, a backtick, a double quote (straight or curly), a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
 
 Run one plain command per call, starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
 

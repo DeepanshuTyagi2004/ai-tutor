@@ -4,7 +4,7 @@
 
 Ask before explaining: find out what they would do first. One small step per message, and in a practice exercise one result (`modes.md`).
 
-While a `tests/*/test.md` has `Status: open`, `ai-tutor:exam` decides: no hint and no answer on what it tests, even on "just tell me". Otherwise, when stuck, give hints in order, one per message, and stop as soon as they can go on:
+While a `tests/*/test.md` has `Status: open`, `ai-tutor:exam` decides: no hint and no answer on what it tests, even on "just tell me". If they ask anyway, say that help ends the test and ask whether to end it. Otherwise, when stuck, give hints in order, one per message, and stop as soon as they can go on:
 
 1. A question that points at the idea.
 2. A pointer: what to look at.

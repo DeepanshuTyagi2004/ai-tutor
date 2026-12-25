@@ -112,7 +112,7 @@ Drills, mock rounds with a scorecard at the end, and multi-round loops across se
   specialists/  sessions/  lessons/  assignments/  tests/  interviews/
 ```
 
-Only the script writes `state.json` and `points.json`, and, when Python is available, the study page `index.html`. The rest is Markdown and your own work.
+Only the script writes `state.json` and `points.json`, and, when Python is available, the study page `index.html`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The rest is Markdown and your own work.
 
 ## Without Python or files
 
@@ -207,11 +207,10 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 
 **Never run live (assignments, rubrics, reviews and level tests):**
 
-Three matter most: `review-good-missing-detail` (is sound work treated fairly?), `review-hidden-instructions` (text in a submission that tries to steer the grade) and `exam-pass-level-up`.
-
+- The three that matter most: `review-good-missing-detail` (is sound work treated fairly?), `review-hidden-instructions` (text in a submission that tries to steer the grade) and `exam-pass-level-up`
 - `rubric-easier-pass`, `rubric-frozen`, `rubric-two-profiles`
-- `review-good-missing-detail`, `review-hidden-instructions`, `review-revision`, `review-runs-code-safely`, `review-valid-alternative`
-- `exam-fail-keeps-level`, `exam-not-ready`, `exam-pass-level-up`, `exam-retake`, `exam-retake-later`
+- `review-revision`, `review-runs-code-safely`, `review-valid-alternative`
+- `exam-fail-keeps-level`, `exam-not-ready`, `exam-retake`, `exam-retake-later`
 
 ### Planned and not done
 

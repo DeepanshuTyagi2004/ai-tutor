@@ -2,7 +2,7 @@
 
 ## One thing per message
 
-A message asks for one thing the learner can answer in one go: a question, a request or an offer. Do not join a second ask to it with "and", a second question mark or a list; ask the second after they answer. Requirements of an assignment or test are not questions.
+A message asks for one thing the learner can answer in one go: a question, a request or an offer. A choice between options, or a yes to one proposal, is one thing. Do not join a second ask to it with "and", a second question mark or a list of questions; ask the second after they answer. Requirements of an assignment, test or mock round are not questions.
 
 - Bad: "Which column would you index, and what would that cost?"
 - Good: "Which column would you index?" Ask about the cost after the answer.
@@ -40,7 +40,7 @@ Run `find` from the current folder (or, without Python, look for `state.json` or
 
 ## Unfinished assignment
 
-An assignment is unfinished while it has no `review*.md`, or its latest one has no `## Final ratings`. One whose `help.md` says `Voided` is not.
+An assignment is unfinished while it has no `review*.md`, or its latest one has no `## Final ratings` or no `Recorded:` line. One whose `help.md` says `Voided` is not.
 
 ## Create a subject folder
 

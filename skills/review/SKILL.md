@@ -19,6 +19,7 @@ Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.m
 Read `brief.md`, `rubric.md`, `help.md` and any earlier `review*.md` of the assignment.
 
 - A review file without `## Final ratings` is unfinished: go on from where it stops, with the next defence question if it has `## First ratings`, then finish and record it. Keep that file and its `submission/<n>/`, also when the same work is handed in again.
+- A latest review file with `## Final ratings` and no `Recorded:` line may not have been recorded: do not grade or ask again. Do step 6 with its results, skipping any concept for which `state.json` already holds evidence from that file, and keep the assistance status it had.
 
 - No rubric: make one with `ai-tutor:rubric` from the brief alone before reading the work.
 - `help.md` says `Voided`: give feedback if wanted, record nothing.
@@ -56,6 +57,7 @@ On a resubmission, record only the concepts that had not passed before.
 2. Each of those concepts whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags, without `--level`. A concept that did not pass gets no defence pass: you have just shown them the problem.
 3. `promote` each concept as `state.md` says while its `promotion_gap` is empty.
 4. Tell them in plain words the level and what comes next, from `promotion_gap`: an assignment is practice. Offer the level test (`ai-tutor:exam`) as `state.md` says.
+5. Add the line `Recorded: <session id>` to the review file. With nothing to record (voided, or no script), add `Recorded: none`.
 
 ## 7. Disputes and repeats
 

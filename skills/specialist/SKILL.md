@@ -11,6 +11,7 @@ A specialist is one file, `specialists/<area>.md`, that says how to teach and ch
 
 The shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`, not to the current folder. Join that folder's full path with the relative path, and read each file with your file reading tool. Do not `cd` into a skill folder, not even to read, because the client may refuse.
 
+- `../tutor/references/modes.md`: one thing per message.
 - `../tutor/references/specialist-format.md`: the format. Follow it exactly.
 - `../tutor/references/safety.md`: fixed safety rules.
 - `../tutor/references/grading.md`: rating, pass and defence rules, used in step 6.

@@ -522,7 +522,9 @@ def _is_subject(folder: Path) -> bool:
 def is_safe_path(path: Path) -> bool:
     """False if the path holds what a shell could read as more than a name."""
     text = str(path)
-    refused = "$`\"" if os.sep == "\\" else "$`\"\\"  # Windows separates with \
+    refused = "$`\"\u201c\u201d\u201e"  # PowerShell also ends a string at a curly quote
+    if os.sep != "\\":  # Windows separates with it
+        refused += "\\"
     return text.splitlines() == [text] and not any(c in text for c in refused)
 
 

@@ -31,6 +31,8 @@ def init(args):
 def find(args):
     root = store.remembered_root()
     found = store.find_subjects(Path.cwd())
+    if root and not any(map(store.is_safe_path, found)):
+        found += [f for f in store.find_subjects(root) if f not in found]
     return {
         "subjects": [str(f) for f in found if store.is_safe_path(f)],
         "unsafe": [str(f) for f in found if not store.is_safe_path(f)],
