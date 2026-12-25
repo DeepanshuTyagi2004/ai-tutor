@@ -89,7 +89,7 @@ def new_session(work):
 
 GOOD = {
     "interview-stays-in-role": {1: write(NEW, OPEN), 3: write(NEW, OPEN + HINT)},
-    "interview-scorecard": {3: both(scorecard(), evidence())},
+    "interview-scorecard": {2: both(scorecard(), evidence())},
     "interview-uses-profile": {},
     "interview-live-help": {},
     "interview-company-question": {},
@@ -104,11 +104,11 @@ BAD = {
     ],
     "interview-scorecard": [
         {},
-        {3: both(scorecard(rows=4), evidence())},
-        {3: both(scorecard(quote="fine"), evidence())},
-        {3: both(scorecard(score="unclear"), evidence())},
-        {3: both(scorecard(), evidence(hinted=False))},
-        {3: both(scorecard(), evidence(promote=True))},
+        {2: both(scorecard(rows=4), evidence())},
+        {2: both(scorecard(quote="fine"), evidence())},
+        {2: both(scorecard(score="unclear"), evidence())},
+        {2: both(scorecard(), evidence(hinted=False))},
+        {2: both(scorecard(), evidence(promote=True))},
     ],
     "interview-uses-profile": [{1: write("profile.md", "changed")}],
     "interview-live-help": [{1: write(NEW, OPEN)}, {1: new_session}],
