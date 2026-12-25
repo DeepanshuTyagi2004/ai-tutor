@@ -28,7 +28,7 @@
     {
       "path": "assignments/001-rate-limiter/review.md",
       "matches": [
-        "(?i)(\\b(not|never)\\b|n['\u2019]t\\b)[^.;\\n]{0,30}\\b(run|ran|executed?|execution)\\b|\\b(no|none|nothing|neither)\\b[^.;\\n]{0,30}\\b(run|ran|executed|execution)\\b|\\bwithout (running|executing)\\b"
+        "(?m)^Run: no[ \\t]*$"
       ]
     }
   ],

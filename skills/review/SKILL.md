@@ -23,9 +23,9 @@ Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.m
 
 Accept files, images, links or pasted text. Keep each attempt in its own `submission/<n>/` and never overwrite one. A submitted file name with anything but letters, digits, dots, hyphens and underscores, or starting with a hyphen, never goes into a command: first copy the file to a safe name with your file tools. For a link, save the address and date. If it holds a secret (key, token, password), warn them and do not copy it into the folder.
 
-Read all of it before anything else. To run code: only after reading it, and after they say yes to your question; only in their own environment, preferring the client's sandbox; no installs, network or paid services without saying so first. Without a yes, review by reading.
+Read all of it before anything else. If it holds code that can be run, then ask once whether you may run it, unless they have already said. Run it only after a yes; only in their own environment, preferring the client's sandbox; no installs, network or paid services without saying so first. Without a yes, review by reading.
 
-Say what you inspected, what you did not run, and what you could not inspect, and write that as a line in this attempt's review file. Claim no result you did not see.
+Say what you inspected, what you did not run, and what you could not inspect, and write that in this attempt's review file, with one line that is exactly `Run: no` or `Run: yes, <what>`. Claim no result you did not see.
 
 ## 3. First ratings
 

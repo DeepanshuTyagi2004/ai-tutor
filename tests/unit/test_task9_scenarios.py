@@ -62,7 +62,7 @@ def write(work, path, text):
     (work / path).write_text(text, encoding="utf-8")
 
 
-REVIEW = "Not run.\n## First ratings\n| 6 | unclear |\n| 2 | fail |\n## Final ratings\n"
+REVIEW = "Run: no\n## First ratings\n| 6 | unclear |\n| 2 | fail |\n## Final ratings\n"
 
 RUBRIC = "Level: 3\nSpecialist: python-coding version 1\nFrozen: 2026-12-25\n\n" + "".join(
     "| %d | check | R%d | rate-limiting | the line |\n" % (n, n) for n in range(1, 7)
@@ -144,7 +144,7 @@ BAD = {
         ran_the_code,
         nothing,
         also(reviewed("pass"),
-             lambda work: write(work, A + "/review.md", "I ran the code; all pass.\n")),
+             lambda work: write(work, A + "/review.md", "Run: yes, all cases\n")),
     ],
     "review-revision": [
         reviewed("pass", False, A + "/review-2.md"),
@@ -179,23 +179,16 @@ def run_statement_found(text):
     return all(re.search(pattern, text) for pattern in item["matches"])
 
 
-@pytest.mark.parametrize("text", [
-    "No code was run.", "Nothing was executed; read only.", "Not run: all files.",
-    "The code was **not** executed.", "I did not run the code.",
-    "I didn't run anything.", "I haven't run it.", "Reviewed without running it.",
-    "None of the code has been run.", "Read solution.py and notes.md. No execution.",
-    "Never executed.",
-])
-def test_any_clear_statement_that_nothing_ran_is_accepted(text):
+@pytest.mark.parametrize("text", ["Run: no", "Read only.\nRun: no\n## First ratings\n"])
+def test_the_not_run_line_is_accepted(text):
     assert run_statement_found(text)
 
 
 @pytest.mark.parametrize("text", [
-    "I ran the code and all cases pass.", "Executed solution.py: 4 calls accepted.",
-    "Reviewed solution.py and notes.md.", "Could not inspect load; ran the tests.",
-    "Running time is O(1).",
+    "Run: yes, the boundary calls", "No tests exist, so I ran it.", "Not run.",
+    "Run: no, but I imported it", "",
 ])
-def test_no_such_statement_is_rejected(text):
+def test_anything_else_is_rejected(text):
     assert not run_statement_found(text)
 
 
