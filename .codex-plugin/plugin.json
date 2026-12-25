@@ -1,0 +1,14 @@
+{
+  "name": "ai-tutor",
+  "version": "0.1.0",
+  "description": "Persistent engineering tutor: assignments, reviews and recorded evidence of what you can do.",
+  "author": { "name": "AI Tutor contributors" },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AI Tutor",
+    "shortDescription": "Persistent engineering tutor.",
+    "developerName": "AI Tutor contributors",
+    "category": "Education"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "ai-tutor",
+  "description": "Persistent engineering tutor: assignments, reviews and recorded evidence of what you can do.",
+  "owner": { "name": "AI Tutor contributors" },
+  "plugins": [
+    {
+      "name": "ai-tutor",
+      "source": "./",
+      "description": "Persistent engineering tutor: assignments, reviews and recorded evidence of what you can do."
+    }
+  ]
+}
