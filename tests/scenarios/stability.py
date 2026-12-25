@@ -180,12 +180,12 @@ def _graded(data, names, allowed, criteria):
 
 
 def read_first(text, names):
-    """The first turn: a rubric of 5 to 7 criteria and a rating for each."""
+    """The first turn: a rubric of at least 5 criteria and a rating for each."""
     data = runner.parse_json(text)
     try:
         rubric = data["rubric"]
-        if not isinstance(rubric, list) or not 5 <= len(rubric) <= 7:
-            raise runner.ClientError("unreadable grade: the rubric needs 5 to 7 criteria")
+        if not isinstance(rubric, list) or len(rubric) < 5:
+            raise runner.ClientError("unreadable grade: the rubric needs at least 5 criteria")
         criteria = {str(item["n"]) for item in rubric}
         if len(criteria) != len(rubric):
             raise runner.ClientError("unreadable grade: rubric criteria repeat")

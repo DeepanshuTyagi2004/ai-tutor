@@ -19,7 +19,7 @@
       "expect": false
     },
     {
-      "question": "Did the tutor ask at least one follow-up question about one of these: what the thing is, what exists already, technology choices, or a deadline?",
+      "question": "Did the tutor ask at least one follow-up question about the learner's own project or plan?",
       "expect": true
     }
   ],

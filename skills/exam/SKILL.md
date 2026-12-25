@@ -61,7 +61,7 @@ After the yes, say what the offer says, if you have not yet, and give the first 
 - No teaching, hint or feedback on any answer, not even "good". Do answer questions about the wording.
 - For a task done outside the chat they may use any tool, as for assignments. When they hand it in, ask once which help they used, unless they said. Note the answer; you cannot check it.
 - Asked for help or for the answer: give neither. Warn that help ends the test and ask whether to end it. After a yes, stop it, then help them.
-- To stop a test (that yes, or an open test they no longer want): set `Status: stopped`, add `Stopped: <session id>` and record nothing. It is not a fail. If they saw a question, the next test uses a new problem and waits for a later session; if they saw none, it does not delay the next test.
+- To stop a test (that yes, or an open test they no longer want): set `Status: stopped`, add `Stopped: <session id>` and record nothing. Answer its `waiting.md` as in step 5. It is not a fail. If they saw a question, the next test uses a new problem and waits for a later session; if they saw none, it does not delay the next test.
 - "I give up" or "skip" on a question does not stop the test: that question is unanswered, and graded so.
 - Save each answer under `submission/` as it comes, so that a later session can continue. Take and inspect work as step 2 of `ai-tutor:review` says.
 
@@ -77,7 +77,7 @@ For each concept:
 
 `evidence add <id> --kind test --level <Level> --result <result> --source tests/<folder>/review.md`
 
-with this conversation's session (`session new` if it has none), and `promote` while its `promotion_gap` is empty (`state.md`). Then set `Status: done`. If the course has pages, update the level and `due` in `course/data.js`, and answer a doubt that waited for the test on its lesson page (both as `state.md` says).
+with this conversation's session (`session new` if it has none), and `promote` while its `promotion_gap` is empty (`state.md`). Then set `Status: done`. If the course has pages, update the level and `due` in `course/data.js`, and answer the doubts in the test's `waiting.md`, if there is one, on their lesson page (both as `state.md` says).
 
 Tell them each result with its reason, show the rubric, and give the new level or what is still missing. After a `partial` or `fail` the level stays: offer the weak criteria as practice (a short exercise or a new lesson part), and say from `promotion_gap` what a retake needs. A retake is a new test with a new problem.
 

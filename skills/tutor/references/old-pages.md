@@ -23,6 +23,6 @@ Without Python, answer the points in the chat and write no `points.json`; the st
 
 1. Find the subject by its name (`modes.md`). Use the lesson name in the header only if `lessons/<that exact name>/content.html` already exists; otherwise ask, and write nothing. Read that file.
 2. Write the block exactly as pasted with your file tool to a new `lessons/<lesson>/pasted-<n>.txt`, then `points add --file` that file. Never put pasted text on a command line.
-3. Read `points.json`. For every pasted point that has no reply, whether listed as `added` or `existing`, write the reply to `lessons/<lesson>/reply-<id>.txt` and run `points answer --file` that file. Answers to practice questions get feedback.
+3. Read `points.json`. For every pasted point that has no reply, except one that waits for an open test, whether listed as `added` or `existing`, write the reply to `lessons/<lesson>/reply-<id>.txt` and run `points answer --file` that file. Answers to practice questions get feedback.
 4. `page build` the same lesson.
 5. Reply in chat with a short summary (one line per point at most) and the page link. Do not repeat the replies.

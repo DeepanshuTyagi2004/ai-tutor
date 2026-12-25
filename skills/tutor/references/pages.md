@@ -63,8 +63,8 @@ Use plain HTML, CSS, SVG and JavaScript. Practice that needs code may have an ed
 - One question at a time, with progress shown, and a button that shows the whole lesson. The place is remembered.
 - "Add a doubt" at every part, from the start. The text box appears when it is pressed.
 - Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one of them fails, the lesson still opens and uses the other.
-- All pages opened from disk share one browser store. So the database is named `ai-tutor-<subject folder>`, and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
-- A Copy button, always in reach, copies what is new since the last copy:
+- All pages opened from disk share one browser store. So the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
+- A Copy button, always in reach, copies what is new since the last copy. When nothing is new, it copies everything again, in case the first copy was lost:
 
 ```text
 [AI Tutor points] subject: <subject folder> | lesson: <lesson folder>
