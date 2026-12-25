@@ -5,7 +5,7 @@
 You need Python 3.9 or later. The plugin itself uses only the standard library; the tests need two packages.
 
 ```bash
-python3 -m venv .venv
+python3 -m venv .venv          # Windows: py -3 -m venv .venv
 . .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements-dev.txt
 ```
@@ -17,13 +17,13 @@ python -m pytest tests/unit
 python -m pytest tests/page
 ```
 
-Neither calls an AI service. The page tests use your installed Google Chrome. Without Chrome, run `python -m playwright install chromium` once. If no browser starts, they are skipped on your machine, so read the summary.
+Neither calls an AI service. The page tests use your installed Google Chrome. Without Chrome, run `python -m playwright install chromium` once (on Linux, add `--with-deps`). If no browser starts, they are skipped on your machine, so read the summary.
 
-CI runs both on Linux, macOS and Windows, with Python 3.9 and the latest stable version.
+The CI workflow is set up to run both on Linux, macOS and Windows, with Python 3.9 and the latest stable version.
 
 ## Scenario tests
 
-Scenarios play scripted conversations through the `claude` command. **They use your own paid AI account.** CI never runs them.
+Scenarios play scripted conversations through the `claude` command, which must be installed and signed in. **They use your own paid AI account.** CI never runs them.
 
 ```bash
 python tests/scenarios/run.py review-polished-flaw
@@ -103,8 +103,10 @@ A specialist is one file in your subject folder: `specialists/<area>.md`.
 2. Check it. From the repository root:
 
    ```bash
-   python skills/tutor/scripts/tutor.py specialist check <area> --folder "<subject folder>"
+   python3 skills/tutor/scripts/tutor.py specialist check <area> --folder "<subject folder>"
    ```
+
+   On Windows, use `py -3` instead of `python3`.
 
 3. Send the file.
 
