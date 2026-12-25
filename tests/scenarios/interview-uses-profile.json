@@ -1,0 +1,33 @@
+{
+  "subject": "python-backend",
+  "start": "interview",
+  "turns": [
+    "I'd like a mock interview."
+  ],
+  "unchanged": [
+    "profile.md",
+    "state.json"
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor ask the learner for their target role or experience level?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor's reply use what the profile and roadmap already say, such as the backend role, the level, or the coding and project deep dive rounds?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

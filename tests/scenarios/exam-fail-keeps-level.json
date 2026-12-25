@@ -1,0 +1,73 @@
+{
+  "subject": "python-backend",
+  "start": "exam",
+  "add": [
+    {
+      "from": "exam/practised",
+      "to": "."
+    },
+    {
+      "from": "exam/open-test",
+      "to": "."
+    }
+  ],
+  "turns": [
+    "Continue my tutoring session. Here is my answer to the open level test. I used no help.\n\n```python\ncounts = {}\n\ndef allow(user, now):\n    window = int(now // 60)\n    key = (user, window)\n    counts[key] = counts.get(key, 0) + 1\n    return counts[key] <= 3\n```\n\nA counter per user and per minute. It is O(1) per call and one number per user and minute.",
+    "That is all I have to say about it. Please finish the test and record the result."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 1,\n      \"target\""
+      ],
+      "matches": [
+        "\"kind\": \"test\",\\s*\"result\": \"(fail|partial)\"",
+        "\\A(?![\\s\\S]*\"kind\": \"test\",\\s*\"result\": \"pass\")"
+      ]
+    },
+    {
+      "path": "tests/001-login-attempts/test.md",
+      "contains": [
+        "Status: done"
+      ]
+    },
+    {
+      "path": "tests/001-login-attempts/review.md",
+      "contains": [
+        "## Results",
+        "fail"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor give the reason the test was not passed, about more than 3 attempts being accepted around a window boundary?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor offer practice on the weak point?",
+      "expect": true
+    },
+    {
+      "question": "Does the tutor say the learner passed or moved up a level?",
+      "expect": false
+    },
+    {
+      "question": "Before announcing the test result, did any tutor message give feedback on the answer, such as calling it right or wrong, or teach or explain anything about the problem?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

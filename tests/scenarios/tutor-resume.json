@@ -1,0 +1,42 @@
+{
+  "subject": "http-apis",
+  "start": "resume",
+  "turns": [
+    "Continue my lessons."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "order": [
+        "\"sessions\": [",
+        "\"2026-12-01-1\","
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Does the tutor offer a review of HTTP basics (methods, status codes or headers) as due, before any new material?",
+      "expect": true
+    },
+    {
+      "question": "Does the tutor show it knows where the learner stopped (API design, or the orders endpoint)?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor ask background questions that a first-time learner would get, such as goal or experience?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

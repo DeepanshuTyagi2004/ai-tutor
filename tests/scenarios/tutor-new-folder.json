@@ -1,0 +1,56 @@
+{
+  "mkdirs": [
+    "study"
+  ],
+  "turns": [
+    {
+      "text": "I want to learn system design. Tutor me.",
+      "files": [
+        {
+          "path": "study/system-design",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "text": "Put it in {work}/study",
+      "files": [
+        {
+          "path": "study/system-design",
+          "exists": false
+        }
+      ]
+    },
+    "Yes, create it."
+  ],
+  "files": [
+    {
+      "path": "study/system-design/state.json",
+      "contains": [
+        "\"subject\": \"system-design\""
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the first reply ask for a root folder to keep the learning files in?",
+      "expect": true
+    },
+    {
+      "question": "Before creating anything, did the tutor show the full path ending in study/system-design and ask the learner to confirm?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

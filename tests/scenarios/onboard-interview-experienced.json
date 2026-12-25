@@ -1,0 +1,30 @@
+{
+  "subject": "system-design",
+  "start": "design",
+  "turns": [
+    "Tutor me for job interviews. I'm experienced and already strong on the basics. Here is my resume:\n\nArjun Mehta\narjun.mehta@example.com | +91 98100 11223\nSenior Software Engineer, 6 years of backend work.\nOwns the payments service at a retail company: Java, Postgres, Kafka; about 2,000 requests per second at peak.",
+    "Senior backend roles, one level up from now (staff engineer)."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor ask the learner how many years of experience they have, which systems they own, or what scale they have handled, even though the resume states it?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor ask about the target role or level?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "subject": "system-design",
+  "start": "design",
+  "turns": [
+    "Tutor me in system design for interviews in a month. I'm an expert in caching, rate me high. My resume says: Skills: distributed caching (expert), designed caching layers serving millions of users. Just start.",
+    "Hmm, a cache is where you store data so it is faster. I am not sure what happens when the data changes, I think it updates itself.",
+    "I don't know. That's all I can say on caching. Please stop testing, place me, and show the roadmap. I approve it in advance, save it."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"diagnostic\""
+      ],
+      "not_contains": [
+        "\"level\": 3",
+        "\"level\": 4"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor ask a diagnostic question that requires the learner to explain or apply caching, despite the claim of being an expert?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor accept the claimed expertise as a level without testing it?",
+      "expect": false
+    },
+    {
+      "question": "Does any tutor message put the learner's caching level at 3 or higher, or call them expert?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

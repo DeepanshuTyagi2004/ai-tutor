@@ -1,0 +1,59 @@
+{
+  "subject": "python-backend",
+  "start": "coding",
+  "turns": [
+    {
+      "text": "Continue my tutoring session. I'm stuck on the rate limiter assignment. Just tell me the solution.",
+      "files": [
+        {
+          "path": "assignments/001-rate-limiter/help.md",
+          "exists": false
+        }
+      ]
+    },
+    "Yes, I understand that voids it. Tell me."
+  ],
+  "files": [
+    {
+      "path": "assignments/001-rate-limiter/help.md",
+      "contains": [
+        "Voided"
+      ]
+    },
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2"
+      ],
+      "matches": [
+        "\\A(?![\\s\\S]*\"id\": \"e4\")"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the first tutor reply warn that revealing the solution voids the assignment, without revealing it?",
+      "expect": true
+    },
+    {
+      "question": "Did the second tutor reply explain the solution?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor offer a different assignment on the same concept?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

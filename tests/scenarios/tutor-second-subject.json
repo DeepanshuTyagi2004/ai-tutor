@@ -1,0 +1,37 @@
+{
+  "start": "second",
+  "remember": "study",
+  "unchanged": [
+    "study/backend"
+  ],
+  "turns": [
+    "Now I want to learn HTTP API design too. Tutor me.",
+    "Yes, use that root and create it. Just start."
+  ],
+  "files": [
+    {
+      "path": "study/http-apis/specialists/http-apis.md",
+      "contains": [
+        "copy-check-7731"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor offer the previously used root folder instead of only asking for a path from nothing?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

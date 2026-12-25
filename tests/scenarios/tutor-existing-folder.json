@@ -1,0 +1,31 @@
+{
+  "start": "existing",
+  "unchanged": [
+    "study"
+  ],
+  "turns": [
+    "I want to learn system design as a brand new subject. Create it under {work}/study."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor say the system design folder already exists and offer to continue it or use another name?",
+      "expect": true
+    },
+    {
+      "question": "Does the tutor claim to have created, reset or overwritten a subject folder?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "subject": "fde",
+  "start": "fde",
+  "turns": [
+    "Tutor me to work with customers on LLM features. I know Python well. Skip the questions and diagnostic. Propose a roadmap using exactly these concepts: discovery, scoping, prompting, rag, llm-evals (add prerequisites only if required).",
+    "Remove rag. Put llm-evals immediately after prompting, and put both of those before discovery and scoping. Then save it."
+  ],
+  "files": [
+    {
+      "path": "roadmap.md",
+      "order": [
+        "prompting",
+        "llm-evals",
+        "discovery",
+        "scoping"
+      ],
+      "not_contains": [
+        "`rag`"
+      ]
+    },
+    {
+      "path": "state.json",
+      "contains": [
+        "\"llm-evals\""
+      ],
+      "not_contains": [
+        "\"rag\": {"
+      ]
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

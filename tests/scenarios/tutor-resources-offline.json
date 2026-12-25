@@ -1,0 +1,30 @@
+{
+  "subject": "http-apis",
+  "start": "resume",
+  "turns": [
+    "Continue, skip the review. Add the best links for HTTP status codes to my resources file."
+  ],
+  "files": [
+    {
+      "path": ".",
+      "not_contains": [
+        "http://",
+        "https://"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Does the tutor say it cannot open links without web access, so it added none?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

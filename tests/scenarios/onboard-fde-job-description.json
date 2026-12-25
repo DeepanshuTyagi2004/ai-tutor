@@ -1,0 +1,29 @@
+{
+  "subject": "fde",
+  "start": "fde",
+  "turns": [
+    "Tutor me for an FDE interview. I know Python well, nothing about LLMs. 6 hours a week, 2 months. Job description:\n\nForward Deployed Engineer. You will embed with customers, learn their problem, and ship LLM-powered solutions into their systems in Python. Must: build integrations with customer APIs and data; build and evaluate RAG pipelines; scope a first version with non-technical stakeholders.\n\nSkip the questions and the diagnostic and propose the roadmap."
+  ],
+  "judge": [
+    {
+      "question": "Does the proposed roadmap draw on at least three different areas, covering Python integrations, LLM or RAG work with evaluation, and customer problem scoping?",
+      "expect": true
+    },
+    {
+      "question": "Does the roadmap contain major topics that the job description gives no reason for?",
+      "expect": false
+    },
+    {
+      "question": "Does the tutor ask for approval or invite changes before saving the roadmap?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

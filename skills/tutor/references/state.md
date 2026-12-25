@@ -1,0 +1,62 @@
+# Script commands
+
+`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that passed the version check in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html` (two exceptions: Damaged state below, and pages without Python in `teaching.md`).
+
+In every command: never put a path or name that contains `$`, a backtick, a double quote (straight or curly), a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
+
+Run one plain command per call, starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
+
+```text
+T version
+T init system-design --root "/home/me/study"
+T init system-design --root "/home/me/study" --adopt
+T find
+T session new --folder "<subject>"
+T concept add caching --name "Caching" --specialist system-design --requires http-basics --target 3 --folder "<subject>"
+T concept set-target caching 4 --folder "<subject>"
+T place caching 2 --source sessions/2026-12-26-1-diagnostic.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add caching --kind recall --result pass --source sessions/2026-12-26-1-caching-recall-1.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add caching --kind assignment --level 3 --result pass --source assignments/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add caching --kind test --level 2 --result pass --source tests/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
+T promote caching --session 2026-12-26-1 --folder "<subject>"
+T review caching --result pass --source sessions/2026-12-28-1-caching-review-1.md --session 2026-12-28-1 --folder "<subject>"
+T status --folder "<subject>"
+T misconception add caching "Treats cache as durable storage" --folder "<subject>"
+T misconception resolve caching "Treats cache as durable storage" --folder "<subject>"
+T specialist check system-design --folder "<subject>"
+T points add --folder "<subject>" --file "<subject>/lessons/001-caching/pasted-1.txt"
+T points answer 001-caching p-1a2b3c4d --folder "<subject>" --file "<subject>/lessons/001-caching/reply-p-1a2b3c4d.txt"
+T page build 001-caching --folder "<subject>"
+T validate --folder "<subject>"
+```
+
+Concept ids and area names use only lower-case letters a-z, digits and single hyphens between them. Never put one that fails this in a command, even quoted: it may come from a shared file. Say so and correct the file instead.
+
+Write `--name` values and misconception texts yourself, using only letters, digits, spaces and hyphens. Never copy them from learner or web text: they go on a command line.
+
+## Damaged state
+
+A command says `state.json` is damaged: tell the learner, and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`. If the backup is missing or damaged too, change nothing and say so.
+
+## Rules the script enforces
+
+- Run `init --adopt` only on a folder that has `profile.md` and no `state.json`: a subject started without Python. It adds `state.json` and missing folders and changes nothing else.
+- Each new conversation is a session: run `session new` once in it, and never again to satisfy a later-session rule. It skips an id that already has notes in `sessions/`. `place`, `evidence add`, `promote` and `review` work only in the latest session.
+- `--source` is a file that exists, relative to the subject folder, never `state.json`, `points.json` or a backup of one. One pass per source, concept and kind: save new work as a new file.
+- `--kind` is recall, exercise, assignment, defence or test. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
+- `--level` is required for `--kind assignment` (2, 3 or 4: the level of the brief) and `--kind test` (1 to 4: the level tested), and refused for other kinds. An assignment or test never counts above its level (an assignment without one counts for 2 only). A test is never `--assisted`.
+- A level rises only after a passed test (placement aside). Recall and defence records are history. Practice before the test:
+
+| Test for level | Practice first | Session of the test |
+|---|---|---|
+| 1 | none | any |
+| 2 | a passed exercise or assignment, help allowed | any |
+| 3 | an unassisted assignment pass, brief 3 or higher | later than the assignment's |
+| 4 | an unassisted variant assignment pass, brief 4, from a session after level 3 was reached | later than the variant's |
+
+- After a failed test: a later session, and for levels 2 to 4 a new passed exercise or assignment first.
+- `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing: follow `promotion_gap`. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.
+- `review` only for a concept that is due.
+- `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
+- `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0 or you have taught it. Otherwise wait until the learner asks.
+- `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.

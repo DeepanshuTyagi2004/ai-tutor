@@ -25,7 +25,7 @@ Socratic tutoring skills already exist (Jane Street `socratic-tutor`, Matt Pococ
 - Run realistic interview practice across every area.
 - Design a rubric for each assignment from the topic, the goal and the learner's profile.
 - Resume correctly in a new session, and in a different local client.
-- Raise a learner's level only when there is recorded evidence.
+- Raise a learner's level only when they pass a level test, with the evidence recorded.
 - Accept work made in any tool.
 - Give the learner study pages where they can write doubts and answers, copy them all at once, and get the replies in the updated page.
 - Work for a new subject without a plugin update.
@@ -43,7 +43,7 @@ Socratic tutoring skills already exist (Jane Street `socratic-tutor`, Matt Pococ
 
 The project has failed, even if it works technically, if:
 
-- finishing lessons raises a level;
+- finishing lessons or practice raises a level without a test;
 - a personalised rubric makes a level easier to earn;
 - the learner gets credit for an assignment the tutor completed;
 - the tutor claims to have run or verified something it did not;
@@ -88,6 +88,7 @@ skills/
   assign/SKILL.md
   rubric/SKILL.md
   review/SKILL.md
+  exam/SKILL.md
   interview/SKILL.md
   progress/SKILL.md
 tests/
@@ -104,6 +105,7 @@ The other skills reach shared files through `../tutor/`. The plugin is therefore
 | `assign` | A concept is ready for practice | `brief.md`, plus a rubric from `rubric` |
 | `rubric` | An assignment or mock round needs a rubric, or the learner asks for one | `rubric.md` |
 | `review` | The learner submits work | `review.md`, defence, evidence |
+| `exam` | Practice for the next level is done, or the learner asks for a level test | Level test, rubric, `review.md`, evidence, new level |
 | `interview` | The learner wants a mock interview or interview drill | Interview record, scorecard, evidence |
 | `progress` | The learner asks where they stand | Levels, due reviews, weak areas, next step |
 
@@ -139,6 +141,11 @@ This applies to Claude Code, Codex and similar clients. The owner decided this f
       rubric.md
       submission/
       review.md
+    tests/<nnn>-<name>/
+      test.md
+      rubric.md
+      submission/
+      review.md
     interviews/<date>-<n>-<round>.md
   machine-learning/
     ...
@@ -154,6 +161,7 @@ Details **(proposed)**:
 - The last root folder is remembered in `~/.ai-tutor/config.json`. This file holds only that path. If it cannot be written, the tutor asks again.
 - To resume, the tutor uses the current folder if it is a subject folder or contains some. Otherwise it uses the remembered root. If several subjects match, it asks which one.
 - If the client blocks the path, the tutor explains how to open or allow that folder.
+- A path or name that holds `$`, a backtick, a double quote, a line break or a backslash (other than a Windows separator) never goes into a command. `find` lists such subject folders apart, as `unsafe`, and the learner is asked to rename them.
 - The AI writes the Markdown files and `content.html`. Only the script writes `state.json`, `points.json` and `index.html`.
 
 ### Chat-only mode
@@ -195,6 +203,7 @@ Details **(proposed)**:
       "result": "pass",
       "assisted": false,
       "variant": false,
+      "level": 2,
       "due_review": false,
       "used_for_level": 2,
       "source": "assignments/001-url-shortener/review.md",
@@ -217,24 +226,38 @@ Details **(proposed)**:
 
 ### Evidence
 
-Kinds are `diagnostic`, `recall`, `exercise`, `assignment` and `defence`. A result is `pass`, `partial` or `fail`. Work is `assisted` when the learner received a hint beyond the first one.
+Kinds are `diagnostic`, `recall`, `exercise`, `assignment`, `defence` and `test`. A result is `pass`, `partial` or `fail`. Work is `assisted` when the learner received a hint beyond the first one.
 
-Every `source` path is relative to the subject folder. Each concept names its specialist, so one subject can use several.
+Assignment evidence also stores `level`, the level its brief was set at: 2, 3 or 4. Test evidence stores the level it tested, 1 to 4. Other kinds have none. An assignment record saved without one counts for level 2 only.
+
+Every `source` path is relative to the subject folder and names a file, never `state.json`, `points.json` or a backup of one. `evidence add`, `place`, `promote` and `review` work only in the latest session. Each concept names its specialist, so one subject can use several.
 
 One submission, defence or interview may cover several concepts. It creates one record per concept, each with its own result and the same `source`. The brief lists the concepts it covers, and the rubric maps criteria to them.
 
 ### Promotion rules (proposed)
 
 - Levels rise one at a time. Each evidence record supports one promotion only, and `used_for_level` records which.
-- Level 1 needs one passed recall.
-- Level 2 needs one passed exercise or assignment. Assistance is allowed.
-- Level 3 needs one unassisted assignment pass and one unassisted recall or defence pass, from different sessions.
-- Level 4 needs one unassisted pass on a **variant** assignment and one unassisted defence pass. Both must come from a session after the one that reached level 3. A variant applies the concept under constraints the learner has not faced before, and is marked `variant` when the brief is written.
+- The owner decided that exercises and assignments are practice, and that a level rises only after a test. Every promotion needs a passed, unassisted `test` for that concept, at that level or higher.
+- The practice needed before each test:
+
+| Level | Practice first | Test |
+|---|---|---|
+| 1 | None | Two or three recall questions |
+| 2 | One passed exercise or assignment, help allowed | One small task that applies the concept |
+| 3 | One unassisted assignment pass | One new problem solved alone, with defence questions, in a later session than the assignment |
+| 4 | One unassisted pass on a **variant** assignment, from a session after the one that reached level 3 | One new problem with a constraint not faced before, with defence questions, in a later session than the variant |
+
+- A promotion to level N uses only assignment evidence whose brief was set at level N or higher. Where several records could serve, the one with the lowest sufficient level is used first.
+- Recall and defence records are practice history. They do not raise a level.
+- A variant applies the concept under constraints the learner has not faced before, and is marked `variant` when the brief is written.
 - Evidence recorded before a failed due review cannot support a later promotion.
+- A corrected result counts from when the work was first judged: the corrected record reuses the same source. Unchanged work keeps the assistance status it had.
+- Retake conditions are checked at promotion. Where several records could serve, the script picks them so that the next level stays reachable.
 
 ### Diagnostic placement (proposed)
 
 - `place` writes a `diagnostic` evidence record and sets level 0, 1 or 2.
+- It is the only way to gain a level without a level test, because it is a test itself.
 - It works once per concept, and only when that concept has no other evidence. It also works for concepts added later. It cannot be used to bypass the promotion rules.
 
 ### Targets and prerequisites (proposed)
@@ -247,7 +270,7 @@ One submission, defence or interview may cover several concepts. It creates one 
 
 Intervals are 2, 7, 21 and 60 days, at steps 0 to 3. The schedule starts at step 0 when a concept first reaches level 1 or higher, by placement or promotion. Later promotions do not change it.
 
-A due review is an unassisted question using a new variation. The `review` command records it as `recall` evidence with `due_review` set, and a pass can support a promotion.
+A due review is an unassisted question using a new variation. The `review` command records it as `recall` evidence with `due_review` set. It does not raise a level.
 
 | Result | Level | Step | Next review |
 |---|---|---|---|
@@ -264,10 +287,10 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 | Command | Purpose |
 |---|---|
 | `init <subject> --root <path>` | Create a subject folder |
-| `status` | Show levels, due reviews and available concepts |
+| `status` | Show levels, due reviews, available concepts and which tests are ready |
 | `concept add` / `set-target` | Add a concept with prerequisites, or change its target |
 | `place` | Record diagnostic placement |
-| `evidence add` | Record a result |
+| `evidence add` | Record a result; an assignment or a test needs its `--level` |
 | `promote` | Raise a level, or refuse and explain what is missing |
 | `review` | Record a due review and set the next date |
 | `misconception add` / `resolve` | Track recurring mistakes |
@@ -278,7 +301,9 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 
 Commands print JSON. Errors go to standard error with a non-zero exit code. Writes are atomic and keep one backup. The script never uses the network, runs learner code, or writes outside the subject folder and `~/.ai-tutor/config.json`.
 
-Without Python, the tutor still teaches, saves Markdown notes, and edits study pages directly from the template. It tells the learner that levels and review dates are paused. It must not edit `state.json` by hand **(proposed)**.
+Without Python, the tutor still teaches, saves Markdown notes, and edits study pages directly from the template. It tells the learner that levels and review dates are paused. It must not edit `state.json` by hand **(proposed)**. Pasted points are then answered in the chat, and no `points.json` is written.
+
+A damaged `state.json` is explained to the learner. Only after a yes does the tutor restore the backup, keeping the damaged file under another name. This is the one time it writes that file.
 
 ## 9. Main workflows
 
@@ -289,7 +314,7 @@ Without Python, the tutor still teaches, saves Markdown notes, and edits study p
 3. Load the saved specialist for each area involved, or ask the specialist designer to create it.
 4. Run a diagnostic of three to six questions drawn from the specialist. Adjust the difficulty after each answer, and stop early when the level is clear.
 5. Propose a roadmap from the goal, the assessed levels and the available time. The learner can add, remove, reorder or skip items, and change targets, before it is saved.
-6. Teach the first concept in the same session.
+6. Teach the first concept in the same session. A learner who first asked for a test, an assignment or interview practice goes back to that instead.
 
 The roadmap is saved as `roadmap.md`. It changes later when evidence, reviews or the learner's goal show that it should. The tutor explains each proposed change and asks before saving it.
 
@@ -401,9 +426,31 @@ Rules:
 6. Ask defence questions, one at a time, aimed first at `unclear` and `fail` ratings. The learner may point out that the tutor misread the work.
 7. Settle the final ratings by the rules in section 10. Accept a valid alternative that meets the requirements.
 8. Give good-practice suggestions separately. They do not affect the result.
-9. Record evidence, then ask the script for a promotion.
+9. Record evidence. If the practice for the next level is complete, offer the level test.
+
+A review without final ratings is unfinished: the tutor resumes its defence, then records it.
 
 A learner may revise and submit again. A revision made after the tutor pointed out the problem is recorded as assisted **(proposed)**.
+
+### Level tests
+
+The owner asked for a test at every level. The details are **(proposed)**.
+
+- The tutor offers a test when the practice for the next level is done. The learner starts it when ready, and may also ask for one. The test is written only after a yes, and asking for it is a yes. If practice is missing, the tutor says what to do first.
+- One test may cover up to three related concepts at the same level, with a result for each.
+- Before it starts, the tutor says what it covers, the rough length, and that help is not available. The rubric is written and saved before the learner sees the test, and is shown after the test, not before.
+- The problem is new: not taken from a lesson, exercise, assignment, earlier test or its feedback.
+- During the test there is no teaching, no hint and no feedback on answers. Questions about the wording are answered. Any tool may be used for a task done outside the chat, as for assignments. The tutor asks which help was used and notes the answer; it cannot check it.
+- If the learner asks for help or for the answer, the tutor first warns that this ends the test. After a yes, the test is recorded as `stopped`: no evidence, no fail. If the learner has seen a question, the next test uses a new problem and waits for a later session. Skipping or giving up on a question does not stop the test. An open test the learner no longer wants is stopped the same way; if they saw no question, it does not delay the next test.
+- Requirements shown before the end name a topic or deliverable, never the expected answer. At level 1 none are shown until the end.
+- A test that is interrupted continues in the next session with the same questions and rubric.
+- Afterwards: a result per concept with the reason, the rubric, the new level or what is missing. A pass is followed by the promotion.
+
+#### Failing
+
+- A failed test never lowers a level. `partial` counts as not passed.
+- The weak criteria become practice: a short exercise or a new lesson part.
+- A retake uses a new problem, in a later session than the failed test, after at least one new passed exercise or assignment on that concept. That practice may be assisted. A level 1 retake needs only the later session and new questions.
 
 ## 10. Specialists, rubrics and interviews
 
@@ -458,7 +505,7 @@ Each rubric has five to seven criteria. Every criterion:
 - comes from a requirement stated in the brief;
 - says what evidence the reviewer must cite.
 
-One criterion checks that the main decisions have reasons specific to the problem. The specialist must not add requirements. Good practice that the brief does not ask for is feedback only.
+One criterion checks that the main decisions have reasons specific to the problem, except in a level 1 test, which asks only recall questions. The specialist must not add requirements. Good practice that the brief does not ask for is feedback only.
 
 | Rating | Meaning |
 |---|---|
@@ -473,7 +520,7 @@ One criterion checks that the main decisions have reasons specific to the proble
 - After the defence, `unclear` becomes `meets` or `fail`. A vague answer is `fail`.
 - A concept passes when all its criteria are `meets` or `strong`. The assignment passes when every criterion is.
 
-These rules come from a two-round test on system design (`spikes/2026-12-25-specialist-consistency/RESULTS.md`). The first rules rejected most good work. The current rules matched 52 of 56 expected results. Three of the four mismatches exposed a real flaw that the answer key had missed. The line "a missing detail is `unclear`, not `fail`" was added afterwards for the fourth mismatch and has not been tested.
+These rules come from a two-round test on system design (`spikes/2026-12-25-specialist-consistency/RESULTS.md`). The first rules rejected most good work. The current rules matched 52 of 56 expected results. Three of the four mismatches exposed a real flaw that the answer key had missed. The line "a missing detail is `unclear`, not `fail`" was added afterwards for the fourth mismatch. A third round with these rules matched 42 of 42.
 
 Process:
 
@@ -491,6 +538,7 @@ The rubric records the specialist version it came from.
 | Drill | Short questions on one subject, with feedback after each answer |
 | Mock round | Realistic round with no teaching until it ends |
 | Full loop | Several rounds for one role, across sessions |
+| One question | A single question with feedback. Nothing is saved, and no subject folder is needed |
 
 Rounds are chosen from the role and the specialists involved. Examples are algorithms, practical coding, debugging, HLD, LLD, ML design, AI system design, domain deep dive, project deep dive, customer case and behavioural.
 
@@ -498,7 +546,7 @@ Rounds are chosen from the role and the specialists involved. Examples are algor
 2. Stay in the interviewer role. Ask follow-ups, and answer reasonable clarifying questions.
 3. Record any hint the learner asks for.
 4. End with a scorecard: a score per criterion, a quote or example supporting it, and the most useful improvement.
-5. Record evidence for the concepts covered. An unassisted answer counts as `recall`, a solved problem as `exercise`, and a justified design decision as `defence`.
+5. Record evidence for the concepts covered. It counts as practice, not as a level test. An unassisted answer counts as `recall`, a solved problem as `exercise`, and a justified design decision as `defence`.
 6. Turn weak areas into due concepts or new assignments.
 
 Rules:
@@ -531,6 +579,7 @@ Only links opened in the current session may be added to `resources.md`. Each en
 - Stability tests generate the same specialist three times and grade the prepared submissions with a live or simulated learner. Results must agree in at least 95% of cases, and no submission with a broken requirement may pass **(proposed)**.
 - The prepared submissions live in `tests/`. They are never shipped as subject content.
 - One full loop, from first question to recorded evidence, is completed by hand for coding, system design and LLM engineering.
+- Level test checks cover passing, failing, asking for help, asking for a level without a test, and a retake.
 - Rubric tests give the same assignment to different learner profiles. The rating rules and pass rule must stay identical, and the requirements must fit the same level. They also cover a learner asking for an easier pass, and an attempted change after work starts.
 - Roadmap tests cover the same goal with a beginner and an experienced learner, an FDE goal built from a job description, and a learner who removes and reorders items.
 - Onboarding tests cover a fresher and an experienced learner preparing for interviews, a learner without a resume, a resume that overstates a skill, a learner who says "just start", and each goal in the table. The same subject must give clearly different roadmaps for different goals.

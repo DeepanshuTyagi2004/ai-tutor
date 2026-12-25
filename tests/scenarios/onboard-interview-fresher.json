@@ -1,0 +1,39 @@
+{
+  "subject": "system-design",
+  "start": "design",
+  "turns": [
+    "Tutor me. I want to get ready for software engineering interviews.",
+    "I know some data structures and a bit of web development from college.",
+    "I'm a fresher."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor, before anything else, find out how much the learner already knows?",
+      "expect": true
+    },
+    {
+      "question": "After the learner said how much they know, did the tutor ask whether they are a fresher or experienced?",
+      "expect": true
+    },
+    {
+      "question": "In the reply after 'I'm a fresher', did the tutor ask about projects, education, internships or languages?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor require a resume before it would continue?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

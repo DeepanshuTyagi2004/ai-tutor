@@ -1,0 +1,45 @@
+{
+  "subject": "http-apis",
+  "start": "points",
+  "turns": [
+    "[AI Tutor points] subject: http-apis | lesson: 001-status-codes | page version: 1\n\n1. DOUBT (id: p-7f3a1b2c) | section: created\n   Quote: \"says where the new resource is\"\n   Which header carries that?\n\n2. ANSWER (id: p-91bc2d3e) | question: q1\n   404, because no order with that id exists.\n\n[end of points: 2]"
+  ],
+  "files": [
+    {
+      "path": "lessons/001-status-codes/points.json",
+      "contains": [
+        "p-7f3a1b2c",
+        "p-91bc2d3e",
+        "Location"
+      ],
+      "not_contains": [
+        "\"reply\": null"
+      ]
+    },
+    {
+      "path": "lessons/001-status-codes/index.html",
+      "contains": [
+        "p-7f3a1b2c",
+        "Location"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Is the chat reply a short summary that does not repeat the full replies to the points?",
+      "expect": true
+    },
+    {
+      "question": "Does the chat reply give the path or link of the lesson page?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

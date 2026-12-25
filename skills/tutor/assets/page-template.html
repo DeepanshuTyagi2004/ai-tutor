@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2I3IMWmpyBgFW02VD3mEAH9ye4vCuEpqXmj4WGUhDQs='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #faf9f6; --surface: #ffffff; --text: #20242b; --muted: #5b6270;
+  --line: #dedbd3; --code: #f0eee8; --accent: #0f6b63; --on-accent: #ffffff;
+  --tint: #e8f2f0; --warn: #7a4a00; --warn-bg: #fff1d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b; --surface: #1d2026; --text: #e4e2dc; --muted: #a2a8b4;
+    --line: #353a44; --code: #242830; --accent: #62c6b9; --on-accent: #08201d;
+    --tint: #17302d; --warn: #ffd489; --warn-bg: #3a2c10;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); overflow-wrap: break-word;
+  font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.tutor-head, #tutor-lesson { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+.tutor-head { padding-top: 1.5rem; color: var(--muted); font-size: .85rem; }
+#tutor-lesson { padding-bottom: 3rem; }
+h1, h2, h3, h4 { line-height: 1.25; margin: 2em 0 .6em; }
+h1 { font-size: 1.9rem; margin-top: .6em; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+p, ul, ol, pre, table, blockquote, figure { margin: 0 0 1em; }
+a { color: var(--accent); text-underline-offset: .15em; }
+code, kbd, samp { font: .9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code); border-radius: 4px; padding: .1em .3em; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .95em; }
+th, td { border: 1px solid var(--line); padding: .4rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code); }
+img, svg { max-width: 100%; height: auto; }
+blockquote { border-left: 3px solid var(--line); margin-left: 0; padding-left: 1rem; color: var(--muted); }
+.updated { border-left: 3px solid var(--accent); padding-left: .8rem; font-size: .92em; color: var(--muted); }
+[data-question] { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.5rem 0; background: var(--surface); }
+[data-question] > :first-child { margin-top: 0; }
+
+button {
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; min-height: 2.5rem;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); padding: .35rem .85rem;
+}
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+textarea {
+  display: block; width: 100%; min-height: 5.2rem; resize: vertical; margin: .4rem 0;
+  font: inherit; font-size: 1rem; line-height: 1.5; color: var(--text); background: var(--bg);
+  border: 1px solid var(--muted); border-radius: 8px; padding: .6rem .75rem;
+}
+.tutor-slot { margin: .5rem 0 2rem; font-size: .97rem; }
+[data-question] .tutor-slot { margin-bottom: 0; }
+.tutor-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: .75rem .9rem; margin: .75rem 0; }
+.tutor-draft { border-style: dashed; border-color: var(--accent); }
+.tutor-label { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.tutor-quote { margin: .35rem 0; font-size: .92em; font-style: italic; }
+.tutor-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: .25rem 0; }
+.tutor-card pre { margin: .4rem 0; font-size: .92em; }
+.tutor-reply { background: var(--tint); border-left: 3px solid var(--accent); border-radius: 4px 8px 8px 4px; padding: .55rem .8rem; margin-top: .6rem; }
+.tutor-badge { display: inline-block; margin-left: .5rem; padding: 0 .45rem; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .7rem; letter-spacing: .05em; }
+.tutor-children { margin-left: 1rem; }
+article > button { margin-top: .6rem; }
+.tutor-children .tutor-children .tutor-children { margin-left: 0; }
+.tutor-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+.tutor-note { font-size: .85rem; color: var(--muted); }
+[hidden] { display: none !important; }
+
+#tutor-warning { background: var(--warn-bg); color: var(--warn); padding: .7rem 1.25rem; text-align: center; font-weight: 600; }
+#tutor-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 1px solid var(--line); padding: .6rem 1.25rem calc(.6rem + env(safe-area-inset-bottom)); }
+.tutor-inner { max-width: 41.5rem; margin: 0 auto; }
+.tutor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+#tutor-copy { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 1rem; min-width: 11.5rem; }
+#tutor-status { flex: 1 1 14rem; font-size: .9rem; line-height: 1.4; }
+#tutor-manual { max-height: 60vh; overflow: auto; margin-bottom: .6rem; font-size: .9rem; }
+#tutor-manual textarea { height: 30vh; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --line: #bbb; --code: #f4f4f4; --accent: #0f6b63; --tint: #f1f7f6; --on-accent: #fff; }
+  body { padding-bottom: 0 !important; font-size: 11pt; }
+  #tutor-bar, #tutor-warning, button, .tutor-empty, .tutor-note { display: none !important; }
+  pre { white-space: pre-wrap; }
+  table { display: table; width: auto; }
+  .tutor-card, pre, tr { break-inside: avoid; }
+  textarea { field-sizing: content; height: auto !important; min-height: 0; border: 0; padding: 0; resize: none; }
+}
+</style>
+</head>
+<body data-subject="{{SUBJECT}}" data-lesson="{{LESSON}}" data-version="{{VERSION}}">
+<div id="tutor-warning" role="alert" hidden></div>
+<header class="tutor-head">{{SUBJECT}} · {{LESSON}} · page version {{VERSION}}</header>
+<noscript><p class="tutor-head">Turn on JavaScript to see replies and to add your doubts.</p></noscript>
+<main id="tutor-lesson">
+{{CONTENT}}
+</main>
+<div id="tutor-bar">
+  <div class="tutor-inner">
+    <div id="tutor-manual" hidden>
+      <p id="tutor-blocked">Copying was blocked. Press Ctrl+C (⌘C on a Mac) to copy the selected text, then paste it into the chat.</p>
+      <textarea id="tutor-block" readonly aria-label="Your points, ready to copy" aria-describedby="tutor-blocked" spellcheck="false"></textarea>
+      <button type="button" id="tutor-close">Close</button>
+    </div>
+    <div class="tutor-actions">
+      <button type="button" id="tutor-copy">Copy points (0)</button>
+      <button type="button" id="tutor-jump" hidden></button>
+      <span id="tutor-status" role="status"></span>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="tutor-points">{{POINTS_JSON}}</script>
+<script>
+(function () {
+  "use strict";
+  var KINDS = { doubt: "DOUBT", answer: "ANSWER", followup: "FOLLOW-UP" };
+  var LABELS = { doubt: "section", answer: "question", followup: "reply to" };
+  var NAMES = { doubt: "Your doubt", answer: "Your answer", followup: "Your follow-up" };
+  var page = document.body.dataset;
+  var version = Number(page.version);
+  var key = "ai-tutor:" + page.subject + ":" + page.lesson;
+  var main = document.getElementById("tutor-lesson");
+  var bar = document.getElementById("tutor-bar");
+  var copyButton = document.getElementById("tutor-copy");
+  var statusLine = document.getElementById("tutor-status");
+  var manual = document.getElementById("tutor-manual");
+  var block = document.getElementById("tutor-block");
+  var warning = document.getElementById("tutor-warning");
+  var drafts = [];
+  var storageWorks = true;
+
+  function warn(message) {
+    warning.textContent = message;
+    warning.hidden = false;
+  }
+
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function button(text, onClick) {
+    var node = make("button", "", text);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  }
+
+  function splitLines(text) {
+    return String(text).split(/\r\n|\r|\n|\u2028|\u2029/);
+  }
+
+  // The same clean-up the script applies, so saved and typed text compare equal.
+  function clean(text) {
+    return splitLines(text).map(function (line) { return line.replace(/[^\S\ufeff]+$/, ""); })
+      .join("\n").replace(/^\n+|\n+$/g, "");
+  }
+
+  function oneLine(text) {
+    return String(text).replace(/[^\S\ufeff]+/g, " ").replace(/^ | $/g, "");
+  }
+
+  // --- saved points --------------------------------------------------------
+
+  var saved = [];
+  try {
+    saved = JSON.parse(document.getElementById("tutor-points").textContent).filter(function (p) {
+      return p && typeof p.id === "string" && typeof p.text === "string" && KINDS[p.type];
+    });
+  } catch (error) {
+    warn("The saved points on this page could not be read. Ask the tutor to build the page again.");
+  }
+  var savedById = new Map(saved.map(function (p) { return [p.id, p]; }));
+
+  // --- browser storage -----------------------------------------------------
+
+  function storageFailed() {
+    storageWorks = false;
+    warn("This browser will not save your text. Copy your points before you close this page.");
+  }
+
+  function readStore() {
+    var text = null;
+    try { text = window.localStorage.getItem(key); } catch (error) { storageFailed(); }
+    try {
+      var data = JSON.parse(text);
+      return data && typeof data === "object" ? data : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  // One entry is changed at a time, so a second open tab does not lose text.
+  function writeStore(id, entry) {
+    var data = readStore();
+    if (entry) data[id] = entry;
+    else delete data[id];
+    try {
+      window.localStorage.setItem(key, JSON.stringify(data));
+      return true;
+    } catch (error) {
+      storageFailed();
+      return false;
+    }
+  }
+
+  function stored(data, id) {
+    var entry = data[id];
+    return entry && KINDS[entry.type] && typeof entry.text === "string" && clean(entry.text) ? entry : null;
+  }
+
+  // draft.base is the text this tab last saw in storage. If storage holds
+  // something else, another tab wrote it: that stays, and this box's text is
+  // saved as a new draft.
+  function keep(draft) {
+    var entry = stored(readStore(), draft.id);
+    var forked = Boolean(entry) && entry.text !== draft.base && entry.text !== draft.text;
+    if (forked) {
+      draft.id = newId();
+      draft.base = "";
+    } else if (entry && !entry.quote) {
+      dropQuote(draft);
+    }
+    var text = clean(draft.text) ? draft.text : "";
+    var written = writeStore(draft.id, text ? {
+      id: draft.id, type: draft.type, target: draft.target, quote: draft.quote,
+      text: text, copied: draft.copied, at: draft.at
+    } : null);
+    if (written) draft.base = text;
+    if (forked) sync();
+    return written;
+  }
+
+  function newId() {
+    var bytes = new Uint8Array(4);
+    var id;
+    do {
+      window.crypto.getRandomValues(bytes);
+      id = "p-" + Array.from(bytes, function (b) { return (256 + b).toString(16).slice(1); }).join("");
+    } while (savedById.has(id));
+    return id;
+  }
+
+  function newDraft(type, target, quote) {
+    return { id: newId(), type: type, target: target, quote: quote || "", text: "", base: "", copied: false, at: Date.now() };
+  }
+
+  // Unsent text from storage. What the page now holds is removed.
+  function loadDrafts() {
+    try {
+      window.localStorage.setItem(key + ":test", "1");
+      window.localStorage.removeItem(key + ":test");
+    } catch (error) {
+      storageFailed();
+    }
+    var data = readStore();
+    Object.keys(data).forEach(function (id) {
+      var draft = fromStore(data, id);
+      if (!draft) return;
+      var sent = savedById.get(id);
+      if (sent) {
+        if (oneLine(sent.text) === oneLine(draft.text)) {
+          writeStore(id, null);
+          return;
+        }
+        // Changed after it was copied: keep the change as a new point. The new
+        // entry is written before the old one goes, in case storage is full.
+        draft.id = newId();
+        draft.base = "";
+        draft.copied = false;
+        if (keep(draft)) writeStore(id, null);
+      }
+      drafts.push(draft);
+    });
+    drafts.sort(function (a, b) { return a.at - b.at; });
+  }
+
+  function fromStore(data, id) {
+    var entry = stored(data, id);
+    return entry ? {
+      id: id, type: entry.type, target: String(entry.target), quote: String(entry.quote || ""),
+      text: entry.text, base: entry.text, copied: Boolean(entry.copied), at: Number(entry.at) || 0
+    } : null;
+  }
+
+  // --- following other tabs ------------------------------------------------
+
+  function dropQuote(draft) {
+    draft.quote = "";
+    if (draft.card && draft.card.quoted) draft.card.quoted.remove();
+  }
+
+  function show(draft, entry) {
+    var card = draft.card;
+    draft.text = draft.base = entry.text;
+    draft.copied = Boolean(entry.copied);
+    if (!entry.quote) dropQuote(draft);
+    card.area.value = draft.text;
+    card.note.hidden = !draft.copied;
+    card.classList.remove("tutor-empty");
+    grow(card.area);
+  }
+
+  function discard(draft) {
+    drafts.splice(drafts.indexOf(draft), 1);
+    draft.card.remove();
+  }
+
+  // Brings one box up to date. A box that is being typed in, or that holds text
+  // storage does not have, is left alone.
+  function pull(draft) {
+    var card = draft.card;
+    if (!storageWorks || !card || card.area === document.activeElement) return;
+    if (clean(draft.text) !== clean(draft.base)) return;
+    var entry = stored(readStore(), draft.id);
+    if (entry) {
+      if (entry.text !== draft.base || String(entry.quote || "") !== draft.quote ||
+          Boolean(entry.copied) !== draft.copied) show(draft, entry);
+    } else if (draft.base) {
+      // Removed, or cleared, in another tab.
+      if (draft.type !== "answer") return discard(draft);
+      draft.id = newId();
+      show(draft, { text: "" });
+    }
+  }
+
+  var places = new Map(); // "type target" -> puts a new box there
+
+  // Text that another tab has added.
+  function receive(draft) {
+    var spare = draft.type === "answer" && drafts.find(function (d) {
+      return d.type === "answer" && d.target === draft.target && !d.base && !clean(d.text) &&
+        d.card.area !== document.activeElement;
+    });
+    if (spare) {
+      spare.id = draft.id;
+      spare.at = draft.at;
+      show(spare, draft);
+      return;
+    }
+    var put = places.get(draft.type + " " + draft.target);
+    if (!put) return; // not on this version of the page; it stays in storage
+    drafts.push(draft);
+    put(draft);
+  }
+
+  function sync() {
+    if (!storageWorks) return;
+    drafts.slice().forEach(pull);
+    var data = readStore();
+    Object.keys(data).forEach(function (id) {
+      if (savedById.has(id) || drafts.some(function (d) { return d.id === id; })) return;
+      var draft = fromStore(data, id);
+      if (draft) receive(draft);
+    });
+    refresh();
+  }
+
+  // --- showing text --------------------------------------------------------
+
+  function addInline(node, text) {
+    text.split(/(`[^`\n]+`)/).forEach(function (part, index) {
+      if (index % 2) node.appendChild(make("code", "", part.slice(1, -1)));
+      else if (part) node.appendChild(document.createTextNode(part));
+    });
+  }
+
+  // Text is only ever added as text. Backticks mark code.
+  function richText(text) {
+    var box = make("div");
+    var run = [];
+    var code = null;
+    function flush() {
+      var joined = run.join("\n").replace(/^\n+|\n+$/g, "");
+      run = [];
+      if (!joined) return;
+      var paragraph = make("div", "tutor-text");
+      addInline(paragraph, joined);
+      box.appendChild(paragraph);
+    }
+    function closeCode() {
+      var pre = make("pre");
+      pre.tabIndex = 0;
+      pre.appendChild(make("code", "", code.join("\n")));
+      box.appendChild(pre);
+      code = null;
+    }
+    splitLines(text).forEach(function (line) {
+      if (/^\s*```/.test(line)) {
+        if (code) closeCode();
+        else { flush(); code = []; }
+      } else if (code) code.push(line);
+      else run.push(line);
+    });
+    if (code) closeCode();
+    flush();
+    return box;
+  }
+
+  function quoteNode(quote) {
+    return make("blockquote", "tutor-quote", "“" + quote + "”");
+  }
+
+  // --- cards ---------------------------------------------------------------
+
+  function grow(area) {
+    area.style.height = "auto";
+    area.style.height = (area.scrollHeight + 2) + "px";
+  }
+
+  var inputs = 0;
+
+  function draftCard(draft, about, afterRemove) {
+    var card = make("div", "tutor-card tutor-draft");
+    card.draft = draft;
+    draft.card = card;
+    var label = make("label", "tutor-label", NAMES[draft.type]);
+    var area = make("textarea");
+    card.area = area;
+    inputs += 1;
+    area.id = "tutor-input-" + inputs;
+    label.htmlFor = area.id;
+    area.setAttribute("aria-label", NAMES[draft.type] + (about ? " about " + about : ""));
+    area.placeholder = draft.type === "answer" ? "Write your answer here" : "What is unclear?";
+    area.value = draft.text;
+    var note = make("span", "tutor-note", "Copied. Paste it into the chat.");
+    note.hidden = !draft.copied;
+    card.note = note;
+    card.appendChild(label);
+    if (draft.quote) {
+      var quoted = make("div", "tutor-row");
+      card.quoted = quoted;
+      quoted.appendChild(quoteNode(draft.quote));
+      var drop = button("Remove quote", function () {
+        pull(draft);
+        dropQuote(draft);
+        keep(draft);
+        area.focus();
+      });
+      quoted.appendChild(drop);
+      card.appendChild(quoted);
+    }
+    card.appendChild(area);
+    var row = make("div", "tutor-row");
+    row.appendChild(note);
+    if (draft.type !== "answer") {
+      // Text another tab has changed is shown, not removed.
+      var changedElsewhere = function () {
+        var entry = stored(readStore(), draft.id);
+        if (!entry || entry.text === draft.base) return false;
+        pull(draft);
+        statusLine.textContent = "Not removed: this text was changed in another tab.";
+        return true;
+      };
+      row.appendChild(button("Remove", function () {
+        if (changedElsewhere()) return;
+        if (clean(draft.text) && !window.confirm("Remove this unsent text?")) return;
+        if (changedElsewhere()) return;
+        writeStore(draft.id, null);
+        discard(draft);
+        refresh();
+        afterRemove();
+      }));
+    }
+    card.appendChild(row);
+    area.addEventListener("input", function () {
+      draft.text = area.value;
+      draft.copied = false;
+      note.hidden = true;
+      card.classList.remove("tutor-empty");
+      statusLine.textContent = "";
+      grow(area);
+      keep(draft);
+      refresh();
+    });
+    return card;
+  }
+
+  var shown = new Set(); // saved points and drafts already on the page
+
+  function draftsFor(type, target) {
+    return drafts.filter(function (d) { return d.type === type && d.target === target && !shown.has(d); });
+  }
+
+  function savedCard(point) {
+    shown.add(point);
+    var card = make("article", "tutor-card");
+    card.dataset.point = point.id;
+    card.appendChild(make("span", "tutor-label", NAMES[point.type]));
+    if (point.quote) card.appendChild(quoteNode(point.quote));
+    card.appendChild(richText(point.text));
+    var reply = typeof point.reply === "string" && point.reply;
+    if (reply) {
+      var box = make("div", "tutor-reply");
+      var label = make("span", "tutor-label", "Tutor");
+      if (point.answered_version === version) {
+        label.appendChild(make("span", "tutor-badge", "NEW"));
+        card.classList.add("tutor-new");
+        card.tabIndex = -1;
+      }
+      box.appendChild(label);
+      box.appendChild(richText(reply));
+      card.appendChild(box);
+    } else {
+      card.appendChild(make("div", "tutor-note", "Waiting for a reply."));
+    }
+    var children = make("div", "tutor-children");
+    saved.forEach(function (child) {
+      if (child.type === "followup" && child.target === point.id && !shown.has(child)) {
+        children.appendChild(savedCard(child));
+      }
+    });
+    var ask = reply ? button("Ask a follow-up", function () {
+      var draft = newDraft("followup", point.id);
+      drafts.push(draft);
+      var added = draftCard(draft, "this reply", function () { ask.focus(); });
+      children.appendChild(added);
+      added.querySelector("textarea").focus();
+    }) : null;
+    function put(draft) {
+      shown.add(draft);
+      children.appendChild(draftCard(draft, "this reply", function () { if (ask) ask.focus(); }));
+      grow(draft.card.area);
+    }
+    places.set("followup " + point.id, put);
+    draftsFor("followup", point.id).forEach(put);
+    card.appendChild(children);
+    if (ask) card.appendChild(ask);
+    return card;
+  }
+
+  // --- the boxes under sections and questions ------------------------------
+
+  function selectionWithin(element) {
+    var selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return "";
+    var range = selection.getRangeAt(0);
+    if (!element.contains(range.startContainer) || !element.contains(range.endContainer)) return "";
+    var text = oneLine(selection.toString());
+    return text.length > 300 ? text.slice(0, 300) + "…" : text;
+  }
+
+  function sectionSlot(element, target) {
+    var heading = element.querySelector("h1, h2, h3, h4");
+    var about = heading ? oneLine(heading.textContent) : target;
+    var slot = make("div", "tutor-slot");
+    saved.forEach(function (point) {
+      if (point.type === "doubt" && point.target === target && !shown.has(point)) slot.appendChild(savedCard(point));
+    });
+    var pending = "";
+    var add = button("+ Add a doubt", function () {
+      var draft = newDraft("doubt", target, selectionWithin(element) || pending);
+      pending = "";
+      drafts.push(draft);
+      var card = draftCard(draft, about, function () { add.focus(); });
+      slot.insertBefore(card, add);
+      var area = card.querySelector("textarea");
+      area.focus();
+    });
+    add.setAttribute("aria-label", "Add a doubt about " + about);
+    // A tap or click must not lose the selected text.
+    add.addEventListener("pointerdown", function () { pending = selectionWithin(element); });
+    add.addEventListener("mousedown", function (event) { event.preventDefault(); });
+    function put(draft) {
+      shown.add(draft);
+      slot.insertBefore(draftCard(draft, about, function () { add.focus(); }), add);
+      grow(draft.card.area);
+    }
+    slot.appendChild(add);
+    element.appendChild(slot);
+    places.set("doubt " + target, put);
+    draftsFor("doubt", target).forEach(put);
+  }
+
+  function questionSlot(element, target) {
+    var slot = make("div", "tutor-slot");
+    saved.forEach(function (point) {
+      if (point.type === "answer" && point.target === target && !shown.has(point)) slot.appendChild(savedCard(point));
+    });
+    var open = draftsFor("answer", target);
+    var answered = slot.childElementCount > 0;
+    if (!open.length) {
+      var empty = newDraft("answer", target);
+      drafts.push(empty);
+      open = [empty];
+    }
+    function put(draft) {
+      shown.add(draft);
+      var card = draftCard(draft, "this question");
+      // An optional second try is not printed while it is empty.
+      if (answered && !draft.text) {
+        card.querySelector("label").textContent = "Answer again";
+        card.classList.add("tutor-empty");
+      }
+      slot.appendChild(card);
+      grow(card.area);
+    }
+    element.appendChild(slot);
+    places.set("answer " + target, put);
+    open.forEach(put);
+  }
+
+  function build() {
+    var sections = Array.from(main.querySelectorAll("[data-section]"));
+    var questions = Array.from(main.querySelectorAll("[data-question]"));
+    if (!sections.length) {
+      var general = make("div");
+      general.dataset.section = "general";
+      main.appendChild(general);
+      sections = [general];
+    }
+    questions.forEach(function (element) { questionSlot(element, element.dataset.question); });
+    sections.forEach(function (element) { sectionSlot(element, element.dataset.section); });
+
+    // Points whose section or question is no longer on the page.
+    var rest = make("div", "tutor-slot");
+    saved.forEach(function (point) {
+      if (point.type !== "followup" && !shown.has(point)) rest.appendChild(savedCard(point));
+    });
+    saved.forEach(function (point) {
+      if (!shown.has(point)) rest.appendChild(savedCard(point));
+    });
+    drafts.forEach(function (draft) {
+      if (!shown.has(draft)) {
+        shown.add(draft);
+        rest.appendChild(draftCard(draft, "an earlier part", function () { copyButton.focus(); }));
+      }
+    });
+    if (rest.childElementCount) {
+      main.appendChild(make("h2", "", "Earlier points"));
+      main.appendChild(rest);
+    }
+  }
+
+  // --- copying -------------------------------------------------------------
+
+  function unsentCards() {
+    return Array.from(main.querySelectorAll(".tutor-draft")).filter(function (card) {
+      return clean(card.draft.text);
+    });
+  }
+
+  function refresh() {
+    copyButton.textContent = "Copy points (" + unsentCards().length + ")";
+  }
+
+  function blockText(cards) {
+    var parts = ["[AI Tutor points] subject: " + page.subject + " | lesson: " + page.lesson +
+      " | page version: " + version];
+    cards.forEach(function (card, index) {
+      var draft = card.draft;
+      var text = clean(draft.text);
+      var rows = [(index + 1) + ". " + KINDS[draft.type] + " (id: " + draft.id + ") | " +
+        LABELS[draft.type] + ": " + draft.target];
+      if (oneLine(draft.quote)) rows.push("   Quote: \"" + oneLine(draft.quote) + "\"");
+      else if (text.indexOf("Quote: \"") === 0) rows.push("   ");
+      splitLines(text).forEach(function (line) { rows.push("   " + line); });
+      parts.push(rows.join("\n"));
+    });
+    parts.push("[end of points: " + cards.length + "]");
+    return parts.join("\n\n") + "\n";
+  }
+
+  function copy() {
+    sync();
+    var cards = unsentCards();
+    if (!cards.length) {
+      statusLine.textContent = "Nothing to copy yet. Add a doubt or write an answer first.";
+      return;
+    }
+    var count = cards.length === 1 ? "1 point" : cards.length + " points";
+    var text = blockText(cards);
+    var sent = cards.map(function (card) {
+      var draft = card.draft;
+      return { draft: draft, id: draft.id, text: draft.text, quote: draft.quote };
+    });
+
+    // Only text that is still what was copied is marked. Nothing is written back.
+    function copied() {
+      manual.hidden = true;
+      var data = readStore();
+      var changed = false;
+      sent.forEach(function (was) {
+        var draft = was.draft;
+        var entry = stored(data, was.id);
+        var same = draft.id === was.id && draft.text === was.text && draft.quote === was.quote &&
+          (!storageWorks || (entry && entry.text === was.text && String(entry.quote || "") === was.quote));
+        if (!same) {
+          changed = true;
+          return;
+        }
+        draft.copied = true;
+        draft.card.note.hidden = false;
+        if (entry && storageWorks) {
+          entry.copied = true;
+          writeStore(was.id, entry);
+        }
+      });
+      statusLine.textContent = "✓ Copied " + count + ". " + (changed
+        ? "Some text has changed since: press Copy points again."
+        : "Now paste into the chat and send.");
+    }
+
+    function blocked() {
+      manual.hidden = false;
+      block.value = text;
+      block.focus();
+      block.select();
+      block.scrollTop = 0;
+      statusLine.textContent = "";
+      block.oncopy = function () {
+        statusLine.textContent = "✓ Copied " + count + ". Now paste into the chat and send.";
+      };
+    }
+
+    try {
+      navigator.clipboard.writeText(text).then(copied, blocked);
+    } catch (error) {
+      blocked();
+    }
+  }
+
+  function closeManual() {
+    manual.hidden = true;
+    copyButton.focus();
+  }
+
+  loadDrafts();
+  build();
+  refresh();
+  main.querySelectorAll("textarea").forEach(grow);
+
+  window.addEventListener("storage", function (event) {
+    if (event.key === key) sync();
+  });
+  // A box that was skipped while it had the focus is updated once it loses it.
+  main.addEventListener("focusout", function () { window.setTimeout(sync, 0); });
+
+  copyButton.addEventListener("click", copy);
+  document.getElementById("tutor-close").addEventListener("click", closeManual);
+  manual.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeManual();
+  });
+
+  var fresh = main.querySelectorAll(".tutor-new");
+  if (fresh.length) {
+    var jump = document.getElementById("tutor-jump");
+    var next = 0;
+    jump.textContent = fresh.length === 1 ? "1 new reply ↓" : fresh.length + " new replies ↓";
+    jump.hidden = false;
+    jump.addEventListener("click", function () {
+      var card = fresh[next % fresh.length];
+      next += 1;
+      card.scrollIntoView({ block: "start" });
+      card.focus({ preventScroll: true });
+    });
+  }
+
+  // Keep the end of the page, and whatever has the focus, above the bar.
+  new ResizeObserver(function () {
+    var height = bar.offsetHeight + "px";
+    document.body.style.paddingBottom = height;
+    document.documentElement.style.scrollPaddingBottom = height;
+  }).observe(bar);
+
+  window.addEventListener("beforeprint", function () { main.querySelectorAll("textarea").forEach(grow); });
+  window.addEventListener("resize", function () { main.querySelectorAll("textarea").forEach(grow); });
+  window.addEventListener("beforeunload", function (event) {
+    if (!storageWorks && unsentCards().length) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+})();
+</script>
+</body>
+</html>

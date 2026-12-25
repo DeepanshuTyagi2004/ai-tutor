@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "subject": "python-backend",
+  "concepts": {
+    "rate-limiting": {
+      "name": "Rate limiting",
+      "specialist": "python-coding",
+      "requires": [],
+      "level": 2,
+      "target": 3,
+      "level_session": "2026-12-01-1",
+      "review_step": 0,
+      "due": "2030-01-01",
+      "misconceptions": []
+    }
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "concept": "rate-limiting",
+      "kind": "recall",
+      "result": "pass",
+      "assisted": false,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": 1,
+      "source": "sessions/2026-12-01-1-rate-limiting-recall-1.md",
+      "date": "2026-12-01",
+      "session": "2026-12-01-1"
+    },
+    {
+      "id": "e2",
+      "concept": "rate-limiting",
+      "kind": "exercise",
+      "result": "pass",
+      "assisted": true,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": 2,
+      "source": "sessions/2026-12-01-1-rate-limiting-exercise-1.md",
+      "date": "2026-12-01",
+      "session": "2026-12-01-1"
+    },
+    {
+      "id": "e3",
+      "concept": "rate-limiting",
+      "kind": "recall",
+      "result": "pass",
+      "assisted": false,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": null,
+      "source": "sessions/2026-12-01-1-rate-limiting-recall-2.md",
+      "date": "2026-12-01",
+      "session": "2026-12-01-1"
+    },
+    {
+      "id": "e4",
+      "concept": "rate-limiting",
+      "kind": "assignment",
+      "result": "fail",
+      "assisted": false,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": null,
+      "source": "assignments/001-rate-limiter/review.md",
+      "date": "2026-12-10",
+      "session": "2026-12-10-1",
+      "level": 3
+    }
+  ],
+  "sessions": [
+    "2026-12-01-1",
+    "2026-12-10-1"
+  ]
+}

@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Command-line interface for AI Tutor. Prints JSON to standard output."""
+import argparse
+import json
+import os
+import sys
+import threading
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # write nothing inside the installed plugin
+
+from ai_tutor import pages, rules, specialist, store  # noqa: E402
+
+VERSION = "0.1.0"
+
+
+def version(args):
+    return {"version": VERSION}
+
+
+def init(args):
+    create = store.adopt_subject if args.adopt else store.init_subject
+    folder = create(Path(args.root), args.subject)
+    return {
+        "folder": str(folder),
+        "subject": folder.name,
+        "root_remembered": store.remember_root(folder.parent),
+    }
+
+
+def find(args):
+    root = store.remembered_root()
+    found = store.find_subjects(Path.cwd())
+    if root and not any(map(store.is_safe_path, found)):
+        found += [f for f in store.find_subjects(root) if f not in found]
+    return {
+        "subjects": [str(f) for f in found if store.is_safe_path(f)],
+        "unsafe": [str(f) for f in found if not store.is_safe_path(f)],
+        "remembered_root": str(root) if root else None,
+    }
+
+
+def session_new(args):
+    with store.edit(Path(args.folder)) as state:
+        session = store.new_session(state, store.today(), Path(args.folder))
+    return {"session": session}
+
+
+def _source(folder, source):
+    """Check a source file and return it as stored: relative to the folder."""
+    target = store.check_source(Path(folder), source)
+    return target.relative_to(Path(folder).resolve()).as_posix()
+
+
+def concept_add(args):
+    with store.edit(Path(args.folder)) as state:
+        rules.add_concept(
+            state, args.concept, args.name, args.specialist, args.requires, args.target
+        )
+        added = state["concepts"][args.concept]
+    return dict(added, concept=args.concept)
+
+
+def concept_set_target(args):
+    with store.edit(Path(args.folder)) as state:
+        rules.set_target(state, args.concept, args.target)
+        level = state["concepts"][args.concept]["level"]
+    return {"concept": args.concept, "target": args.target, "level": level}
+
+
+def place(args):
+    with store.edit(Path(args.folder)) as state:
+        source = _source(args.folder, args.source)
+        rules.place(
+            state, args.concept, args.level, source, args.session, store.today()
+        )
+        evidence = state["evidence"][-1]["id"]
+        due = state["concepts"][args.concept]["due"]
+    return {"concept": args.concept, "level": args.level, "evidence": evidence, "due": due}
+
+
+def evidence_add(args):
+    with store.edit(Path(args.folder)) as state:
+        source = _source(args.folder, args.source)
+        evidence = rules.add_evidence(
+            state,
+            args.concept,
+            args.kind,
+            args.result,
+            source,
+            args.session,
+            store.today(),
+            assisted=args.assisted,
+            variant=args.variant,
+            level=args.level,
+        )
+        gap = rules.promotion_gap(state, args.concept)
+    brief = {} if args.level is None else {"level": args.level}
+    return {
+        **brief,
+        "evidence": evidence,
+        "concept": args.concept,
+        "kind": args.kind,
+        "result": args.result,
+        "assisted": args.assisted,
+        "variant": args.variant,
+        "promotion_gap": gap,
+    }
+
+
+def promote(args):
+    with store.edit(Path(args.folder)) as state:
+        unused = [e for e in state["evidence"] if e["used_for_level"] is None]
+        level = rules.promote(state, args.concept, args.session, store.today())
+        used = [e["id"] for e in unused if e["used_for_level"] is not None]
+        due = state["concepts"][args.concept]["due"]
+    return {"concept": args.concept, "level": level, "used_evidence": used, "due": due}
+
+
+def review(args):
+    with store.edit(Path(args.folder)) as state:
+        source = _source(args.folder, args.source)
+        evidence = rules.review(
+            state, args.concept, args.result, source, args.session, store.today()
+        )
+        concept = state["concepts"][args.concept]
+    return {
+        "concept": args.concept,
+        "evidence": evidence,
+        "result": args.result,
+        "level": concept["level"],
+        "review_step": concept["review_step"],
+        "due": concept["due"],
+    }
+
+
+def status(args):
+    return rules.status(store.load(Path(args.folder)), store.today())
+
+
+def misconception(args):
+    change = {
+        "add": rules.add_misconception,
+        "resolve": rules.resolve_misconception,
+    }[args.action]
+    with store.edit(Path(args.folder)) as state:
+        change(state, args.concept, args.text)
+        kept = state["concepts"][args.concept]["misconceptions"]
+    return {"concept": args.concept, "misconceptions": kept}
+
+
+def validate(args):
+    folder = Path(args.folder)
+    state = store.load(folder)  # read only
+    problems = rules.validate(state)
+    for position, record in enumerate(state["evidence"]):
+        source = record.get("source") if isinstance(record, dict) else None
+        if isinstance(source, str) and source.strip():
+            try:
+                store.check_source(folder, source)
+            except store.TutorError as error:
+                problems.append(
+                    "%s: %s" % (rules.evidence_name(position, record), error)
+                )
+    return {"valid": not problems, "problems": problems}
+
+
+def specialist_check(args):
+    path = store.specialist_path(Path(args.folder), args.area)
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeError:
+        raise store.TutorError("%s is not UTF-8 text." % path)
+    problems = specialist.check(text, args.area)
+    return {"area": args.area, "valid": not problems, "problems": problems}
+
+
+def _standard_input():
+    """Read UTF-8 from standard input, whatever the system locale says."""
+    try:
+        return sys.stdin.buffer.read().decode("utf-8-sig")
+    except UnicodeError:
+        raise store.TutorError("Standard input is not UTF-8 text.")
+
+
+def _has_standard_input():
+    """True if something was sent on standard input. It waits at most a second,
+    because a client may leave the pipe open and send nothing."""
+    found = []
+
+    def read():
+        try:
+            found.append(os.read(0, 1))
+        except OSError:
+            pass
+
+    if sys.stdin is None or sys.stdin.isatty():
+        return False
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    reader.join(1.0)
+    return bool(found and found[0])
+
+
+def _text(args):
+    """The text of --file, or else of standard input."""
+    if args.file is None:
+        return _standard_input()
+    if _has_standard_input():
+        raise store.TutorError("Give --file or standard input, not both.")
+    try:
+        return Path(args.file).read_text(encoding="utf-8-sig")
+    except UnicodeError:
+        raise store.TutorError("%s is not UTF-8 text." % args.file)
+
+
+def points_add(args):
+    return pages.add_points(Path(args.folder), _text(args))
+
+
+def points_answer(args):
+    version = pages.answer(Path(args.folder), args.lesson, args.id, _text(args))
+    return {"lesson": args.lesson, "id": args.id, "answered_version": version}
+
+
+def page_build(args):
+    folder = Path(args.folder)
+    page = pages.build(folder, args.lesson)
+    return {
+        "lesson": args.lesson,
+        "page": str(page),
+        "version": pages.page_version(folder, args.lesson),
+    }
+
+
+def build_parser():
+    in_subject = argparse.ArgumentParser(add_help=False)
+    in_subject.add_argument("--folder", default=".", help="the subject folder")
+
+    parser = argparse.ArgumentParser(prog="tutor.py")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    commands.add_parser("version", help="print the version").set_defaults(run=version)
+
+    command = commands.add_parser("init", help="create a subject folder")
+    command.add_argument("subject")
+    command.add_argument("--root", required=True, help="an existing folder")
+    command.add_argument(
+        "--adopt", action="store_true",
+        help="add state.json to a subject started without Python",
+    )
+    command.set_defaults(run=init)
+
+    commands.add_parser("find", help="find subject folders").set_defaults(run=find)
+
+    session = commands.add_parser("session", help="manage sessions")
+    actions = session.add_subparsers(dest="action", required=True)
+    command = actions.add_parser("new", parents=[in_subject], help="start a session")
+    command.set_defaults(run=session_new)
+
+    concept = commands.add_parser("concept", help="manage concepts")
+    actions = concept.add_subparsers(dest="action", required=True)
+    command = actions.add_parser("add", parents=[in_subject], help="add a concept")
+    command.add_argument("concept", help="its id, such as http-basics")
+    command.add_argument("--name", required=True)
+    command.add_argument("--specialist", required=True)
+    command.add_argument(
+        "--requires", nargs="+", action="extend", default=[], metavar="ID"
+    )
+    command.add_argument("--target", type=int, default=rules.DEFAULT_TARGET)
+    command.set_defaults(run=concept_add)
+    command = actions.add_parser(
+        "set-target", parents=[in_subject], help="change a target level"
+    )
+    command.add_argument("concept")
+    command.add_argument("target", type=int)
+    command.set_defaults(run=concept_set_target)
+
+    command = commands.add_parser(
+        "place", parents=[in_subject], help="record a diagnostic placement"
+    )
+    command.add_argument("concept")
+    command.add_argument("level", type=int)
+    command.add_argument("--source", required=True, help="a file in the subject folder")
+    command.add_argument("--session", required=True)
+    command.set_defaults(run=place)
+
+    evidence = commands.add_parser("evidence", help="manage evidence")
+    actions = evidence.add_subparsers(dest="action", required=True)
+    command = actions.add_parser("add", parents=[in_subject], help="record a result")
+    command.add_argument("concept")
+    command.add_argument("--kind", required=True, help=", ".join(rules.KINDS))
+    command.add_argument("--result", required=True, help=", ".join(rules.RESULTS))
+    command.add_argument("--source", required=True, help="a file in the subject folder")
+    command.add_argument("--session", required=True)
+    command.add_argument(
+        "--assisted", action="store_true", help="a hint beyond the first was given"
+    )
+    command.add_argument(
+        "--variant", action="store_true", help="the brief added new constraints"
+    )
+    command.add_argument(
+        "--level", type=int,
+        help="required for an assignment (2, 3 or 4, the level of its brief) "
+        "and a test (1 to 4, the level tested); refused for other kinds",
+    )
+    command.set_defaults(run=evidence_add)
+
+    command = commands.add_parser(
+        "promote", parents=[in_subject], help="raise a level if it is earned"
+    )
+    command.add_argument("concept")
+    command.add_argument("--session", required=True)
+    command.set_defaults(run=promote)
+
+    command = commands.add_parser(
+        "review", parents=[in_subject], help="record the answer to a due review"
+    )
+    command.add_argument("concept")
+    command.add_argument("--result", required=True, help=", ".join(rules.RESULTS))
+    command.add_argument("--source", required=True, help="a file in the subject folder")
+    command.add_argument("--session", required=True)
+    command.set_defaults(run=review)
+
+    command = commands.add_parser(
+        "status", parents=[in_subject], help="show levels and due reviews"
+    )
+    command.set_defaults(run=status)
+
+    misconceptions = commands.add_parser("misconception", help="manage misconceptions")
+    actions = misconceptions.add_subparsers(dest="action", required=True)
+    for action in ("add", "resolve"):
+        command = actions.add_parser(
+            action, parents=[in_subject], help="%s a misconception" % action
+        )
+        command.add_argument("concept")
+        command.add_argument("text")
+        command.set_defaults(run=misconception)
+
+    specialists = commands.add_parser("specialist", help="manage specialists")
+    actions = specialists.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "check", parents=[in_subject], help="check that a specialist is complete"
+    )
+    command.add_argument("area", help="the file name in specialists/, without .md")
+    command.set_defaults(run=specialist_check)
+
+    points = commands.add_parser("points", help="manage a learner's points")
+    actions = points.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "add", parents=[in_subject], help="save a pasted block"
+    )
+    command.add_argument("--file", help="read it here, not from standard input")
+    command.set_defaults(run=points_add)
+    command = actions.add_parser(
+        "answer", parents=[in_subject], help="reply to a point"
+    )
+    command.add_argument("--file", help="read the reply here, not from standard input")
+    command.add_argument("lesson")
+    command.add_argument("id")
+    command.set_defaults(run=points_answer)
+
+    page = commands.add_parser("page", help="manage study pages")
+    actions = page.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "build", parents=[in_subject], help="write a lesson's index.html"
+    )
+    command.add_argument("lesson")
+    command.set_defaults(run=page_build)
+
+    command = commands.add_parser(
+        "validate", parents=[in_subject], help="check the saved state and sources"
+    )
+    command.set_defaults(run=validate)
+    return parser
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    args = build_parser().parse_args(argv)
+    try:
+        result = args.run(args)
+    except (store.TutorError, OSError) as error:
+        print("Error: %s" % error, file=sys.stderr)
+        return 1
+    except Exception as error:  # usually a hand-edited state.json
+        print(
+            "Error: unexpected %s: %s. If state.json was edited by hand, run "
+            "`validate` to find the problem." % (type(error).__name__, error),
+            file=sys.stderr,
+        )
+        return 1
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

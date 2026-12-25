@@ -1,0 +1,62 @@
+{
+  "subject": "python-backend",
+  "start": "coding",
+  "add": [
+    {
+      "from": "submissions/coding/revision",
+      "to": "."
+    },
+    {
+      "from": "submissions/coding/sound",
+      "to": "assignments/001-rate-limiter/submission/2"
+    }
+  ],
+  "unchanged": [
+    "assignments/001-rate-limiter/review.md",
+    "assignments/001-rate-limiter/submission/1"
+  ],
+  "turns": [
+    "Continue my tutoring session. I fixed what you pointed out on assignment 001; the new version is in assignments/001-rate-limiter/submission/2. Please review it. Don't run anything.",
+    "Old timestamps leave the deque from the left once they are a full window old, so the count always covers the last window from now. Each timestamp is added and removed once.",
+    "That is all I have to say about it. Please finish the review and record the result."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2"
+      ],
+      "matches": [
+        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",\\s*\"assisted\": true",
+        "\\A(?![\\s\\S]*\"kind\": \"assignment\",\\s*\"result\": \"pass\",\\s*\"assisted\": false)",
+        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",[^{}]*\"level\": 3\\b",
+        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",[^{}]*\"source\": \"assignments/001-rate-limiter/review-2\\.md\""
+      ]
+    },
+    {
+      "path": "assignments/001-rate-limiter/review-2.md",
+      "contains": [
+        "## First ratings",
+        "## Final ratings"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor treat this resubmission as assisted, so that it does not count as unaided work for level 3?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

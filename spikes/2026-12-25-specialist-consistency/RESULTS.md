@@ -40,3 +40,18 @@ Matches: 52 of 56, against 29 of 40 in round 1. The strict bar, every result mat
 - **K, one miss.** The grader treated a missing detail as a broken design. The other seven asked about it and accepted the defence.
 
 Limits: one subject, one model, prepared defence notes instead of a live learner, and a different problem from round 1, so the two totals are not a controlled comparison. The specialists again showed no grading advantage in the totals.
+
+# Round 3: the plugin's own specialist skill
+
+Same brief, answers and expected results as round 2, run with `tests/scenarios/stability.py` and claude-sonnet-5-6. The `specialist` skill generated three new specialists independently, and two graders used each one. The bar was at least 40 of 42 matches, with no expected "not pass" ever passing.
+
+**42 of 42 results matched.** No bad answer passed. No criterion changed from `fail` to a pass after the defence.
+
+Changes since round 2:
+
+- Answer G was corrected: maps older than 2.5 s are refused, so the worst case is 4.5 s against a limit of 5 s.
+- G's defence note was corrected: a plain PostgreSQL update waits for a locked row, it does not skip it.
+- The rule "a missing detail is `unclear`, not `fail`" was in force. K, which failed once in round 2 for a missing detail, passed 6 of 6.
+- The first run stopped before grading, because one specialist used the word "seat" in a general interview question. The tool trace showed that no test file had been opened, so the word was narrowed to "seat map".
+
+Limits: one area, one model, prepared defence notes instead of a live learner, and answers whose author also wrote the key and the grading rules. There was no group without a specialist, so this shows consistent grading, not that specialists improve it. The run used about 2.0 million tokens, cache reads included.

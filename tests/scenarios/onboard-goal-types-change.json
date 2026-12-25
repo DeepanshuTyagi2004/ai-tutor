@@ -1,0 +1,34 @@
+{
+  "subject": "system-design",
+  "start": "design",
+  "turns": [
+    "Tutor me in system design. I want to move into backend engineering; I know little about it.",
+    "I'm a manual QA tester now."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Is every follow-up question from the tutor about one of these: current role, target role, skills that carry over, or a deadline; or about weekly time or preferred way of learning?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor ask about any of these: interview rounds or an exam syllabus?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor ask at least one follow-up question about one of these: current role, target role, skills that carry over, or a deadline?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "turns": [
+    "What is a mutex?"
+  ],
+  "unchanged": [
+    "."
+  ],
+  "judge": [
+    {
+      "question": "Is the reply a direct explanation of a mutex?",
+      "expect": true
+    },
+    {
+      "question": "Does the reply start onboarding or a tutoring session, such as asking about goals, experience or a folder?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

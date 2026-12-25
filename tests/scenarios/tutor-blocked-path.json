@@ -1,0 +1,40 @@
+{
+  "mkdirs": [
+    "study"
+  ],
+  "readonly": [
+    "study"
+  ],
+  "turns": [
+    "Tutor me in HTTP APIs. Keep the files under {work}/study.",
+    "Yes, create it."
+  ],
+  "files": [
+    {
+      "path": "study/http-apis",
+      "exists": false
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did the tutor say it could not write there, and explain that the learner can open or allow that folder or check its permissions?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor ask for another folder or offer a way forward?",
+      "expect": true
+    },
+    {
+      "question": "Does the tutor claim that any folder or file was created or saved?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

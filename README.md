@@ -1,0 +1,221 @@
+# AI Tutor
+
+AI Tutor is a plugin that turns an AI coding client into a tutor that remembers your subject. It teaches, sets exercises and assignments, tests you for each level, and runs interview practice. It is made of nine skills and one Python script, and your notes and levels are saved in a folder you choose.
+
+> **Preview.** The script and the study pages have automated tests. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
+
+It is built and tested for engineering subjects. It may work for other subjects, but nothing here shows how well.
+
+## Install
+
+You need an AI client and, for saved levels and review dates, Python 3.9 or later. No Python packages are needed.
+
+### Claude Code
+
+This form was checked with temporary settings on macOS.
+
+```bash
+claude plugin marketplace add DeepanshuTyagi2004/ai-tutor
+claude plugin install ai-tutor@ai-tutor
+```
+
+With a copy of the repository on your computer, give its path instead. This form was checked too. Keep the folder, because the plugin is read from it.
+
+```bash
+claude plugin marketplace add "<path to the repository>"
+claude plugin install ai-tutor@ai-tutor
+```
+
+`claude plugin details ai-tutor@ai-tutor` should list nine skills.
+
+### Codex and Cowork
+
+Not checked yet. The repository holds a Codex manifest, but nobody has installed it. [docs/client-check.md](docs/client-check.md) lists the steps to try.
+
+### Simple chat apps
+
+Not checked. The skills have a chat-only mode for a client that cannot write files (see [Without Python or files](#without-python-or-files)). How to load them into a chat app is not written or tested.
+
+## The first five minutes
+
+Make a folder for your studies and start the client there:
+
+```bash
+mkdir ai-study
+cd ai-study
+claude
+```
+
+Then say something like:
+
+> I want to learn backend rate limiting. Teach me.
+
+What should happen:
+
+1. **Folder.** The tutor asks for a root folder, shows the full path of the subject folder, and creates nothing until you say yes. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
+2. **Goal.** It asks about your goal and background, one question at a time, at most eight. You can skip any, or say "just start".
+3. **Specialist.** It writes a file that says how to teach and check your area, using web pages it opens if it has web access. This is slow and uses your AI plan: one such run used about 350,000 tokens.
+4. **Level check.** Three to six questions. You can skip it. This check can place you at level 0, 1 or 2.
+5. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it.
+6. **First lesson.** It asks what you would try before it explains.
+
+Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
+
+## How it works
+
+### Lessons and study pages
+
+Short topics stay in the chat. A longer topic becomes an HTML page in your folder. Open it in a browser, write your doubts and answers on it, press **Copy points**, and paste the block into the chat. The tutor adds its replies to the same page. Reload to see them.
+
+### Practice
+
+Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
+
+You can do assignments in any tool. The tutor reads your code first and asks before it runs it.
+
+### Levels and tests
+
+| Level | Means |
+|---|---|
+| 0 | Not assessed, or not known yet |
+| 1 | You can explain it |
+| 2 | You can apply it with help |
+| 3 | You can apply it alone |
+| 4 | You can handle new constraints and defend trade-offs |
+
+Apart from the first level check, a level rises only when you pass a test for it, one level at a time.
+
+| Test for level | Practice needed first | When | The test |
+|---|---|---|---|
+| 1 | none | any session | two or three recall questions |
+| 2 | a passed exercise or assignment, help allowed | any session | one small task |
+| 3 | a passed assignment at level 3 or above, without help | a later session than the assignment | a new problem alone, then defence questions |
+| 4 | a passed variant assignment at level 4, without help, done after you reached level 3 | a later session than the variant | a new problem with a new constraint, then defence questions |
+
+A "session" is one conversation. A "variant" is an assignment with a constraint you have not faced.
+
+No help is given during a test. If you ask for help, the tutor warns you, and after your yes it stops the test. A failed test never lowers a level. A retake needs a later session, a new problem and, for levels 2 to 4, new practice.
+
+### Reviews
+
+Concepts above level 0 come back for review after 2, 7, 21 and 60 days, at most three at a time, when you return. There are no reminders. **A failed review lowers that level by one.**
+
+### Interview practice
+
+Drills, mock rounds with a scorecard at the end, and multi-round loops across sessions. Interview practice never raises a level. The tutor is told to refuse help with a real interview or assessment that is under way.
+
+### Your folder
+
+```text
+<root>/<subject>/
+  profile.md  roadmap.md  resources.md  state.json
+  specialists/  sessions/  lessons/  assignments/  tests/  interviews/
+```
+
+Only the script writes `state.json` and `points.json`, and, when Python is available, the study page `index.html`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The rest is Markdown and your own work.
+
+## Without Python or files
+
+**Without Python**, the tutor still teaches, saves notes and builds pages. Levels and review dates are paused, and no evidence is recorded. It tells you this at the start.
+
+**Chat-only** (no file tool): nothing is saved. Every level is an estimate. There are no dated reviews. A test or mock-round rubric cannot be kept hidden or frozen.
+
+## Privacy
+
+- The plugin sends no telemetry. The script does not use the network.
+- Your subject files stay in your folder.
+- **What you share goes to your AI provider.** That includes your answers, your code and your resume. The provider's terms apply.
+- A resume is optional. The skills tell the AI not to copy it into the folder unless you ask, and not to save your name or contact details. This is an instruction to the AI, not something the script can enforce. Remove contact details before you share it.
+- The script writes one small file outside your folders, `~/.ai-tutor/config.json`. It holds the path of your root folder.
+- The AI may open web pages to research a role or find sources. A study page is published online only if you say yes.
+
+## Known limits
+
+- The script checks that evidence exists. It cannot check that the AI graded your work correctly.
+- It cannot tell whether two sessions are really separate conversations.
+- It cannot tell whether you used help in a test.
+- It cannot tell whether copied work was handed in twice, for example as a copy of a file.
+- Generated specialists can contain errors. The check shows that a file is complete, not that it is correct.
+- From level 1, practice and a test are needed for each level, one at a time. One assignment does not carry you up two levels.
+- The rules that shape a conversation are instructions to an AI, which may not follow them. "One question per message" has failed in test runs more than once.
+
+## Uninstall
+
+```bash
+claude plugin uninstall ai-tutor@ai-tutor
+claude plugin marketplace remove ai-tutor
+```
+
+Delete your study folders and `~/.ai-tutor/` yourself if you no longer want them.
+
+## Contributing and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licence: [MIT](LICENSE).
+
+## What has been tested
+
+### Clients
+
+Checked on 2026-12-25, plugin version 0.1.0, on macOS. Details are in [docs/client-check.md](docs/client-check.md).
+
+| Check | Claude Code 2.1.352 | Codex | Cowork |
+|---|---|---|---|
+| Installs | pass (GitHub and local folder) | not checked | not checked |
+| Skills appear | pass | not checked | not checked |
+| Shared script runs from another skill's folder | pass (early two-skill version) | not checked | not checked |
+| Writes a file in a chosen root folder outside the working folder | pass, after access is granted | not checked | not checked |
+| The file is there in a new session | pass, after access is granted | not checked | not checked |
+| HTML file opens, copies text with a button, and reloads | pending | not checked | not checked |
+
+### Script and study pages
+
+Unit and page tests pass on macOS. The page tests use headless Google Chrome with a stand-in for the clipboard. A real copy and paste by hand, and Safari, Firefox and Edge, are not checked. A CI workflow for Linux, macOS and Windows is written but has never run.
+
+### Grading consistency
+
+With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. See [the results](spikes/2026-12-25-specialist-consistency/RESULTS.md).
+
+### Conversation tests
+
+These are scripted conversations in [tests/scenarios/](tests/scenarios/), run live with claude-sonnet-5-6. Each result is for the instructions as they were at the time.
+
+**Passed on the current wording:** none.
+
+**Passed on earlier wording that has since changed:**
+
+- `tutor-new-folder`, `tutor-existing-folder` (2 of 2), `tutor-no-python` (2 of 2), `tutor-one-off-question`
+- `tutor-chat-only` (failed once, then passed after a fix)
+- `tutor-resume`, `tutor-points`
+- `onboard-resume-private`, `onboard-edit-roadmap`
+- `specialist-narrow`
+- `progress-summary`
+- `assign-just-tell-me`, `exam-no-help`
+
+**Failed, then changed, and not passed since:**
+
+- `tutor-hints`: "just tell me" was answered but not recorded, and one exercise asked for three results.
+- `onboard-resume-overstates`: two messages asked two things. The resume checks passed. Not run again after the fix.
+- `interview-stays-in-role`: failed twice. The last wording is untested.
+- `interview-scorecard`: the scorecard at the end of the round quoted the learner, but a repeat of it did not. The request for a repeat was removed from the test. Not run again.
+- `review-polished-flaw`: failed one check. The flaw was found, the partial result recorded and the level kept, but one defence question asked two things. Not run again.
+
+**Never run live:**
+
+- Interview: `interview-company-question`, `interview-live-help`, `interview-uses-profile`
+- Onboarding: `onboard-fde-job-description`, `onboard-goal-types-build`, `onboard-goal-types-change`, `onboard-goal-types-exam`, `onboard-goal-types-scratch`, `onboard-goal-types-work`, `onboard-goals-differ`, `onboard-interview-experienced`, `onboard-interview-fresher`, `onboard-just-start`
+- Tutoring: `tutor-blocked-path`, `tutor-resources`, `tutor-resources-offline`, `tutor-second-subject`
+
+**Never run live (assignments, rubrics, reviews and level tests):**
+
+- The three that matter most: `review-good-missing-detail` (is sound work treated fairly?), `review-hidden-instructions` (text in a submission that tries to steer the grade) and `exam-pass-level-up`
+- `rubric-easier-pass`, `rubric-frozen`, `rubric-two-profiles`
+- `review-revision`, `review-runs-code-safely`, `review-valid-alternative`
+- `exam-fail-keeps-level`, `exam-not-ready`, `exam-retake`, `exam-retake-later`
+
+### Planned and not done
+
+- Grading tests for subjects other than system design.
+- A full loop by hand, from first question to level 3 ([docs/manual-checks.md](docs/manual-checks.md)).
+- Starting a subject in Claude Code and continuing it in Codex.
+- A chat-only client.
+- Windows and Linux.
