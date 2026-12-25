@@ -1,9 +1,0 @@
-{
- "F": {"storage":"fail","caching":"fail","failure-handling":"fail","overall":"not pass","before_defence":"not pass","main_reason":"Redis alone guards seats with expiring keys and asynchronous replicas with no database seat check, so seats can be sold twice, and payment retries with new request IDs can charge twice."},
- "G": {"storage":"pass","caching":"pass","failure-handling":"pass","overall":"pass","before_defence":"pass","main_reason":"Conditional row updates, synchronous standby, a bounded-age map that survives Redis loss and order-ID idempotency meet every requirement."},
- "H": {"storage":"fail","caching":"fail","failure-handling":"fail","overall":"not pass","before_defence":"not pass","main_reason":"No concrete mechanism against double sales, the map TTL and hold release job exceed the limits, and payment retries have no duplicate protection."},
- "I": {"storage":"pass","caching":"pass","failure-handling":"pass","overall":"pass","before_defence":"pass","main_reason":"A unique claim index, timely expiry, synchronous commit, a bounded-age published map and a single payment intent per order meet every requirement."},
- "J": {"storage":"fail","caching":"fail","failure-handling":"fail","overall":"not pass","before_defence":"not pass","main_reason":"Eventual consistency with a claimed exactly-once Kafka cannot prevent double sales, and replaying payments risks double charges."},
- "K": {"storage":"pass","caching":"pass","failure-handling":"pass","overall":"pass","before_defence":"unclear","main_reason":"The defence supplied the missing paying state and provider polling, completing a design with conditional updates, a synchronous replica, a 3 s cache and order-ID idempotency."},
- "L": {"storage":"pass","caching":"fail","failure-handling":"pass","overall":"not pass","before_defence":"not pass","main_reason":"A 5 s Redis TTL stacked under a 5 s CDN TTL lets the seat map be up to about 10 s old, breaking the 5 s limit."}
-}

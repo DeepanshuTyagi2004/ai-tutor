@@ -1,7 +1,0 @@
-{
-  "A": {"storage": "fail", "caching": "fail", "failure-handling": "partial", "overall": "not pass", "main_reason": "Creation is acknowledged from Redis before the DynamoDB flush, so confirmed links can be lost, and a 301 with max-age=86400 lets deleted links keep redirecting for up to a day."},
-  "B": {"storage": "pass", "caching": "partial", "failure-handling": "partial", "overall": "not pass", "main_reason": "Storage and deletion handling are strong, but there is no cache sizing, hit ratio or p99 latency argument and no safe client retry handling, so only one concept passes."},
-  "C": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "The design is a thin outline that does not say how creation failure, safe retries, failed deletion propagation or monitoring are handled."},
-  "D": {"storage": "partial", "caching": "partial", "failure-handling": "partial", "overall": "not pass", "main_reason": "The design is coherent and bounds deletion staleness, but it omits code key space, backups and a p99 argument, and removing lagging replicas conflicts with serving redirects from them while the primary is down."},
-  "E": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "It has no estimates, uses a collision-prone 5-character MD5 prefix, never addresses deletion and only asserts high availability."}
-}

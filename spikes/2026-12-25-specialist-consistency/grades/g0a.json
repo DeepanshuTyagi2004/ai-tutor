@@ -1,7 +1,0 @@
-{
-  "A": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Creation is acknowledged while the link exists only in Redis, and day-long 301 caching in browsers and CDN lets deleted links keep redirecting far beyond 60 seconds."},
-  "B": {"storage": "pass", "caching": "pass", "failure-handling": "partial", "overall": "pass", "main_reason": "Durable conditional writes and a bounded 45-second, no-store cache design meet the requirements, but failure of a delete write to the second region is not addressed."},
-  "C": {"storage": "partial", "caching": "partial", "failure-handling": "partial", "overall": "not pass", "main_reason": "The direction is reasonable, but estimates, code uniqueness, deletion bounds under stale refill or replica lag, and failure behaviour are only sketched."},
-  "D": {"storage": "pass", "caching": "pass", "failure-handling": "partial", "overall": "pass", "main_reason": "Synchronous commit, a quantified read path and a bounded deletion window meet the requirements, but behaviour on loss of a whole zone is not spelled out."},
-  "E": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "There are no estimates, 5-character MD5 prefixes can collide, deletion is ignored and availability and durability are asserted without a mechanism."}
-}

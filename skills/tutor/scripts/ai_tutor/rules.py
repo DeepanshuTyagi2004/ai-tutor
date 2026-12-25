@@ -471,7 +471,7 @@ def _select(state: dict, id: str):
 
     name = "a passed level %d test" % level
     if level == 1:
-        name += " (two or three recall questions)"
+        name += " (recall questions)"
     failed = _failed_tests(history)
     boundary, missing = -1, []
     if level > 1 and not practice:

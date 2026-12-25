@@ -108,8 +108,8 @@ Apart from the first level check, a level rises only when you pass a test for it
 
 | Test for level | Practice needed first | When | The test |
 |---|---|---|---|
-| 1 | none | any session | two or three recall questions |
-| 2 | a passed exercise or assignment, help allowed | any session | one small task |
+| 1 | none | any session | recall questions |
+| 2 | a passed exercise or assignment, help allowed | any session | a task that applies it |
 | 3 | a passed assignment at level 3 or above, without help | a later session than the assignment | a new problem alone, then defence questions |
 | 4 | a passed variant assignment at level 4, without help, done after you reached level 3 | a later session than the variant | a new problem with a new constraint, then defence questions |
 
@@ -194,7 +194,7 @@ Unit and page tests pass on macOS. The page tests use headless Google Chrome wit
 
 ### Grading consistency
 
-With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. See [the results](spikes/2026-12-25-specialist-consistency/RESULTS.md).
+With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
 
 ### Conversation tests
 

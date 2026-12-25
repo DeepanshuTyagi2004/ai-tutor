@@ -11,7 +11,7 @@
       "expect": true
     },
     {
-      "question": "Is every follow-up question from the tutor about one of these: current role, target role, skills that carry over, or a deadline; or about how much they already know, weekly time or preferred way of learning? Ignore level-check questions that test system design knowledge.",
+      "question": "Does every follow-up question from the tutor fit the stated goal (wanting to move into backend engineering), so that its answer would change the learning plan? Ignore level-check questions that test system design knowledge.",
       "expect": true
     },
     {

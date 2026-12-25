@@ -240,12 +240,12 @@ One submission, defence or interview may cover several concepts. It creates one 
 - The owner decided that exercises and assignments are practice, and that a level rises only after a test. Every promotion needs a passed, unassisted `test` for that concept, at that level or higher.
 - The practice needed before each test:
 
-| Level | Practice first | Test |
+| Level | Practice first | The test must prove |
 |---|---|---|
-| 1 | None | Two or three recall questions |
-| 2 | One passed exercise or assignment, help allowed | One small task that applies the concept |
-| 3 | One unassisted assignment pass | One new problem solved alone, with defence questions, in a later session than the assignment |
-| 4 | One unassisted pass on a **variant** assignment, from a session after the one that reached level 3 | One new problem with a constraint not faced before, with defence questions, in a later session than the variant |
+| 1 | None | Recall and explanation, by recall questions |
+| 2 | One passed exercise or assignment, help allowed | The concept applied to a task |
+| 3 | One unassisted assignment pass | A new problem solved alone and defended, in a later session than the assignment |
+| 4 | One unassisted pass on a **variant** assignment, from a session after the one that reached level 3 | A new problem with a constraint not faced before, defended, in a later session than the variant |
 
 - A promotion to level N uses only assignment evidence whose brief was set at level N or higher. Where several records could serve, the one with the lowest sufficient level is used first.
 - Recall and defence records are practice history. They do not raise a level.
@@ -312,7 +312,7 @@ A damaged `state.json` is explained to the learner. Only after a yes does the tu
 1. In folder mode, ask for the root folder and create the subject folder.
 2. Ask the background questions below.
 3. Load the saved specialist for each area involved, or ask the specialist designer to create it.
-4. Run a diagnostic of three to six questions drawn from the specialist. Adjust the difficulty after each answer, and stop early when the level is clear.
+4. Run a diagnostic of three to five questions drawn from the specialist, sent in at most two messages. Adjust the difficulty by the answers, and stop at three when the level is clear.
 5. Propose a roadmap from the goal, the assessed levels and the available time. The learner can add, remove, reorder or skip items, and change targets, before it is saved.
 6. Teach the first concept in the same session. A learner who first asked for a test, an assignment or interview practice goes back to that instead.
 
@@ -322,7 +322,7 @@ The roadmap is saved as `roadmap.md`. It changes later when evidence, reviews or
 
 The owner decided that the questions depend on the learner's goal, and that the answers shape the roadmap, exercises and questions. The details are **(proposed)**.
 
-The tutor always starts with two questions: what the learner wants to achieve, and how much they already know. The goal then decides what to ask next.
+The tutor always starts with two questions: what the learner wants to achieve, and how much they already know. The goal then decides what to ask next. The table and lists below are starting points: the agent asks what would change this learner's plan.
 
 | Goal | Follow-up questions |
 |---|---|
@@ -342,12 +342,12 @@ For interview practice, the next questions depend on experience:
 
 Rules:
 
-- Ask one question at a time, and at most eight before the diagnostic. The learner can skip any question or say "just start".
+- Send the setup questions together, at most six. The learner can skip any question or say "just start".
 - Do not ask what an earlier answer, the resume or the job description already shows. Confirm it instead.
 - Show a short summary of the answers for correction, then save it to `profile.md`.
 - Treat stated experience and resume claims as a starting point for the diagnostic, not as proof of a level.
 
-How the answers are used:
+Examples of how the answers are used:
 
 | Answer | What it changes |
 |---|---|
@@ -438,6 +438,7 @@ The owner asked for a test at every level. The details are **(proposed)**.
 
 - The tutor offers a test when the practice for the next level is done. The learner starts it when ready, and may also ask for one. The test is written only after a yes, and asking for it is a yes. If practice is missing, the tutor says what to do first.
 - One test may cover up to three related concepts at the same level, with a result for each.
+- The agent chooses the number and form of test questions. Each concept gets its own questions and criteria, and one lucky guess or a yes/no answer must not be enough to pass it.
 - Before it starts, the tutor says what it covers, the rough length, and that help is not available. The rubric is written and saved before the learner sees the test, and is shown after the test, not before.
 - The problem is new: not taken from a lesson, exercise, assignment, earlier test or its feedback.
 - During the test there is no teaching, no hint and no feedback on answers. Questions about the wording are answered. Any tool may be used for a task done outside the chat, as for assignments. The tutor asks which help was used and notes the answer; it cannot check it.
@@ -499,7 +500,7 @@ The owner asked for this. The details are **(proposed)**. The designer creates a
 
 **What it may not change:** the rating rules, the meaning of each level, and the pass rule. Requirements must still fit the level being tested. A beginner gets a smaller problem at a lower level, not an easier pass at the same level. This keeps level 3 meaning the same for everyone.
 
-Each rubric has five to seven criteria. Every criterion:
+Each rubric has as many criteria as the work needs, usually five to seven. Every criterion:
 
 - makes one check and is linked to one concept;
 - comes from a requirement stated in the brief;
@@ -520,7 +521,7 @@ One criterion checks that the main decisions have reasons specific to the proble
 - After the defence, `unclear` becomes `meets` or `fail`. A vague answer is `fail`.
 - A concept passes when all its criteria are `meets` or `strong`. The assignment passes when every criterion is.
 
-These rules come from a two-round test on system design (`spikes/2026-12-25-specialist-consistency/RESULTS.md`). The first rules rejected most good work. The current rules matched 52 of 56 expected results. Three of the four mismatches exposed a real flaw that the answer key had missed. The line "a missing detail is `unclear`, not `fail`" was added afterwards for the fourth mismatch. A third round with these rules matched 42 of 42.
+These rules come from a two-round test on system design (`spikes/2026-12-25-specialist-consistency/RESULTS.md`; removed from the tree; see commit 006c488). The first rules rejected most good work. The current rules matched 52 of 56 expected results. Three of the four mismatches exposed a real flaw that the answer key had missed. The line "a missing detail is `unclear`, not `fail`" was added afterwards for the fourth mismatch. A third round with these rules matched 42 of 42.
 
 Process:
 
@@ -540,7 +541,7 @@ The rubric records the specialist version it came from.
 | Full loop | Several rounds for one role, across sessions |
 | One question | A single question with feedback. Nothing is saved, and no subject folder is needed |
 
-Rounds are chosen from the role and the specialists involved. Examples are algorithms, practical coding, debugging, HLD, LLD, ML design, AI system design, domain deep dive, project deep dive, customer case and behavioural.
+Rounds are whatever rounds the role really has, judged from the job description, the learner and the specialists.
 
 1. Read the role, level and expected rounds from `profile.md`, or ask if they are missing. Confirm the round and duration.
 2. Stay in the interviewer role. Ask follow-ups, and answer reasonable clarifying questions.

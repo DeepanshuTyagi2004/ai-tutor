@@ -2,7 +2,7 @@
 
 Use these rules for every rubric, review and check of a specialist.
 
-Each rubric has five to seven criteria. Every criterion:
+Each rubric has as many criteria as the work needs, usually five to seven. Every criterion:
 
 - makes one check and is linked to one concept;
 - comes from a requirement stated in the brief;
