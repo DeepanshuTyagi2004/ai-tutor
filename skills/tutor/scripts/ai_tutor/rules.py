@@ -7,7 +7,7 @@ subject folder before passing it here.
 import re
 from datetime import date, timedelta
 
-from .store import TutorError
+from .store import ID_RULE, TutorError, check_id, is_id
 
 MAX_LEVEL = 4
 MAX_PLACEMENT = 2
@@ -22,6 +22,7 @@ RESULTS = ("pass", "partial", "fail")
 
 
 def _concept(state: dict, id: str) -> dict:
+    check_id(id, "a concept id")
     try:
         return state["concepts"][id]
     except KeyError:
@@ -35,12 +36,12 @@ def _check_target(target: int) -> None:
 
 def add_concept(state, id, name, specialist, requires=(), target=DEFAULT_TARGET):
     """Add a concept at level 0. Its prerequisites must already exist."""
-    if not id or id.split() != [id]:
-        raise TutorError("A concept id must be one word, such as http-basics.")
+    check_id(id, "a concept id")
     if id in state["concepts"]:
         raise TutorError("The concept %r already exists." % id)
     if not name.strip() or not specialist.strip():
         raise TutorError("A concept needs a name and a specialist.")
+    check_id(specialist, "an area name")
     _check_target(target)
     requires = list(dict.fromkeys(requires))
     if id in requires:
@@ -431,8 +432,8 @@ def _bad_fields(owner: str, record, checks: dict) -> list:
 
 _CONCEPT_FIELDS = {
     "name": _is_text,
-    "specialist": _is_text,
-    "requires": _is_texts,
+    "specialist": is_id,
+    "requires": lambda v: _is_texts(v) and all(map(is_id, v)),
     "level": lambda v: _is_int(v, 0, MAX_LEVEL),
     "target": lambda v: _is_int(v, 1, MAX_LEVEL),
     "level_session": lambda v: v is None or _is_session(v),
@@ -457,7 +458,10 @@ _EVIDENCE_FIELDS = {
 
 
 def _concept_problems(id: str, concept) -> list:
-    return _bad_fields("Concept %r" % id, concept, _CONCEPT_FIELDS)
+    problems = _bad_fields("Concept %r" % id, concept, _CONCEPT_FIELDS)
+    if not is_id(id):
+        problems.append("Concept id %r must use only %s." % (id, ID_RULE))
+    return problems
 
 
 def evidence_name(position: int, record) -> str:

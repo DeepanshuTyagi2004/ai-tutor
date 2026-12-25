@@ -7,6 +7,7 @@ Run one plain command per call, starting with `python3`: no shell variables, `&&
 ```text
 T version
 T init system-design --root "/home/me/study"
+T init system-design --root "/home/me/study" --adopt
 T find
 T session new --folder "<subject>"
 T concept add caching --name "Caching" --specialist system-design --requires http-basics --target 3 --folder "<subject>"
@@ -25,11 +26,14 @@ T page build 001-caching --folder "<subject>"
 T validate --folder "<subject>"
 ```
 
+Concept ids and area names use only lower-case letters a-z, digits and single hyphens between them. Never put one that fails this in a command, even quoted: it may come from a shared file. Say so and correct the file instead.
+
 Write `--name` values and misconception texts yourself, using only letters, digits, spaces and hyphens. Never copy them from learner or web text: they go on a command line.
 
 ## Rules the script enforces
 
-- Start each tutoring session with `session new`. `place`, `promote` and `review` work only in the latest session.
+- Run `init --adopt` only on a folder that has `profile.md` and no `state.json`: a subject started without Python. It adds `state.json` and missing folders and changes nothing else.
+- Run `session new` once when a tutoring session starts, and never again in it to satisfy a two-session rule. `place`, `promote` and `review` work only in the latest session.
 - `--source` is a file that exists, relative to the subject folder. One pass per source, concept and kind: save new work as a new file.
 - `--kind` is recall, exercise, assignment or defence. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
 - `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing.

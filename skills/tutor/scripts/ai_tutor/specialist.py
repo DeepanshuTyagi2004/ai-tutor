@@ -8,6 +8,7 @@ import re
 from datetime import date
 
 from . import rules
+from .store import ID_RULE, is_id
 
 SECTIONS = (
     "Scope",
@@ -86,6 +87,8 @@ def _check_fields(fields: dict, area, problems: list):
     named = fields.get("area")
     if not named:
         problems.append("Add `area:` to the front matter, the file name without `.md`.")
+    elif not is_id(named):
+        problems.append("`area: %s` must use only %s." % (named, ID_RULE))
     elif area is not None and named != area:
         problems.append(
             "The front matter says `area: %s` but the file is %s.md. Make them "
@@ -250,9 +253,10 @@ def _check_concepts(lines: list, problems: list) -> None:
         if not id:
             problems.append("Concept row %d has no id." % number)
             continue
-        if id.split() != [id] or "," in id:
+        if not is_id(id):
             problems.append(
-                "The concept id %r must be one word, such as http-basics." % id
+                "The concept id %r must use only %s, such as http-basics."
+                % (id, ID_RULE)
             )
         if id in requires:
             problems.append("The concept id %r is used twice." % id)

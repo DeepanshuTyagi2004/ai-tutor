@@ -19,7 +19,8 @@ def version(args):
 
 
 def init(args):
-    folder = store.init_subject(Path(args.root), args.subject)
+    create = store.adopt_subject if args.adopt else store.init_subject
+    folder = create(Path(args.root), args.subject)
     return {
         "folder": str(folder),
         "subject": folder.name,
@@ -237,6 +238,10 @@ def build_parser():
     command = commands.add_parser("init", help="create a subject folder")
     command.add_argument("subject")
     command.add_argument("--root", required=True, help="an existing folder")
+    command.add_argument(
+        "--adopt", action="store_true",
+        help="add state.json to a subject started without Python",
+    )
     command.set_defaults(run=init)
 
     commands.add_parser("find", help="find subject folders").set_defaults(run=find)

@@ -12,7 +12,7 @@ A specialist says how to teach and check one area. It is saved as `specialists/<
 
 ## Format
 
-`<area>` is lower-case words joined by hyphens, and matches the file name. Use the `##` headings below, spelled and ordered as shown. Use `###` for headings inside a section. Fill every section.
+`<area>` and every concept id use only lower-case letters a-z, digits and single hyphens between them; `<area>` matches the file name. Use the `##` headings below, spelled and ordered as shown. Use `###` for headings inside a section. Fill every section.
 
 Level meanings, fixed: 1 recalls and explains; 2 applies with help; 3 applies independently; 4 handles new constraints and defends trade-offs.
 
@@ -31,7 +31,7 @@ sourced: yes
 In: requests, responses, status codes and retries. Out: frontend code.
 ```
 
-Use one table, with at least one row. Each id is one unique word. `requires` lists ids from this table, separated by commas, or `none`. No loops.
+Use one table, with at least one row. Each id is unique. `requires` lists ids from this table, separated by commas, or `none`. No loops.
 
 ```markdown
 ## Concepts

@@ -112,7 +112,7 @@ def test_reports_prerequisite_loop_and_unknown_id():
     [
         ("| id ", "| name ", "columns"),
         ("`api-design`    |", "`http-basics`   |", "twice"),
-        ("`api-design`    |", "`api design`    |", "one word"),
+        ("`api-design`    |", "`api design`    |", "single hyphens"),
         ("`api-design`    |", "                |", "no id"),
         ("Inputs, outputs and errors per call ", "", "no meaning"),
         ("| http-basics     |", "|", "cells"),

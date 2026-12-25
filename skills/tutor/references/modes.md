@@ -13,7 +13,8 @@ If you cannot run it, teach anyway: save Markdown notes, build pages by editing 
 
 Without Python:
 
-- New subject: after the yes, write `<root>/<subject>/profile.md` with your file tool, which creates the folders.
+- New subject: the yes creates nothing yet. At onboard's profile step, write `<root>/<subject>/profile.md` with your file tool, which creates the folders.
+- Next concept (there is no `available`): the first one in `roadmap.md` that is below level 2 and whose prerequisites (the specialist's Concepts table) are each at level 2, or at their target if lower. Levels come from `state.json`; with none, take the first one the session notes do not show as done.
 - Session id: `<YYYY-MM-DD>-<n>`, one more than the highest for today in `sessions/`.
 - Due reviews: read `state.json` (never write it). A concept with `level` above 0 and `due` today or earlier is due; offer at most three, and note the answers in the session note.
 
@@ -27,6 +28,8 @@ Without Python:
 ## Find a subject
 
 Run `find` from the current folder (or, without Python, look for `state.json` or `profile.md`). It lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which.
+
+`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md` by steps 2 to 5 under "After approval" in onboard's Roadmap section.
 
 ## Create a subject folder
 

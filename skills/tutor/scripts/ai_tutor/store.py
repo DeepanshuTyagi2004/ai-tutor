@@ -17,10 +17,13 @@ from pathlib import Path
 
 SCHEMA = 1
 STATE_FILE = "state.json"
+SUBJECT_FOLDERS = ("specialists", "sessions", "lessons", "assignments", "interviews")
 MAX_SLUG = 80
 LOCK_WAIT = 5.0  # seconds to wait for another writer
 LOCK_STALE = 30.0  # a lock older than this was left behind by a dead process
 
+_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+ID_RULE = "lower-case letters a-z, digits and single hyphens between them"
 _WINDOWS_RESERVED = re.compile(r"\A(con|prn|aux|nul|com[0-9]|lpt[0-9])\Z")
 
 
@@ -42,6 +45,16 @@ def slugify(name: str) -> str:
     if _WINDOWS_RESERVED.match(slug):
         raise TutorError("Windows reserves the folder name %r. Use another name." % slug)
     return slug
+
+
+def is_id(text) -> bool:
+    """True for a concept id or area name. They go on command lines."""
+    return isinstance(text, str) and bool(_ID.match(text))
+
+
+def check_id(text: str, what: str) -> None:
+    if not is_id(text):
+        raise TutorError("%r is not %s: use only %s." % (text, what, ID_RULE))
 
 
 def today() -> date:
@@ -336,15 +349,10 @@ def check_source(folder: Path, source: str) -> Path:
 
 def specialist_path(folder: Path, area: str) -> Path:
     """The file of one area. It must be a real file inside specialists/."""
-    try:
-        plain = slugify(area) == area
-    except TutorError:
-        plain = False
-    if not plain:
-        raise TutorError(
-            "%r is not an area name. Give one plain name, such as system-design: "
-            "lower-case words joined by hyphens, with no folder or `.md`." % area
-        )
+    check_id(area, "an area name such as system-design (no folder or `.md`)")
+    slugify(area)  # refuses names Windows reserves and names that are too long
+    if len(area) > MAX_SLUG:
+        raise TutorError("The area name %r is too long." % area)
     name = "specialists/%s.md" % area
     try:
         # Not resolved, so a specialists/ symlink that leads elsewhere is refused.
@@ -363,30 +371,72 @@ def specialist_path(folder: Path, area: str) -> Path:
 # --- subject folders and the remembered root ------------------------------
 
 
-def init_subject(root: Path, name: str) -> Path:
-    """Create a new subject folder under an existing root. Never overwrites."""
+def _new_state(slug: str) -> dict:
+    return {
+        "schema": SCHEMA,
+        "subject": slug,
+        "concepts": {},
+        "evidence": [],
+        "sessions": [],
+    }
+
+
+def _subject_path(root: Path, name: str):
+    """(slug, the folder it names), under a root that must exist."""
     slug = slugify(name)
     root = Path(root).expanduser()
     if not root.is_dir():
         raise TutorError("The root folder %s does not exist." % root)
-    folder = root.resolve() / slug
+    return slug, root.resolve() / slug
+
+
+def _adopt_problem(folder: Path) -> "str | None":
+    """Why `folder` cannot be adopted, or None if it can."""
+    if not folder.is_dir():
+        return "There is no folder %s to adopt. Run init without --adopt." % folder
+    if os.path.lexists(str(folder / STATE_FILE)):
+        return "%s already has state.json, so there is nothing to adopt." % folder
+    if os.path.lexists(str(folder / (STATE_FILE + ".bak"))):
+        return (
+            "%s has state.json.bak but no state.json. Restore state.json from the "
+            "backup; adopting would start the levels again." % folder
+        )
+    if not (folder / "profile.md").is_file():
+        return "%s has no profile.md, so it is not a subject to adopt." % folder
+    for name in SUBJECT_FOLDERS:
+        path = folder / name
+        if os.path.lexists(str(path)) and not path.is_dir():
+            return "%s must be a folder. Move that file, then try again." % path
+    return None
+
+
+def adopt_subject(root: Path, name: str) -> Path:
+    """Add state.json and missing folders to a subject started without Python."""
+    slug, folder = _subject_path(root, name)
+    problem = _adopt_problem(folder)
+    if problem:
+        raise TutorError(problem)
+    for subfolder in SUBJECT_FOLDERS:
+        (folder / subfolder).mkdir(exist_ok=True)
+    create_json(folder / STATE_FILE, _new_state(slug))
+    return folder
+
+
+def init_subject(root: Path, name: str) -> Path:
+    """Create a new subject folder under an existing root. Never overwrites."""
+    slug, folder = _subject_path(root, name)
     try:
         folder.mkdir()
     except FileExistsError:
-        raise TutorError(
-            "%s already exists. Continue that subject or use another name." % folder
-        )
+        advice = "Continue that subject or use another name."
+        if _adopt_problem(folder) is None:
+            advice = (
+                "It was started without Python: run init again with --adopt to "
+                "add state.json and keep its files."
+            )
+        raise TutorError("%s already exists. %s" % (folder, advice))
     try:
-        write_json(
-            folder / STATE_FILE,
-            {
-                "schema": SCHEMA,
-                "subject": slug,
-                "concepts": {},
-                "evidence": [],
-                "sessions": [],
-            },
-        )
+        write_json(folder / STATE_FILE, _new_state(slug))
     except BaseException:
         with contextlib.suppress(OSError):
             folder.rmdir()  # only succeeds while it is still empty
