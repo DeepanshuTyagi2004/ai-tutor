@@ -12,10 +12,10 @@ You need an AI client and, for saved levels and review dates, Python 3.9 or late
 
 ### Claude Code
 
-The repository has no public address yet. Replace `<owner>/<repo>` once it has one. Installing from GitHub has not been checked.
+Installing from GitHub has not been checked yet.
 
 ```bash
-claude plugin marketplace add <owner>/<repo>
+claude plugin marketplace add DeepanshuTyagi2004/ai-tutor
 claude plugin install ai-tutor@ai-tutor
 ```
 
