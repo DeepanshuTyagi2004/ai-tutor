@@ -43,7 +43,7 @@ For interview practice:
 
 Rules:
 
-- On "just start", stop asking and go on. It is a yes to a folder only if you had shown its path.
+- On "just start", stop asking and go on. It is a yes to a folder only if you had shown its path. The roadmap still needs its own yes.
 - Never ask what an earlier answer, the resume or the job description already shows. Confirm it instead.
 - Stated experience and resume claims set where the level check starts. They never set a level.
 

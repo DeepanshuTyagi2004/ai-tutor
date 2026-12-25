@@ -30,7 +30,7 @@ If they say they are in a real interview or assessment now, or a take-home one i
 ## Start
 
 1. Find out the mode (`modes.md`).
-2. Pasted `[AI Tutor points]` block: find its subject (`modes.md`). Use the lesson only if `lessons/<that exact name>/` exists; otherwise ask which, and write nothing. First look in `tests/` for `Status: open`: a point on what that test covers waits, as the open-test rule in `teaching.md` says; answer the others. A lesson with `content.html` follows `old-pages.md`, any other When they come back in `pages.md`.
+2. Pasted `[AI Tutor points]` block: in chat-only mode, answer as `modes.md` says; otherwise find its subject (`modes.md`). Use the lesson only if `lessons/<that exact name>/` exists; otherwise ask which, and write nothing. First look in `tests/` for `Status: open`: do not answer a point on what that test covers. Note it in the latest session note, say it waits and that answering now would end the test (`teaching.md`), and answer it after the test. Answer the others. A lesson with `content.html` follows `old-pages.md`, any other When they come back in `pages.md`.
 3. Find the subject (`modes.md`). A new subject, or one missing `profile.md` or `roadmap.md`: hand over to `ai-tutor:onboard`.
 4. Otherwise resume it.
 

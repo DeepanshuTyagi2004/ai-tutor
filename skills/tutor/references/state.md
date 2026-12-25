@@ -64,5 +64,6 @@ A command says `state.json` is damaged: tell the learner, and ask before restori
 - `review` only for a concept that is due.
 - `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
 - `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0 or you have taught it. Otherwise wait until the learner asks.
-- If the course has pages, then after a change of level, target, review date, open work or next step, update `course/data.js` from what the command returned, once per turn (`pages.md`).
+- If the course has pages, then after a change of level, target, review date, open work or next step, update `course/data.js` from what the command returned, `due` included, once per turn (`pages.md`).
+- A pasted `[AI Tutor points]` block, or a doubt that waited for a test, is answered on the lesson page, whatever skill you are in: Start step 2 of `../SKILL.md`, then `pages.md`.
 - `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.

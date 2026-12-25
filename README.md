@@ -2,7 +2,7 @@
 
 AI Tutor is a plugin that turns an AI coding client into a tutor that remembers your subject. It teaches, sets exercises and assignments, tests you for each level, and runs interview practice. It is made of nine skills and one Python script, and your notes and levels are saved in a folder you choose.
 
-> **Preview.** The script has automated tests. The pages the AI writes for you have none: they were tried in five live courses. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
+> **Preview.** The script has automated tests. The pages the AI writes for you have none: they were tried in seven live courses. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
 
 It works from general rules, so the subject can be anything. Most testing so far was on engineering subjects.
 
@@ -80,7 +80,7 @@ claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bas
 
 This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed.
 
-Five live setups started this way, each from the first message to a finished first lesson page, without the level check. Each processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation. At API prices that was about $0.45 to $0.50 each. The first lesson costs the most, because it also builds the look and the course home.
+Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. The first lesson costs the most, because it also builds the look and the course home.
 
 ## How it works
 
@@ -205,7 +205,7 @@ With claude-sonnet-5-6, three generated specialists and two graders each rated s
 
 ### Pages made by the AI
 
-Tried on 2026-12-26 with claude-sonnet-5-6 on macOS: sourdough for a beginner, database indexes for a developer, Spanish past tenses for a nurse, probability for an adult returning to maths, and camera exposure for a hobby photographer. In Chrome, by script, every question of each first lesson was answered, a doubt was written, copied and kept after a reload, and no page had an error or scrolled sideways at 390 px. A pasted doubt was answered on the page in one of them. The instructions were improved between and after these courses. Safari, Firefox and real phones are not checked, and nobody has finished a whole course.
+Tried on 2026-12-26 with claude-sonnet-5-6 on macOS: sourdough for a beginner, database indexes for a developer, Spanish past tenses for a nurse, probability for an adult returning to maths, camera exposure for a hobby photographer, database indexes again after the instructions had improved, and the history of printing without Python. In Chrome, by script, every question of each first lesson was answered, a doubt was written, copied and kept after a reload, and no page had an error or scrolled sideways at 390 px. A pasted doubt was answered on the page in two of them, and saved answers stayed in place when that added a question. The instructions were improved between and after these courses. Safari, Firefox and real phones are not checked, and nobody has finished a whole course.
 
 ### Conversation tests
 

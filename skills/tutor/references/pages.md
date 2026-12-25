@@ -17,6 +17,7 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 
 - With the first lesson, build all of these once. After that write only the new lesson and update `data.js`. Extend the shared files only when a lesson needs something new, and keep older lessons working.
 - `data.js` holds the goal, the next step (with a sentence to paste in chat), roadmap groups, each concept's level, target and next review date, the lessons with their minutes, and the glossary. Home, glossary and the lesson menu are drawn from it, so a change there shows everywhere. Home works out what is due from the review dates and today's date.
+- These parts keep the same names, so any later session can update them: every concept has `id`, `name`, `level`, `target` and `due` (the date in `state.json`, or `null`), and `next` always has `text`, `say` and `href`. If the course's own `course.js` does not show one of them, fix it there.
 - Levels, targets and review dates in it are copied from the script's output, never guessed. Without Python, use `state.json` if there is one; otherwise show "not assessed". Update it whenever they change. A page never changes a level.
 - A subject folder may already hold an `index.html` you did not make: ask before replacing it.
 - A lesson folder with `content.html` was made by an earlier version: follow `old-pages.md` for it.
@@ -98,14 +99,14 @@ The bar: it should feel like a well-made book that moves, designed by a person. 
 **Lesson page.**
 - Lesson list at the left with minutes and the current one marked; on a phone it folds behind a button.
 - Title, one sentence that makes them curious, then a segmented progress bar with "2 of 6 answered".
-- The question sits in a tinted box, larger than body text. Answers are full-width buttons at least 48px high. After a pick: accent border and tick on the right one, dashed border on a wrong pick, feedback under them.
+- The question sits in a tinted box, larger than body text. Answers are full-width buttons at least 48px high. After a pick: accent border and tick on the right one, dashed border on a wrong pick, feedback on its own line under them.
 - Explanation in plain text, then the animation in a quiet grey panel with a bold one-line title, large enough to see at a glance.
 - A comparison gets its own tinted box with a simple line drawing of it.
 - "Add a doubt" is a quiet text button, so it does not compete with the question.
 - The last box is black: what they worked out, and the button to the next lesson.
-- The copy button floats at the bottom right once there is something to copy.
+- The copy button floats at the bottom right once there is something to copy, with a border that shows on black and on white.
 
-**Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that lesson, large, in that lesson's accent and tint, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Choose the columns so that cards have equal width and rows are full (four cards: two and two). At least 3rem above every group heading. Then what is due, and links to the glossary.
+**Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that concept, large, in the accent and tint its lesson has or will have, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards have equal width. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. Then what is due, and links to the glossary.
 
 **Drawings and motion.** Simple shapes with 3px lines in the text colour and the accent for the part to watch. Draw the real thing, not a labelled box that stands for it. Movement is smooth, 0.2 to 0.6 seconds a step, with pauses long enough to read the line of text.
 
@@ -133,6 +134,9 @@ Then the quality check. Answer each honestly; a "no" is something to fix before 
 - With its text covered, does each animation still show the idea? Is it the real thing from the lesson, not boxes with labels?
 - Is there no run of more than about three short paragraphs without a question, picture or list?
 - Is every special word explained in words this learner already uses?
+- Does each picture fill its panel and move smoothly, with labels of at least 14px on a phone?
+- Is the right answer sometimes the shortest?
+- Is every file in Files there, and the lesson list on the page?
 - Do the lesson and the home page both look designed: clear space around everything, nothing touching, no part that looks like a plain web page?
 
 ## When they come back
