@@ -175,6 +175,137 @@ def test_format_file_examples_make_a_valid_specialist():
     assert "nothing personal" in text
 
 
+# --- review fixes ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "### Notes\n\n| topic | note |\n|---|---|\n| retries | later |",
+        "### Notes\n\n| a | b | c |\n|---|---|---|\n| x | y | z |",
+        "| topic | note |\n|---|---|\n| retries | later |",
+        "| a | b | c |\n|---|---|---|\n| x | y | z |",
+        "#### Why\n\nRetries | timeouts come last.",
+    ],
+)
+def test_other_tables_under_concepts_are_not_concepts(after):
+    text = change("## Levels", after + "\n\n## Levels")
+    assert specialist.check(text) == []
+
+
+@pytest.mark.parametrize("gap", ["\n### More\n\n", "\n"])
+def test_a_second_concept_table_is_reported(gap):
+    more = gap + "| id | meaning | requires |\n|---|---|---|\n| x | X | x |\n\n"
+    assert "one table" in problems(change("## Levels", more + "## Levels"))
+
+
+def with_levels(body):
+    return change(section("Levels"), "## Levels\n\n%s\n\n" % body)
+
+
+@pytest.mark.parametrize(
+    "form",
+    [
+        "- {n}: does it.",
+        "- Level {n}: does it.",
+        "- **Level {n}**: does it.",
+        "- **Level {n}:** does it.",
+        "**Level {n}** - does it.",
+        "Level {n}: does it.",
+        "{n}. does it.",
+        "### Level {n}\n\nDoes it.",
+        "### Level {n}\n\n1. names it\n2. uses it",
+        "### Level {n}: Title\n\nDoes it.",
+        "- Level {n}:\n  - does it.",
+        "| {n} | does it |",
+        "| Level {n} | does it |",
+    ],
+)
+def test_levels_accepts_reasonable_forms(form):
+    body = "\n".join(form.format(n=n) for n in range(1, 5))
+    assert specialist.check(with_levels(body)) == []
+
+
+@pytest.mark.parametrize(
+    "body,missing",
+    [
+        ("- 1: recalls.\n- 2: applies.", "3, 4"),
+        ("Learners get better over time.", "1, 2, 3, 4"),
+        ("- 1: a\n- 2:\n- 3: c\n- 4: TODO", "2, 4"),
+        ("| 1 | a |\n| 2 |  |\n| 3 | c |\n| 4 | d |", "2"),
+        ("### Level 1\n\n1. a\n2. b\n3. c\n4. d", "2, 3, 4"),
+        ("### Level 1\n\na\n\n### Level 2\n\n### Level 3\n\nc\n\n"
+         "### Level 4\n\n### Notes\n\nMore.", "2, 4"),
+        ("- 1: a\n- 2: b\n- 3: c\n<!-- - 4: d -->", "4"),
+        ("### Level 1: Recall\n\n### Level 2\n\nb\n\n### Level 3\n\nc\n\n"
+         "### Level 4\n\nd", "1"),
+    ],
+)
+def test_levels_reports_the_missing_ones(body, missing):
+    found = specialist.check(with_levels(body))
+    assert len(found) == 1 and found[0].endswith("Missing: %s." % missing), found
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["```curl -v``` shows the headers.", "```a``` and ```b```"],
+)
+def test_inline_triple_backticks_do_not_open_a_fence(line):
+    text = change("Use no real", line + "\nUse no real")
+    assert specialist.check(text) == []
+    only = change(section("Safety notes"), "## Safety notes\n\n%s\n\n" % line)
+    assert specialist.check(only) == []
+
+
+@pytest.mark.parametrize(
+    "entry,accepted",
+    [
+        ("- version 2. Added retries.", True),
+        ("### Version 2\n\n- added retries", True),
+        ("### Version 2 (2026-12-25)\n\nAdded retries.", True),
+        ("- version 2:\n  - added retries", True),
+        ("- version 20. Added retries.", False),
+        ("- version 2.1. Added retries.", False),
+        ("### Version 20\n\n- added retries", False),
+        ("### Version 2.1\n\n- added retries", False),
+        ("### Version 2\n\n### Version 1\n\n- first", False),
+        ("- version 2.", False),
+    ],
+)
+def test_changes_entry_forms(entry, accepted):
+    text = change("version: 1\nsourced", "version: 2\nsourced") + "\n" + entry + "\n"
+    assert (specialist.check(text) == []) == accepted
+
+
+def with_sources(body):
+    return change(section("Sources"), "## Sources\n\n%s\n\n" % body)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "- https://example.com/a\n  - Opened 2026-12-25.",
+        "- https://example.com/a\n\n  Opened 2026-12-25.",
+        "- Opened 2026-12-25:\n  - https://example.com/a",
+        "1. https://example.com/a\n   * Why: codes.\n   * Opened 2026-12-25.",
+    ],
+)
+def test_date_below_its_link_counts(body):
+    assert specialist.check(with_sources(body)) == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "- https://example.com/a 2026-12-25\n  - https://example.com/b",
+        "- https://example.com/b\n- Opened 2026-12-25.",
+        "  - https://example.com/b\n  - Opened 2026-12-25.",
+    ],
+)
+def test_a_date_elsewhere_does_not_count(body):
+    assert "example.com/b" in problems(with_sources(body))
+
+
 # --- command --------------------------------------------------------------
 
 

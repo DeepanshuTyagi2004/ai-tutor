@@ -31,7 +31,7 @@ sourced: yes
 In: requests, responses, status codes and retries. Out: frontend code.
 ```
 
-The table has at least one row. Each id is one unique word. `requires` lists ids from this table, separated by commas, or `none`. No loops.
+Use one table, with at least one row. Each id is one unique word. `requires` lists ids from this table, separated by commas, or `none`. No loops.
 
 ```markdown
 ## Concepts
@@ -41,7 +41,7 @@ The table has at least one row. Each id is one unique word. `requires` lists ids
 | api-design | Inputs, outputs and errors of each operation | http-basics |
 ```
 
-Say what a learner visibly does at levels 1 to 4 in this area.
+Say what a learner visibly does in this area, with one entry for each of levels 1 to 4.
 
 ```markdown
 ## Levels

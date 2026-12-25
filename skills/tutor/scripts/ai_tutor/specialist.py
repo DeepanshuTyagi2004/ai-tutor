@@ -29,6 +29,12 @@ COLUMNS = ("id", "meaning", "requires")
 _LINK = re.compile(r"https?://[^\s<>()\[\]|]+")
 _DATE = re.compile(r"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])")
 _ENTRY = re.compile(r"\s*(?:[-*+]\s|[0-9]+[.)]\s|\||#)")
+_BULLET = re.compile(r"\s*(?:[-*+]|[0-9]+[.)])\s")
+_LEVEL = re.compile(
+    r"\s*(?:[-*+]\s+|(?P<hashes>#{3,6})\s*|(?P<cell>\|)\s*)?[*_`]*"
+    r"(?P<word>level\s*)?(?P<number>[1-4])(?![0-9]|\.[0-9])(?P<rest>.*)",
+    re.I,
+)
 
 
 def check(text: str, area: str = None) -> list:
@@ -45,6 +51,8 @@ def check(text: str, area: str = None) -> list:
     sections = _sections(body, problems)
     if "Concepts" in sections:
         _check_concepts(sections["Concepts"], problems)
+    if "Levels" in sections and _has_content(sections["Levels"]):
+        _check_levels(sections["Levels"], problems)
     if "Sources" in sections:
         _check_sources(sections["Sources"], fields.get("sourced"), problems)
     if "Changes" in sections and version and version > 1:
@@ -97,7 +105,8 @@ def _sections(lines: list, problems: list) -> dict:
     names = {name.lower(): name for name in SECTIONS}
     sections, order, current, fence = {}, [], None, None
     for line in lines:
-        mark = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        # A backtick later on the line means inline code, not a fence.
+        mark = re.match(r" {0,3}(`{3,}(?![^`]*`)|~{3,})", line)
         if fence:
             if mark and mark.group(1).startswith(fence) and not line[mark.end():].strip():
                 fence = None
@@ -148,7 +157,7 @@ def _has_content(lines: list) -> bool:
     # cannot hide the sections after it.
     text = re.sub(r"<!--.*?-->", "", "\n".join(lines), flags=re.S)
     for line in text.split("\n"):
-        if re.match(r"\s*(#|```|~~~)", line):
+        if re.match(r"\s*(#|```[^`]*\Z|~~~)", line):
             continue
         words = re.sub(r"\A\s*(?:[-*+]|[0-9]+[.)])\s+", "", line)
         if any(c.isalnum() for c in words) and not re.match(
@@ -172,30 +181,53 @@ def _plain(cell: str) -> str:
 
 
 def _table(lines: list):
-    """The concept table as (header, rows), or (None, []) if there is none."""
-    header, rows, piped = None, [], False
+    """The concept table as (header, rows, whether there is a second one).
+
+    The table ends at a heading, or where a new table starts after a gap.
+    """
+    header, rows, piped, ended, second = None, [], False, False, False
+    previous, gap, after_gap = None, False, False  # about the last table line
     for line in lines:
+        if header is not None and re.match(r"\s*#{1,6}(\s|\Z)", line):
+            ended = True
         if "|" not in line:
+            gap = True
             continue
         cells = _cells(line)
         names = [_plain(cell).lower() for cell in cells]
         if header is None:
             if set(COLUMNS) <= set(names):
                 header, piped = names, line.strip().startswith("|")
+                gap = False
+        elif ended:
+            second = second or set(COLUMNS) <= set(names)
         elif piped and not line.strip().startswith("|"):
-            continue  # prose that happens to contain a `|`
-        elif names != header and not all(re.match(r":?-+:?\Z", c) for c in cells):
-            rows.append(cells)
-    return header, rows
+            gap = True  # prose that happens to contain a `|`
+        elif all(re.match(r":?-+:?\Z", cell) for cell in cells):
+            if rows and after_gap:  # the line above was a new table's header
+                ended = True
+                second = set(COLUMNS) <= set(previous)
+                if previous != header:
+                    rows.pop()
+        else:
+            if names != header:
+                rows.append(cells)
+            previous, after_gap, gap = names, gap, False
+    return header, rows, second
 
 
 def _check_concepts(lines: list, problems: list) -> None:
-    header, rows = _table(lines)
+    header, rows, second = _table(lines)
     if header is None:
         problems.append(
             "`## Concepts` needs a table with the columns id, meaning and requires."
         )
         return
+    if second:
+        problems.append(
+            "`## Concepts` has a second concept table. Put all concepts in one "
+            "table."
+        )
     if not rows:
         problems.append("The concept table needs at least one concept.")
     requires = {}
@@ -240,16 +272,67 @@ def _check_concepts(lines: list, problems: list) -> None:
     )
 
 
+def _check_levels(lines: list, problems: list) -> None:
+    text = re.sub(r"<!--.*?-->", "", "\n".join(lines), flags=re.S)
+    lines = text.split("\n")
+    labels = []
+    for position, line in enumerate(lines):
+        label = _LEVEL.match(line)
+        if label and (
+            label["hashes"] or re.match(r"\s*([*_`:.)|\-–—]|\Z)", label["rest"])
+        ):
+            labels.append((position, label))
+    if any(label["word"] for _, label in labels):  # bare numbers are then content
+        labels = [(n, label) for n, label in labels if label["word"]]
+    starts = {position for position, _ in labels}
+
+    described = set()
+    for position, label in labels:
+        # A heading is a title, so its description must be below it.
+        body = [] if label["hashes"] else [label["rest"]]
+        if not label["cell"]:  # a table row holds its own text
+            depth = len(label["hashes"] or "") or 6
+            for n in range(position + 1, len(lines)):
+                heading = re.match(r"\s*(#+)\s", lines[n])
+                if n in starts or (heading and len(heading.group(1)) <= depth):
+                    break
+                body.append(lines[n])
+        if _has_content(body):
+            described.add(label["number"])
+    missing = [number for number in "1234" if number not in described]
+    if missing:
+        problems.append(
+            "`## Levels` needs a line for each of levels 1 to 4, such as "
+            "`- 1: what the learner does.` Missing: %s." % ", ".join(missing)
+        )
+
+
 def _entries(lines: list) -> list:
-    """List items, table rows and paragraphs, with wrapped lines joined."""
-    entries, joining = [], False
+    """List items, table rows and paragraphs, with wrapped lines joined.
+
+    Lines indented deeper than a list item belong to it, unless they are a
+    second linked item, which is its own source.
+    """
+    entries, joining, bullet = [], False, None
     for line in lines:
+        line = line.expandtabs(4)
         if not line.strip():
             joining = False
-        elif joining and not _ENTRY.match(line):
+            continue
+        depth = len(line) - len(line.lstrip())
+        starts = _ENTRY.match(line)
+        child = bullet is not None and depth > bullet
+        if child:
+            joining = not (
+                starts and _LINK.search(line) and _LINK.search(entries[-1])
+            )
+        elif starts:
+            joining = False
+        if joining:
             entries[-1] += " " + line.strip()
         else:
             entries.append(line.strip())
+            bullet = depth if _BULLET.match(line) else None
             joining = True
     return entries
 
@@ -289,11 +372,23 @@ def _check_sources(lines: list, sourced: str, problems: list) -> None:
 
 
 def _check_changes(lines: list, version: int, problems: list) -> None:
-    entry = re.compile(
-        r"[\s\-*+|#]*(?:version\s*|v)%d(?![0-9.]).*[^\W\d_]" % version, re.I
+    label = re.compile(
+        r"[\s\-*+|#]*(?:version\s*|v)%d(?![0-9]|\.[0-9])" % version, re.I
     )
-    if not any(entry.match(line) for line in _entries(lines)):
-        problems.append(
-            "`## Changes` needs a line for version %d with the reason, such as "
-            "`- version %d: what was corrected.`" % (version, version)
-        )
+    entries = _entries(lines)
+    for position, entry in enumerate(entries):
+        found = label.match(entry)
+        if not found:
+            continue
+        reason = [entry[found.end():]]
+        if entry.startswith("#"):  # the reason may be listed under the heading
+            for following in entries[position + 1:]:
+                if following.startswith("#"):
+                    break
+                reason.append(following)
+        if re.search(r"[^\W\d_]", " ".join(reason)):
+            return
+    problems.append(
+        "`## Changes` needs a line for version %d with the reason, such as "
+        "`- version %d: what was corrected.`" % (version, version)
+    )
