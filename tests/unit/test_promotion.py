@@ -1,6 +1,8 @@
 import errno
+import itertools
 import json
 import os
+import random
 import subprocess
 import sys
 from datetime import date
@@ -538,3 +540,81 @@ def test_source_outside_folder_is_refused(subject):
     for source in sources:
         fails(subject, *evidence(subject, session, source))
         fails(subject, "place", "caching", "1", "--source", source, "--session", session)
+
+
+# --- spending records without blocking a later level ------------------------
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        [("recall", 1), ("recall", 2), ("exercise", 1), ("assignment", 2)],
+        [("recall", 1), ("assignment", 1), ("assignment", 2), ("recall", 2)],
+    ],
+)
+def test_earlier_levels_leave_enough_for_level_3(records):
+    state = new_state(sessions=2)
+    for kind, session in records:
+        add(state, kind, session)
+    assert [promote(state) for _ in range(3)] == [1, 2, 3]
+    assert sorted(v for v in used(state).values() if v) == [1, 2, 3, 3]
+
+
+def test_the_next_level_is_kept_when_level_3_is_out_of_reach():
+    state = new_state()
+    add(state, "recall", 1)
+    add(state, "exercise", 1)
+    assert [promote(state) for _ in range(2)] == [1, 2]
+    refused(state)
+
+
+def best_level(records):
+    """The highest level up to 3 that any allocation of section 7 reaches.
+
+    Tries every choice of records, without using anything from rules.
+    """
+    numbered = list(enumerate(records))
+    best = 0
+    for one, (kind, _, _) in numbered:
+        if kind != "recall":
+            continue
+        best = max(best, 1)
+        for two, (kind, _, _) in numbered:
+            if two == one or kind not in ("exercise", "assignment"):
+                continue
+            best = max(best, 2)
+            rest = [r for n, r in numbered if n not in (one, two)]
+            for first, second in itertools.permutations(rest, 2):
+                if (
+                    first[0] == "assignment"
+                    and second[0] in ("recall", "defence")
+                    and not first[1]
+                    and not second[1]
+                    and first[2] != second[2]
+                ):
+                    return 3
+    return best
+
+
+def test_promote_reaches_exactly_what_some_allocation_reaches():
+    types = list(itertools.product(rules.KINDS, (False, True), (1, 2)))
+    cases = [c for size in range(5) for c in itertools.product(types, repeat=size)]
+    # Longer histories leave more ways to spend the wrong record.
+    chance = random.Random(0)
+    wider = list(itertools.product(rules.KINDS, (False, True), (1, 2, 3)))
+    cases += [
+        [chance.choice(wider) for _ in range(chance.randint(5, 8))]
+        for _ in range(20000)
+    ]
+    empty = new_state(sessions=3)
+    for records in cases:
+        state = dict(
+            empty,
+            concepts={"caching": dict(concept(empty))},
+            evidence=[],
+        )
+        for kind, assisted, session in records:
+            add(state, kind, session, assisted=assisted)
+        while not rules.promotion_gap(state, "caching"):
+            promote(state)
+        assert concept(state)["level"] == best_level(records), records

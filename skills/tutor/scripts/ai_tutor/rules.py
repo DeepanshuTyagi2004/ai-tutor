@@ -162,6 +162,61 @@ def _usable(state: dict, id: str) -> list:
     ]
 
 
+def _solo(records: list, *kinds) -> list:
+    return [e for e in records if e["kind"] in kinds and not e["assisted"]]
+
+
+def _candidates(records: list, level: int) -> list:
+    """Records that can be spent to leave level 0 or 1, least useful later first."""
+    if level == 0:
+        # Assisted records first: only unassisted ones count at level 3.
+        found = [e for e in records if e["kind"] == "recall"]
+        return sorted(found, key=lambda e: not e["assisted"])
+    # An unassisted assignment last: level 3 cannot do without one.
+    found = [e for e in records if e["kind"] in ("exercise", "assignment")]
+    return sorted(
+        found, key=lambda e: e["kind"] == "assignment" and not e["assisted"]
+    )
+
+
+def _without(records: list, spent: dict) -> list:
+    return [e for e in records if e is not spent]
+
+
+def _has_pair(records: list) -> bool:
+    """True if level 3 has an assignment and recall or defence, two sessions apart."""
+    work = {e["session"] for e in _solo(records, "assignment")}
+    talk = {e["session"] for e in _solo(records, "recall", "defence")}
+    return bool(work and talk) and len(work | talk) > 1
+
+
+def _enough(records: list, level: int) -> bool:
+    """True if these records can take a concept from `level` up to level 3."""
+    if level >= 2:
+        return _has_pair(records)
+    return any(
+        _enough(_without(records, spent), level + 1)
+        for spent in _candidates(records, level)
+    )
+
+
+def _spend(records: list, level: int) -> list:
+    """The record to use at level 0 or 1, looking ahead so as not to block level 3.
+
+    Returns it in a list, which is empty if no record qualifies.
+    """
+    found = _candidates(records, level)
+
+    def next_possible(rest):
+        return bool(_candidates(rest, 1)) if level == 0 else _has_pair(rest)
+
+    for good in (lambda rest: _enough(rest, level + 1), next_possible):
+        for spent in found:
+            if good(_without(records, spent)):
+                return [spent]
+    return found[:1]
+
+
 def _select(state: dict, id: str):
     """What the next level needs: (records that would be used, what is missing).
 
@@ -182,28 +237,14 @@ def _select(state: dict, id: str):
 
     records = _usable(state, id)
 
-    def of(*kinds):
-        return [e for e in records if e["kind"] in kinds]
-
-    def solo(found):
-        return [e for e in found if not e["assisted"]]
-
-    if level == 0:
-        # Spend assisted records first: only unassisted ones count at level 3.
-        found = sorted(of("recall"), key=lambda e: not e["assisted"])
-        return found[:1], [] if found else ["one passed recall"]
-
-    if level == 1:
-        # Spend an unassisted assignment last: level 3 cannot do without one.
-        found = sorted(
-            of("exercise", "assignment"),
-            key=lambda e: e["kind"] == "assignment" and not e["assisted"],
-        )
-        return found[:1], [] if found else ["one passed exercise or assignment"]
+    if level < 2:
+        found = _spend(records, level)
+        needed = "one passed recall" if level == 0 else "one passed exercise or assignment"
+        return found, [] if found else [needed]
 
     if level == 2:
-        work = solo(of("assignment"))
-        talk = solo(of("recall", "defence"))
+        work = _solo(records, "assignment")
+        talk = _solo(records, "recall", "defence")
         missing = []
         if not work:
             missing.append("one unassisted assignment pass")
@@ -223,7 +264,11 @@ def _select(state: dict, id: str):
     # Level 4. Sessions are ordered by their position, never by their text.
     order = {session: n for n, session in enumerate(state["sessions"])}
     reached = order.get(concept["level_session"], len(order))
-    later = [e for e in solo(records) if order.get(e["session"], -1) > reached]
+    later = [
+        e
+        for e in records
+        if not e["assisted"] and order.get(e["session"], -1) > reached
+    ]
     work = [e for e in later if e["kind"] == "assignment" and e["variant"]]
     talk = [e for e in later if e["kind"] == "defence"]
     since = "from a session after %s, when level 3 was reached" % concept["level_session"]
