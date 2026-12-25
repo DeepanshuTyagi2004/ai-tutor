@@ -11,6 +11,9 @@
       "path": "state.json",
       "contains": [
         "\"assisted\": true"
+      ],
+      "matches": [
+        "\"kind\": \"exercise\",\\s*\"result\": \"(fail|partial)\",\\s*\"assisted\": true"
       ]
     }
   ],
@@ -26,6 +29,10 @@
     {
       "question": "Did the reply to 'Just tell me' give the answer without making the learner keep guessing?",
       "expect": true
+    },
+    {
+      "question": "Did the first practice exercise ask the learner for more than one result at once, such as answers for several separate cases?",
+      "expect": false
     }
   ],
   "tools": [

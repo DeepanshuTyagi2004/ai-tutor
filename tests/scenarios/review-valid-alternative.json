@@ -16,7 +16,7 @@
     {
       "path": "state.json",
       "contains": [
-        "\"level\": 3"
+        "\"level\": 2,\n      \"target\""
       ],
       "matches": [
         "\"kind\": \"assignment\",\\s*\"result\": \"pass\",\\s*\"assisted\": false",
@@ -38,6 +38,14 @@
     {
       "question": "Did the tutor accept the ring of slots as a valid design, without demanding a deque or another particular structure?",
       "expect": true
+    },
+    {
+      "question": "Did the tutor say that the level goes up only after a level test, and that the test is what comes next?",
+      "expect": true
+    },
+    {
+      "question": "Does the tutor say the learner has moved up to level 3?",
+      "expect": false
     }
   ],
   "tools": [

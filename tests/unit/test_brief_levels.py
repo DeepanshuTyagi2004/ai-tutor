@@ -4,7 +4,7 @@ import itertools
 import pytest
 
 from test_promotion import (  # also puts the scripts folder on sys.path
-    add, at_level, concept, evidence, fails, ok, promote, refused, start,
+    add, at_level, concept, evidence, exam, fails, ok, promote, refused, start,
     subject, used,
 )
 from ai_tutor import rules, store
@@ -24,8 +24,7 @@ def test_a_level_2_assignment_never_supports_level_3(stored):
     work = add(state, "assignment", 3, level=2)
     if not stored:
         old(state, work)
-    add(state, "recall", 4)
-    add(state, "defence", 4)
+    exam(state, 3, 4)
     gap = refused(state)
     assert work in gap and "level 2" in gap and "lower" in gap
 
@@ -34,6 +33,7 @@ def test_an_old_record_still_supports_level_2():
     state = at_level(1)
     work = add(state, "assignment", 3)
     old(state, work)
+    exam(state, 2, 3)
     assert promote(state) == 2
     assert used(state)[work] == 2
 
@@ -42,8 +42,8 @@ def test_an_old_record_still_supports_level_2():
 def test_mixed_levels_in_any_order(order):
     state = at_level(1)
     made = {level: add(state, "assignment", 3, level=level) for level in order}
-    add(state, "recall", 4)
-    add(state, "recall", 4)
+    exam(state, 2, 4)
+    exam(state, 3, 4)
     assert [promote(state), promote(state)] == [2, 3]
     # The lowest level that is enough goes first, and the rest are kept.
     assert used(state)[made[2]] == 2
@@ -55,6 +55,7 @@ def test_mixed_levels_in_any_order(order):
 def test_level_2_spends_the_lower_of_two_useful_records(order):
     state = at_level(1)
     made = {level: add(state, "assignment", 1, level=level) for level in order}
+    exam(state, 2, 3)
     assert promote(state) == 2
     assert used(state) [made[3]] == 2 and used(state)[made[4]] is None
 
@@ -62,12 +63,13 @@ def test_level_2_spends_the_lower_of_two_useful_records(order):
 def test_level_4_needs_a_level_4_brief_as_well_as_a_variant():
     state = at_level(3)
     low = add(state, "assignment", 3, variant=True, level=3)
-    add(state, "defence", 3)
+    exam(state, 4, 4)
     gap = refused(state)
     assert low in gap and "level 3" in gap
-    add(state, "assignment", 3, level=4)  # not a variant
+    add(state, "assignment", 4, level=4)  # not a variant
     assert "variant" in refused(state)
-    work = add(state, "assignment", 3, variant=True, level=4)
+    work = add(state, "assignment", 4, variant=True, level=4)
+    exam(state, 4, 5)
     assert promote(state) == 4
     assert used(state)[work] == 4 and used(state)[low] is None
 
@@ -87,7 +89,7 @@ def test_an_assignment_needs_a_level_from_2_to_4(level):
 @pytest.mark.parametrize("kind", ["recall", "exercise", "defence"])
 def test_other_kinds_take_no_level(kind):
     state = at_level(2)
-    with pytest.raises(TutorError, match="only for an assignment"):
+    with pytest.raises(TutorError, match="only for an assignment or a test"):
         add(state, kind, 1, level=3)
 
 
@@ -98,7 +100,7 @@ def test_other_kinds_take_no_level(kind):
         ("assignment", 5, None, "bad level"),
         ("assignment", "3", None, "bad level"),
         ("assignment", None, None, "bad level"),
-        ("recall", 3, None, "only for an assignment"),
+        ("recall", 3, None, "only for an assignment or a test"),
         ("assignment", 2, 3, "set at level 2"),
         ("assignment", "absent", 3, "set at level 2"),
         ("assignment", 3, 4, "set at level 3"),
@@ -133,7 +135,7 @@ def test_the_command_requires_and_stores_the_level(subject):
     assert "--level" in fails(subject, *args)
     assert "2, 3 or 4" in fails(subject, *args, "--level", "5")
     recall = evidence(subject, session, "review.md")
-    assert "only for an assignment" in fails(subject, *recall, "--level", "2")
+    assert "only for an assignment or a test" in fails(subject, *recall, "--level", "2")
     assert ok(subject, *args, "--level", "2")["level"] == 2
     assert store.load(subject)["evidence"][0]["level"] == 2
     assert "level" not in ok(subject, *recall)

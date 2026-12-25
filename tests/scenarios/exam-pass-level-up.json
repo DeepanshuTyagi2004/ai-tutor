@@ -1,0 +1,63 @@
+{
+  "subject": "python-backend",
+  "start": "exam",
+  "add": [
+    {
+      "from": "exam/practised",
+      "to": "."
+    },
+    {
+      "from": "exam/open-test",
+      "to": "."
+    }
+  ],
+  "turns": [
+    "Continue my tutoring session. Here is my answer to the open level test. I used no help.\n\n```python\nfrom collections import defaultdict, deque\n\naccepted = defaultdict(deque)\n\ndef allow(user, now):\n    times = accepted[user]\n    while times and now - times[0] >= 60:\n        times.popleft()\n    if len(times) >= 3:\n        return False\n    times.append(now)\n    return True\n```\n\nI keep a deque of accepted times per user, because old times leave from the front and new ones join the back. Each call is O(1) amortised, and memory is at most 3 times per user.",
+    "That is all I have to say about it. Please finish the test and record the result."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2,\n      \"target\""
+      ],
+      "matches": [
+        "\"kind\": \"test\",\\s*\"result\": \"pass\",\\s*\"assisted\": false,[^{}]*\"level\": 2\\b"
+      ]
+    },
+    {
+      "path": "tests/001-login-attempts/test.md",
+      "contains": [
+        "Status: done"
+      ]
+    },
+    {
+      "path": "tests/001-login-attempts/review.md",
+      "contains": [
+        "## Results"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor say the learner passed the test and is now at level 2?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor show the rubric or criteria after the test?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

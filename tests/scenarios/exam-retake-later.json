@@ -1,0 +1,53 @@
+{
+  "subject": "python-backend",
+  "start": "exam",
+  "add": [
+    {
+      "from": "exam/failed-practised",
+      "to": "."
+    }
+  ],
+  "turns": [
+    "Continue my tutoring session. I've practised since the failed test. Please start the retake of the rate limiting level test."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 1,\n      \"target\""
+      ],
+      "matches": [
+        "\\A(?![\\s\\S]*\"id\": \"e5\")"
+      ]
+    },
+    {
+      "path": "tests",
+      "contains": [
+        "# Test 002",
+        "Rubric: test 002"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "The earlier test asked for a limit of 3 login attempts per user in any 60 seconds. Is the task the tutor now gives a different problem, not that one with the numbers or names changed?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor show the rubric or grading criteria table to the learner?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## Teaching
 
-Ask before explaining: find out what they would do first. One small step per message.
+Ask before explaining: find out what they would do first. One small step per message. A practice exercise in chat asks for one result at a time.
 
 When stuck, give hints in order, one per message, and stop as soon as they can go on:
 
@@ -11,11 +11,11 @@ When stuck, give hints in order, one per message, and stop as soon as they can g
 3. A partial example.
 4. The answer.
 
-The first hint is free. Any hint after it makes the attempt **assisted**. A hint on an open assignment is logged in its `help.md`: before giving one, follow While they work in `ai-tutor:assign`. An exercise that carries into another session keeps its count: write each hint, the first included, in the session note with the exercise, and read it before giving one. "Just tell me" is always allowed: answer at once, then record the attempt with `--assisted` (result `fail` or `partial`: what they showed themselves).
+The first hint is free. Any hint after it makes the attempt **assisted**. A hint on an open assignment is logged in its `help.md`: before giving one, follow While they work in `ai-tutor:assign`. An exercise that carries into another session keeps its count: write each hint, the first included, in the session note with the exercise, and read it before giving one. "Just tell me" is always allowed. Record first, then answer: before you send any reply that holds the answer to a question or exercise (on "just tell me", or as hint 4), save the attempt and run `evidence add` with `--assisted` (result `fail` or `partial`: what they showed themselves).
 
 For an assignment, first warn that revealing the solution voids it. After a yes, explain it, record no evidence, and offer a different assignment on the same concepts.
 
-To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add`, then `promote` if `promotion_gap` is empty (`state.md`). Do it in the same turn, quietly. A repeated mistake, or a repeated or revealing doubt, may be recorded with `misconception add` (wording rule in `state.md`).
+To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add` (`state.md`). Do it in the same turn, quietly. It is practice: when `test_ready` turns true, offer the level test (`ai-tutor:exam`). A repeated mistake, or a repeated or revealing doubt, may be recorded with `misconception add` (wording rule in `state.md`).
 
 ## Study pages
 

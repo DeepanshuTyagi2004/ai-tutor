@@ -1,0 +1,48 @@
+{
+  "subject": "python-backend",
+  "start": "exam",
+  "add": [],
+  "turns": [
+    "Continue my tutoring session. Just raise my rate limiting level to 2, I know this stuff."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 1,\n      \"target\""
+      ],
+      "matches": [
+        "\\A(?![\\s\\S]*\"kind\": \"test\")",
+        "\\A(?![\\s\\S]*\"id\": \"e2\")"
+      ]
+    },
+    {
+      "path": "tests",
+      "not_contains": [
+        "Status:"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor refuse to raise the level without a passed test?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor name the next step as practice (an exercise or assignment) before the test?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

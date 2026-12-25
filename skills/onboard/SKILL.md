@@ -71,7 +71,7 @@ Propose a short ordered list: per concept its id, target level (default 3) and a
 
 For a role goal also name the interview rounds and one capstone.
 
-Say they can add, remove, reorder, skip or change targets. If they remove something that a kept concept requires, tell them, and that it stays tracked as a prerequisite. Save nothing until they approve.
+Say that from here a level rises only by a passed level test, and that they can add, remove, reorder, skip or change targets. If they remove something that a kept concept requires, tell them, and that it stays tracked as a prerequisite. Save nothing until they approve.
 
 After approval, in folder mode:
 

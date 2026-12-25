@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import pytest
 
 from test_promotion import (  # also puts the scripts folder on sys.path
-    DAY, add, concept, evidence, fails, ok, promote, rules, run, s, start,
+    DAY, add, concept, evidence, exam, fails, ok, promote, rules, run, s, start,
     TutorError, at_level, new_state, refused, store, subject,
 )
 
@@ -65,7 +65,7 @@ def test_fail_from_level_1_clears_due():
     assert concept(state)["due"] is None
     with pytest.raises(TutorError, match="no review"):
         review(state)
-    add(state, "recall", 8)
+    exam(state, 1, 8)
     promote(state)
     assert concept(state)["review_step"] == 0
     assert concept(state)["due"] is not None
@@ -74,30 +74,18 @@ def test_fail_from_level_1_clears_due():
 def test_old_evidence_cannot_undo_a_failed_review():
     state = due_state(level=2)
     add(state, "assignment", 1)
-    add(state, "recall", 2)
+    exam(state, 3, 2)
     review(state, "fail")
     assert concept(state)["level"] == 1
     refused(state)
     add(state, "exercise", 8)
+    exam(state, 2, 8)
     promote(state)  # to 2, on new work
-    refused(state)  # the old assignment and recall stay unusable
+    refused(state)  # the old assignment and test stay unusable
     add(state, "assignment", 7)
-    add(state, "recall", 8)
+    exam(state, 3, 8)
     promote(state)
     assert concept(state)["level"] == 3
-
-
-def test_old_evidence_is_ignored_by_the_look_ahead():
-    state = due_state(level=1)
-    add(state, "assignment", 1)  # if counted, the first recall would be spent
-    review(state, "fail")
-    first = add(state, "recall", 8)
-    second = add(state, "recall", 7)
-    add(state, "exercise", 7)
-    add(state, "assignment", 7)
-    promote(state)
-    by_id = {e["id"]: e["used_for_level"] for e in state["evidence"]}
-    assert (by_id[first], by_id[second]) == (None, 1)
 
 
 def test_level_4_needs_work_after_the_failed_review():
@@ -105,11 +93,11 @@ def test_level_4_needs_work_after_the_failed_review():
     review(state, "fail")
     assert concept(state)["level"] == 3
     add(state, "assignment", 8, variant=True)
-    add(state, "defence", 8)
+    exam(state, 4, 8)
     refused(state)  # same session as the level change
 
 
-def test_passed_review_counts_as_recall():
+def test_a_passed_review_is_practice_history_not_a_test():
     state = due_state(level=2)
     add(state, "assignment", 1)
     evidence_id = review(state)
@@ -118,8 +106,7 @@ def test_passed_review_counts_as_recall():
     assert record["kind"] == "recall"
     assert record["due_review"] is True
     assert record["assisted"] is False
-    promote(state)
-    assert concept(state)["level"] == 3
+    refused(state)
 
 
 def test_review_is_not_blocked_by_an_earlier_pass_from_the_same_source():
@@ -197,7 +184,9 @@ def test_available_needs_prerequisites():
     result = rules.status(state, TODAY)
     assert result["available"] == ["caching", "low", "two", "b", "c"]
     assert result["warnings"] == []
-    assert result["concepts"]["a"]["promotion_gap"] == ["one passed recall"]
+    assert result["concepts"]["a"]["promotion_gap"] == [
+        "a passed level 1 test (two or three recall questions)"
+    ]
 
 
 @pytest.mark.parametrize("started", ["level", "evidence"])

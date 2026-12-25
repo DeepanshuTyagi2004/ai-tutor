@@ -5,6 +5,7 @@ reads and writes no files: callers check that each `source` exists inside the
 subject folder before passing it here.
 """
 import re
+from collections import namedtuple
 from datetime import date, timedelta
 
 from .store import ID_RULE, TutorError, check_id, is_id
@@ -13,10 +14,12 @@ MAX_LEVEL = 4
 MAX_PLACEMENT = 2
 DEFAULT_TARGET = 3
 BRIEF_LEVELS = (2, 3, 4)  # levels an assignment brief can be set at
+TEST_LEVELS = (1, 2, 3, 4)
 UNSTATED_BRIEF_LEVEL = 2  # for assignments recorded without a level
 INTERVALS = (2, 7, 21, 60)  # days until the next review, by review step
 
-KINDS = ("recall", "exercise", "assignment", "defence")  # "diagnostic" is place()'s
+KINDS = ("recall", "exercise", "assignment", "defence", "test")  # not "diagnostic"
+PRACTICE = ("exercise", "assignment")
 RESULTS = ("pass", "partial", "fail")
 
 
@@ -121,6 +124,40 @@ def _brief_level(record: dict) -> int:
     return level if _is_brief_level(level) else 0
 
 
+def _is_test_level(value) -> bool:
+    return type(value) is int and value in TEST_LEVELS
+
+
+def _test_level(record: dict) -> int:
+    """The highest level a test can count for. A bad value counts for none."""
+    level = record.get("level")
+    return level if _is_test_level(level) else 0
+
+
+def _check_level(state, id, kind, source, level) -> None:
+    if kind == "assignment":
+        if not _is_brief_level(level):
+            raise TutorError(
+                "An assignment needs the level its brief was set at: give "
+                "--level 2, 3 or 4."
+            )
+    elif kind == "test":
+        if not _is_test_level(level):
+            raise TutorError("A test needs the level it tested: give --level 1, 2, 3 or 4.")
+        for e in state["evidence"]:  # a correction stays the same test
+            same = (e["concept"], e["kind"], e["source"]) == (id, kind, source)
+            if same and e.get("level") != level:
+                raise TutorError(
+                    "%s records a level %s test of %r from %s. A corrected result "
+                    "keeps that level; a new test needs a new source file."
+                    % (e["id"], e.get("level"), id, source)
+                )
+    elif level is not None:
+        raise TutorError(
+            "--level is only for an assignment or a test, not for %s." % kind
+        )
+
+
 def add_evidence(
     state, id, kind, result, source, session, today, assisted=False, variant=False,
     level=None,
@@ -131,13 +168,12 @@ def add_evidence(
         raise TutorError("The kind must be one of: %s." % ", ".join(KINDS))
     if result not in RESULTS:
         raise TutorError("The result must be one of: %s." % ", ".join(RESULTS))
-    if kind == "assignment" and not _is_brief_level(level):
+    if kind == "test" and assisted:
         raise TutorError(
-            "An assignment needs the level its brief was set at: give --level "
-            "2, 3 or 4."
+            "A test is never assisted. A test where help was given is stopped, "
+            "not recorded."
         )
-    if kind != "assignment" and level is not None:
-        raise TutorError("--level is only for an assignment, not for %s." % kind)
+    _check_level(state, id, kind, source, level)
     _check_session(state, session)
     if result == "pass":
         for e in state["evidence"]:
@@ -170,8 +206,8 @@ def place(state, id, level, source, session, today):
     concept = _concept(state, id)
     if level not in range(MAX_PLACEMENT + 1):
         raise TutorError(
-            "Placement can only set level 0 to %d. Higher levels need evidence "
-            "and `promote`." % MAX_PLACEMENT
+            "Placement can only set level 0 to %d. Higher levels need practice, "
+            "a passed test and `promote`." % MAX_PLACEMENT
         )
     # The placement session becomes level_session, as in promote().
     _check_latest_session(state, session, "Place")
@@ -189,90 +225,177 @@ def place(state, id, level, source, session, today):
         _start_reviews(concept, today)
 
 
-def _usable(state: dict, id: str) -> list:
-    """Passed records of this concept that can still support a level.
+# A record with when its work was done: the positions in the evidence list and
+# in the session list of the first record of the same work. A later correction
+# of a result therefore counts from the first judgment, not from the dispute.
+_Done = namedtuple("_Done", "at session record")
 
-    A failed due review cancels everything recorded before it.
-    """
-    usable = []
-    for e in state["evidence"]:  # in the order of recording
+
+def _history(state: dict, id: str) -> list:
+    """Every record of this concept, in the order of recording."""
+    order = {session: n for n, session in enumerate(state["sessions"])}
+    first, found = {}, []
+    for position, e in enumerate(state["evidence"]):
         if e["concept"] != id:
             continue
-        if e.get("due_review") and e["result"] == "fail":
-            usable = []
-        elif e["result"] == "pass" and e["used_for_level"] is None:
-            usable.append(e)
-    return usable
+        # A due review is a new answer even if its source was used before.
+        work = position if e.get("due_review") else (e["kind"], e["source"])
+        at, session = first.setdefault(work, (position, order.get(e["session"], -1)))
+        found.append(_Done(at, session, e))
+    return found
 
 
-def _solo(records: list, *kinds) -> list:
-    return [e for e in records if e["kind"] in kinds and not e["assisted"]]
+def _usable(history: list) -> list:
+    """Passed records that can still support a level.
+
+    A failed due review cancels all work done before it.
+    """
+    cancelled = max(
+        (
+            d.at
+            for d in history
+            if d.record.get("due_review") and d.record["result"] == "fail"
+        ),
+        default=-1,
+    )
+    return [
+        d
+        for d in history
+        if d.at > cancelled
+        and d.record["result"] == "pass"
+        and d.record["used_for_level"] is None
+    ]
 
 
-def _work_for(records: list, level: int) -> list:
+def _solo(done: list, kind: str) -> list:
+    return [
+        d for d in done if d.record["kind"] == kind and not d.record["assisted"]
+    ]
+
+
+def _practice(state: dict, concept: dict, usable: list, level: int) -> list:
+    """The practice that lets a test for `level` count, best to spend first."""
+    if level == 2:
+        found = [
+            d
+            for d in usable
+            if d.record["kind"] == "exercise"
+            or d.record["kind"] == "assignment" and _brief_level(d.record) >= 2
+        ]
+        # Those that can serve level 3 last, and among equals the lowest brief.
+        useful = _work_for(found, 3)
+        return [d for d in found if d not in useful] + useful
+    work = _solo(usable, "assignment")
+    if level == 4:  # sessions are ordered by position, never by their text
+        order = {session: n for n, session in enumerate(state["sessions"])}
+        reached = order.get(concept["level_session"], len(order))
+        work = [d for d in work if d.record["variant"] and d.session > reached]
+    return _work_for(work, level)
+
+
+def _work_for(done: list, level: int) -> list:
     """Unassisted assignments set high enough for `level`, lowest brief first."""
     return sorted(
-        (e for e in _solo(records, "assignment") if _brief_level(e) >= level),
-        key=_brief_level,
+        (
+            d
+            for d in _solo(done, "assignment")
+            if _brief_level(d.record) >= level
+        ),
+        key=lambda d: _brief_level(d.record),
     )
 
 
-def _candidates(records: list, level: int) -> list:
-    """Records that can be spent to leave level 0 or 1, least useful later first."""
-    if level == 0:
-        # Assisted records first: only unassisted ones count at level 3.
-        found = [e for e in records if e["kind"] == "recall"]
-        return sorted(found, key=lambda e: not e["assisted"])
-    # Those that can serve level 3 last, and among equals the lowest brief first.
-    found = [
-        e
-        for e in records
-        if e["kind"] == "exercise"
-        or e["kind"] == "assignment" and _brief_level(e) > level
-    ]
-    useful = _work_for(found, 3)
-    return [e for e in found if e not in useful] + useful
+def _failed_tests(history: list) -> list:
+    """Tests with no passing result, oldest first."""
+    tests = [d for d in history if d.record["kind"] == "test"]
+    passed = {d.at for d in tests if d.record["result"] == "pass"}
+    return [d for d in tests if d.at not in passed]
 
 
-def _without(records: list, spent: dict) -> list:
-    return [e for e in records if e is not spent]
-
-
-def _has_pair(records: list) -> bool:
-    """True if level 3 has an assignment and recall or defence, two sessions apart."""
-    work = {e["session"] for e in _work_for(records, 3)}
-    talk = {e["session"] for e in _solo(records, "recall", "defence")}
-    return bool(work and talk) and len(work | talk) > 1
-
-
-def _enough(records: list, level: int) -> bool:
-    """True if these records can take a concept from `level` up to level 3."""
-    if level >= 2:
-        return _has_pair(records)
+def _practised_since(history: list, failed, before: float) -> bool:
+    """True if practice was passed after the failed test and before `before`."""
     return any(
-        _enough(_without(records, spent), level + 1)
-        for spent in _candidates(records, level)
+        d.record["kind"] in PRACTICE
+        and d.record["result"] == "pass"
+        and failed.at < d.at < before
+        for d in history
     )
 
 
-def _spend(records: list, level: int) -> list:
-    """The record to use at level 0 or 1, looking ahead so as not to block level 3.
+def _against(history: list, test, level: int, practice: list):
+    """(the practice that may be spent with it, None) if this passed test counts
+    for `level`, else (None, why it does not)."""
+    failed = [d for d in _failed_tests(history) if d.at < test.at]
+    if failed:
+        last = failed[-1]
+        if test.session <= last.session:
+            return None, "a retake needs a later session than the failed test %s" % (
+                last.record["id"]
+            )
+        if _test_level(test.record) > 1 and not _practised_since(
+            history, last, test.at
+        ):
+            return None, (
+                "a retake needs a new passed exercise or assignment between it "
+                "and the failed test %s" % last.record["id"]
+            )
+    if level == 1:
+        return [None], None
+    before = [d for d in practice if d.at < test.at]
+    if not before:
+        return None, "it was recorded before the practice"
+    # Level 2 may be tested in the session of its practice; higher ones may not.
+    works = [
+        d
+        for d in before
+        if d.session < test.session or level == 2 and d.session == test.session
+    ]
+    if not works:
+        return None, "it needs a later session than the assignment"
+    return works, None
 
-    Returns it in a list, which is empty if no record qualifies.
-    """
-    found = _candidates(records, level)
-    for spent in found:
-        if _enough(_without(records, spent), level + 1):
-            return [spent]
-    return found[:1]
+
+def _options(state, concept, history, usable, level):
+    """(each way to reach `level`, the preferred first; why a test does not
+    count). A way is the records it would spend."""
+    practice = [] if level == 1 else _practice(state, concept, usable, level)
+    # Lowest sufficient level first, so that a higher test is kept.
+    tests = sorted(
+        (d for d in _solo(usable, "test") if _test_level(d.record) >= level),
+        key=lambda d: _test_level(d.record),
+    )
+    ways, rejected = [], []
+    for test in tests:
+        works, why = _against(history, test, level, practice)
+        if why is None:
+            ways.extend([test] if work is None else [work, test] for work in works)
+        else:
+            rejected.append(
+                "%s does not count for level %d: %s"
+                % (test.record["id"], level, why)
+            )
+    return ways, rejected
 
 
-def _set_too_low(records: list, level: int) -> str:
+def _reach(state, concept, history, usable, level) -> int:
+    """The highest level these records reach, going on from `level`, up to 3.
+    Level 4 needs work from after level 3, so nothing saved now counts for it."""
+    best = level
+    if level < 3:
+        for way in _options(state, concept, history, usable, level + 1)[0]:
+            left = [d for d in usable if d not in way]
+            best = max(best, _reach(state, concept, history, left, level + 1))
+            if best == 3:
+                break
+    return best
+
+
+def _set_too_low(done: list, level: int) -> str:
     """A note on assignments that would count, had their brief been set higher."""
     low = [
-        "%s (set at level %d)" % (e["id"], _brief_level(e))
-        for e in records
-        if 0 < _brief_level(e) < level
+        "%s (set at level %d)" % (d.record["id"], _brief_level(d.record))
+        for d in done
+        if 0 < _brief_level(d.record) < level
     ]
     if not low:
         return ""
@@ -281,74 +404,93 @@ def _set_too_low(records: list, level: int) -> str:
     )
 
 
+def _no_practice(state, concept, usable: list, level: int) -> str:
+    """What practice a test for `level` needs."""
+    work = _solo(usable, "assignment")
+    if level == 2:
+        return "practice first: one passed exercise or assignment, help allowed"
+    if level == 3:
+        return "practice first: one unassisted assignment pass%s" % (
+            _set_too_low(work, 3) or " at level 3 or higher"
+        )
+    reached = concept["level_session"]
+    order = {session: n for n, session in enumerate(state["sessions"])}
+    variants = [
+        d
+        for d in work
+        if d.record["variant"] and d.session > order.get(reached, len(order))
+    ]
+    return (
+        "practice first: one unassisted pass on a variant assignment at level 4, "
+        "from a session after %s, when level 3 was reached%s"
+        % (reached, _set_too_low(variants, 4))
+    )
+
+
+def _timing(state: dict, boundary: int) -> str:
+    """A note when the latest session is too early for the next test."""
+    if boundary < 0 or boundary < len(state["sessions"]) - 1:
+        return ""
+    return ", from the next session on (a later session than %s)" % (
+        state["sessions"][boundary]
+    )
+
+
 def _select(state: dict, id: str):
-    """What the next level needs: (records that would be used, what is missing).
+    """What the next level needs: (records that would be used, what is missing,
+    whether only the test is missing and may be taken now or next session).
 
     Promotion is allowed only when nothing is missing.
     """
     concept = _concept(state, id)
-    level = concept["level"]
-    if level >= concept["target"]:
+    level = concept["level"] + 1
+    if concept["level"] >= concept["target"]:
         advice = (
             "this is the highest level"
-            if level >= MAX_LEVEL
+            if concept["level"] >= MAX_LEVEL
             else "raise the target first to go higher"
         )
         return [], [
             "a higher target: %r is at level %d with a target of %d, so %s"
-            % (id, level, concept["target"], advice)
-        ]
+            % (id, concept["level"], concept["target"], advice)
+        ], False
 
-    records = _usable(state, id)
-
-    if level < 2:
-        found = _spend(records, level)
-        needed = "one passed recall" if level == 0 else "one passed exercise or assignment"
-        return found, [] if found else [needed]
-
-    if level == 2:
-        work = _work_for(records, 3)
-        talk = _solo(records, "recall", "defence")
-        missing = []
-        if not work:
-            missing.append(
-                "one unassisted assignment pass"
-                + _set_too_low(_solo(records, "assignment"), 3)
-            )
-        if not talk:
-            missing.append("one unassisted recall or defence pass")
-        if missing:
-            return [], missing
-        for first in work:
-            for second in talk:
-                if first["session"] != second["session"]:
-                    return [first, second], []
-        return [], [
-            "an unassisted assignment pass and an unassisted recall or defence "
-            "pass from different sessions"
-        ]
-
-    # Level 4. Sessions are ordered by their position, never by their text.
-    order = {session: n for n, session in enumerate(state["sessions"])}
-    reached = order.get(concept["level_session"], len(order))
-    later = [
-        e
-        for e in records
-        if not e["assisted"] and order.get(e["session"], -1) > reached
-    ]
-    variants = [e for e in later if e["kind"] == "assignment" and e["variant"]]
-    work = _work_for(variants, 4)
-    talk = [e for e in later if e["kind"] == "defence"]
-    since = "from a session after %s, when level 3 was reached" % concept["level_session"]
-    missing = []
-    if not work:
-        missing.append(
-            "one unassisted pass on a variant assignment %s%s"
-            % (since, _set_too_low(variants, 4))
+    history = _history(state, id)
+    usable = _usable(history)
+    ways, rejected = _options(state, concept, history, usable, level)
+    if ways:
+        # The preferred way, unless it would leave the next level out of reach.
+        way = max(
+            ways,
+            key=lambda way: _reach(
+                state, concept, history, [d for d in usable if d not in way], level
+            ),
         )
-    if not talk:
-        missing.append("one unassisted defence pass " + since)
-    return (work[:1] + talk[:1], []) if not missing else ([], missing)
+        return [d.record for d in way], [], False
+    practice = [] if level == 1 else _practice(state, concept, usable, level)
+
+    name = "a passed level %d test" % level
+    if level == 1:
+        name += " (two or three recall questions)"
+    failed = _failed_tests(history)
+    boundary, missing = -1, []
+    if level > 1 and not practice:
+        missing.append(_no_practice(state, concept, usable, level))
+    if failed:
+        boundary = failed[-1].session
+        if level > 1 and not _practised_since(history, failed[-1], float("inf")):
+            missing.append(
+                "practice before a retake: one new passed exercise or assignment, "
+                "help allowed, since the failed test %s" % failed[-1].record["id"]
+            )
+    if level > 2 and practice:
+        boundary = max(boundary, min(d.session for d in practice))
+    ready = not missing
+    missing.append(name + _timing(state, boundary))
+    # A rejected test is worth explaining only for the latest one.
+    if rejected:
+        missing.append(rejected[-1])
+    return [], missing, ready
 
 
 def promotion_gap(state, id) -> list:
@@ -356,11 +498,17 @@ def promotion_gap(state, id) -> list:
     return _select(state, id)[1]
 
 
+def test_ready(state, id) -> bool:
+    """True if only the level test is missing and it may be taken now or in the
+    next session."""
+    return _select(state, id)[2]
+
+
 def promote(state, id, session, today) -> int:
     """Raise the concept by one level, or refuse and say what is missing."""
     concept = _concept(state, id)
     _check_latest_session(state, session, "Promote")
-    records, missing = _select(state, id)
+    records, missing, _ = _select(state, id)
     if missing:
         raise TutorError(
             "%r stays at level %d. Missing:\n- %s"
@@ -513,18 +661,29 @@ _EVIDENCE_FIELDS = {
 
 
 def _level_problems(owner: str, record: dict) -> list:
-    """`level` belongs to assignments, and caps what each can be used for."""
-    if record["kind"] != "assignment":
+    """`level` belongs to assignments and tests, and caps what each is used for."""
+    kind, used = record["kind"], record["used_for_level"]
+    if kind == "assignment":
+        if "level" in record and not _is_brief_level(record["level"]):
+            return ["%s has a bad level: %r." % (owner, record["level"])]
+        set_at, what = _brief_level(record), "its brief was set at"
+    elif kind == "test":
+        if "level" not in record:
+            return ["%s has no level." % owner]
+        if not _is_test_level(record["level"]):
+            return ["%s has a bad level: %r." % (owner, record["level"])]
+        if record["assisted"]:
+            return ["%s is an assisted test, which should not be recorded." % owner]
+        set_at, what = record["level"], "it tested"
+    else:
         if "level" in record:
-            return ["%s has a level, which is only for an assignment." % owner]
+            return [
+                "%s has a level, which is only for an assignment or a test." % owner
+            ]
         return []
-    if "level" in record and not _is_brief_level(record["level"]):
-        return ["%s has a bad level: %r." % (owner, record["level"])]
-    used, brief = record["used_for_level"], _brief_level(record)
-    if used is not None and used > brief:
+    if used is not None and used > set_at:
         return [
-            "%s was used for level %d, but its brief was set at level %d."
-            % (owner, used, brief)
+            "%s was used for level %d, but %s level %d." % (owner, used, what, set_at)
         ]
     return []
 
@@ -647,11 +806,14 @@ def status(state, today) -> dict:
     listed, available, due = {}, [], []
     for id, concept in concepts.items():
         if id not in sound["concepts"]:
-            listed[id] = {"promotion_gap": None}
-            if isinstance(concept, dict):
-                listed[id] = dict(concept, promotion_gap=None)
+            kept = concept if isinstance(concept, dict) else {}
+            listed[id] = dict(kept, promotion_gap=None, test_ready=False)
             continue
-        listed[id] = dict(concept, promotion_gap=promotion_gap(sound, id))
+        listed[id] = dict(
+            concept,
+            promotion_gap=promotion_gap(sound, id),
+            test_ready=test_ready(sound, id),
+        )
         unmet = [required for required in concept["requires"] if not met(required)]
         started = concept["level"] > 0 or id in with_evidence
         if concept["level"] < concept["target"] and (started or not unmet):

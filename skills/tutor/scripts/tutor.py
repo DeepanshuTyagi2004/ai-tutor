@@ -297,7 +297,8 @@ def build_parser():
     )
     command.add_argument(
         "--level", type=int,
-        help="2, 3 or 4: the level of the brief (assignment only, required)",
+        help="required for an assignment (2, 3 or 4, the level of its brief) "
+        "and a test (1 to 4, the level tested); refused for other kinds",
     )
     command.set_defaults(run=evidence_add)
 

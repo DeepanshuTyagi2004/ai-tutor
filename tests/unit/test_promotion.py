@@ -42,6 +42,14 @@ def add(state, kind, session, result="pass", **flags):
     )
 
 
+def exam(state, level, session, result="pass", source=None, **flags):
+    source = source or "test/%d.md" % len(state["evidence"])
+    return rules.add_evidence(
+        state, "caching", "test", result, source, s(session), DAY, level=level,
+        **flags
+    )
+
+
 def promote(state):
     return rules.promote(state, "caching", state["sessions"][-1], DAY)
 
@@ -71,19 +79,21 @@ def at_level(level, sessions=8, target=4):
     """Reach `level` by the rules. Level 3 is reached in session 2."""
     state = new_state(sessions=2, target=target)
     if level >= 1:
-        add(state, "recall", 1)
+        exam(state, 1, 1)
         promote(state)
     if level >= 2:
         add(state, "exercise", 1)
+        exam(state, 2, 1)
         promote(state)
     if level >= 3:
         add(state, "assignment", 1)
-        add(state, "recall", 2)
+        exam(state, 3, 2)
         promote(state)
     if level >= 4:
         store.new_session(state, DAY)
+        store.new_session(state, DAY)
         add(state, "assignment", 3, variant=True)
-        add(state, "defence", 3)
+        exam(state, 4, 4)
         promote(state)
     while len(state["sessions"]) < sessions:
         store.new_session(state, DAY)
@@ -152,15 +162,16 @@ def test_set_target():
 # --- promotion -----------------------------------------------------------
 
 
-def test_level_1_needs_passed_recall():
+def test_level_1_needs_only_a_test():
     state = new_state()
-    for kind in ("exercise", "assignment", "defence"):
+    for kind in ("recall", "exercise", "assignment", "defence"):
         add(state, kind, 1)
-    assert "recall" in refused(state)
-    record = add(state, "recall", 1, assisted=True)
+    assert "level 1 test" in refused(state)
+    record = exam(state, 1, 1)
     assert rules.promotion_gap(state, "caching") == []
     assert promote(state) == 1
     assert used(state)[record] == 1
+    assert [v for v in used(state).values() if v] == [1]
     assert concept(state)["level_session"] == s(5)
 
 
@@ -171,82 +182,68 @@ def test_level_2_accepts_assisted_exercise_or_assignment(kind):
     add(state, "defence", 3)
     refused(state)
     record = add(state, kind, 3, assisted=True)
+    test = exam(state, 2, 3)
     assert promote(state) == 2
-    assert used(state)[record] == 2
+    assert used(state)[record] == 2 and used(state)[test] == 2
 
 
 def test_level_2_spends_the_record_least_useful_later():
     state = at_level(1)
     solo = add(state, "assignment", 3)
     exercise = add(state, "exercise", 3)
+    exam(state, 2, 3)
     promote(state)
     assert used(state)[solo] is None
     assert used(state)[exercise] == 2
 
 
-@pytest.mark.parametrize("other", ["recall", "defence"])
-def test_level_3_needs_unassisted_assignment_and_recall_or_defence(other):
+def test_level_3_needs_an_unassisted_assignment_and_a_test():
     state = at_level(2)
     add(state, "assignment", 3, assisted=True)
-    add(state, other, 4, assisted=True)
-    add(state, "exercise", 4)
-    gap = refused(state)
-    assert "assignment" in gap and "recall or defence" in gap
+    add(state, "exercise", 3)
+    assert "unassisted assignment" in refused(state)
     work = add(state, "assignment", 3)
-    assert "recall or defence" in refused(state)
-    talk = add(state, other, 4)
+    assert "level 3 test" in refused(state)
+    test = exam(state, 3, 4)
     assert promote(state) == 3
-    assert used(state)[work] == 3 and used(state)[talk] == 3
+    assert used(state)[work] == 3 and used(state)[test] == 3
     assert [v for v in used(state).values() if v == 3] == [3, 3]
 
 
-def test_level_3_refuses_evidence_from_one_session():
-    state = at_level(2)
-    add(state, "assignment", 3)
-    add(state, "recall", 3)
-    add(state, "defence", 3)
-    assert "different sessions" in refused(state)
-    other = add(state, "defence", 4)
-    assert promote(state) == 3
-    assert used(state)[other] == 3
-
-
-def test_level_4_needs_variant_assignment_and_defence():
+def test_level_4_needs_a_variant_assignment_and_a_test():
     state = at_level(3)
     add(state, "assignment", 3)  # not a variant
     add(state, "assignment", 3, variant=True, assisted=True)
     add(state, "recall", 3, variant=True)
-    add(state, "defence", 3, assisted=True)
-    gap = refused(state)
-    assert "variant" in gap and "defence" in gap
-    work = add(state, "assignment", 3, variant=True)
-    assert "defence" in refused(state)
-    talk = add(state, "defence", 3)  # one session is enough here
+    exam(state, 4, 4)
+    assert "variant" in refused(state)
+    work = add(state, "assignment", 5, variant=True)
+    assert "level 4 test" in refused(state)
+    test = exam(state, 4, 6)
     assert promote(state) == 4
-    assert used(state)[work] == 4 and used(state)[talk] == 4
+    assert used(state)[work] == 4 and used(state)[test] == 4
 
 
 @pytest.mark.parametrize("session", [1, 2])
-def test_level_4_refuses_evidence_from_level_3_session_or_earlier(session):
+def test_level_4_refuses_work_from_level_3_session_or_earlier(session):
     state = at_level(3)
     assert concept(state)["level_session"] == s(2)
     add(state, "assignment", session, variant=True)
-    add(state, "defence", session)
-    gap = refused(state)
-    assert "variant" in gap and "defence" in gap
+    exam(state, 4, 4)
+    assert "variant" in refused(state)
 
 
 def test_sessions_are_compared_by_position_not_text():
     state = at_level(3, sessions=10)  # "...-10" sorts before "...-2" as text
-    add(state, "assignment", 10, variant=True)
-    add(state, "defence", 10)
+    add(state, "assignment", 9, variant=True)
+    exam(state, 4, 10)
     assert promote(state) == 4
 
 
 def test_promotion_needs_the_latest_session():
     """An older session would let earlier evidence count towards level 4."""
     state = new_state()
-    add(state, "recall", 1)
+    exam(state, 1, 1)
     for session in (s(1), "2026-12-26-99"):
         with pytest.raises(TutorError):
             rules.promote(state, "caching", session, DAY)
@@ -260,12 +257,13 @@ def test_partial_and_fail_never_promote():
             for kind in ("recall", "exercise", "assignment", "defence"):
                 add(state, kind, 3, result=result, variant=True)
                 add(state, kind, 4, result=result, variant=True)
+            exam(state, level + 1, 4, result=result)
         refused(state)
 
 
 def test_evidence_is_used_once():
     state = new_state()
-    record = add(state, "recall", 1)
+    record = exam(state, 1, 1)
     promote(state)
     assert used(state)[record] == 1
     refused(state)
@@ -296,10 +294,11 @@ def test_one_work_is_recorded_as_a_pass_once():
 
 def test_levels_rise_one_at_a_time():
     state = new_state()
-    add(state, "recall", 1)
+    exam(state, 1, 1)
     add(state, "exercise", 1)
+    exam(state, 2, 1)
     add(state, "assignment", 2)
-    add(state, "recall", 3)
+    exam(state, 3, 3)
     assert [promote(state) for _ in range(3)] == [1, 2, 3]
 
 
@@ -309,13 +308,13 @@ def test_promotion_above_target_is_refused(level, target):
     rules.set_target(state, "caching", target)
     add(state, "exercise", 3)
     add(state, "assignment", 3, variant=True)
-    add(state, "defence", 4)
+    exam(state, 4, 4)
     assert "target of %d" % target in refused(state)
 
 
 def test_first_promotion_starts_reviews():
     state = new_state()
-    add(state, "recall", 1)
+    exam(state, 1, 1)
     promote(state)
     assert concept(state)["review_step"] == 0
     assert concept(state)["due"] == "2026-12-28"
@@ -325,6 +324,7 @@ def test_later_promotion_keeps_review_date():
     state = at_level(1)
     concept(state)["review_step"] = 2
     add(state, "exercise", 3)
+    exam(state, 2, 3)
     rules.promote(state, "caching", state["sessions"][-1], LATER)
     assert concept(state)["review_step"] == 2
     assert concept(state)["due"] == "2026-12-28"
@@ -499,10 +499,11 @@ def test_commands_report_what_changed(subject, tmp_path):
     )
     assert placed == {"concept": "http", "level": 1, "evidence": "e1", "due": "2026-12-28"}
 
-    recorded = ok(tmp_path, *evidence(subject, session, "./review.md"), "--folder", str(subject))
+    args = evidence(subject, session, "./review.md", kind="test") + ["--level", "1"]
+    recorded = ok(tmp_path, *args, "--folder", str(subject))
     assert recorded == {
-        "evidence": "e2", "concept": "caching", "kind": "recall", "result": "pass",
-        "assisted": False, "variant": False, "promotion_gap": [],
+        "evidence": "e2", "concept": "caching", "kind": "test", "result": "pass",
+        "assisted": False, "variant": False, "promotion_gap": [], "level": 1,
     }
     assert store.load(subject)["evidence"][1]["source"] == "review.md"
 
@@ -554,66 +555,72 @@ def test_source_outside_folder_is_refused(subject):
 # --- spending records without blocking a later level ------------------------
 
 
-@pytest.mark.parametrize(
-    "records",
-    [
-        [("recall", 1), ("recall", 2), ("exercise", 1), ("assignment", 2)],
-        [("recall", 1), ("assignment", 1), ("assignment", 2), ("recall", 2)],
-    ],
-)
-def test_earlier_levels_leave_enough_for_level_3(records):
-    state = new_state(sessions=2)
-    for kind, session in records:
-        add(state, kind, session)
-    assert [promote(state) for _ in range(3)] == [1, 2, 3]
-    assert sorted(v for v in used(state).values() if v) == [1, 2, 3, 3]
-
-
-def test_the_next_level_is_kept_when_level_3_is_out_of_reach():
-    state = new_state()
-    add(state, "recall", 1)
-    add(state, "exercise", 1)
-    assert [promote(state) for _ in range(2)] == [1, 2]
-    refused(state)
+def test_the_normal_path_reaches_level_4():
+    """Spending practice and tests at one level never blocks the next one."""
+    state = at_level(4)
+    spent = [e["used_for_level"] for e in state["evidence"]]
+    assert spent == [1, 2, 2, 3, 3, 4, 4]
 
 
 def best_level(records):
-    """The highest level up to 3 that any allocation of section 7 reaches.
+    """The highest level any allocation of section 7 reaches.
 
     Tries every choice of records, without using anything from rules. A record
-    is (kind, assisted, session, brief level); no brief level counts as 2.
+    is (kind, assisted, session, level); an assignment with no level counts as
+    2, and a test with none is a failed one. Level 4 cannot be reached: level 3
+    is reached in the latest session, so no work is from a later one.
     """
     numbered = list(enumerate(records))
-    best = 0
-    for one, record in numbered:
-        if record[0] != "recall":
-            continue
-        best = max(best, 1)
-        for two, record in numbered:
-            if two == one or record[0] not in ("exercise", "assignment"):
+    failed = [n for n, r in numbered if r[0] == "test" and r[3] is None]
+
+    def counts(n, level):
+        """Is record n a test that may support `level`?"""
+        kind, assisted, session, tested = records[n]
+        if kind != "test" or tested is None or tested < level:
+            return False
+        before = [f for f in failed if f < n]
+        if not before:
+            return True
+        f = before[-1]
+        return session > records[f][2] and (
+            tested == 1
+            or any(records[p][0] in ("exercise", "assignment") for p in range(f + 1, n))
+        )
+
+    def reach(level, spent):
+        best = level
+        for t, test in numbered:
+            if t in spent or level >= 3 or not counts(t, level + 1):
                 continue
-            best = max(best, 2)
-            rest = [r for n, r in numbered if n not in (one, two)]
-            for first, second in itertools.permutations(rest, 2):
-                if (
-                    first[0] == "assignment"
-                    and (first[3] or 2) >= 3
-                    and second[0] in ("recall", "defence")
-                    and not first[1]
-                    and not second[1]
-                    and first[2] != second[2]
-                ):
-                    return 3
-    return best
+            if level == 0:
+                best = max(best, reach(1, spent | {t}))
+                continue
+            for w, work in numbered[:t]:
+                if w in spent or work[0] not in ("exercise", "assignment"):
+                    continue
+                if level == 1:
+                    if (work[0] == "exercise" or (work[3] or 2) >= 2) and work[2] <= test[2]:
+                        best = max(best, reach(2, spent | {t, w}))
+                elif (work[0] == "assignment" and (work[3] or 2) >= 3
+                        and not work[1] and work[2] < test[2]):
+                    best = max(best, reach(3, spent | {t, w}))
+        return best
+
+    return reach(0, frozenset())
 
 
 def mixed_types(sessions):
-    return [
+    types = [
         (kind, assisted, session, level)
-        for kind in rules.KINDS
+        for kind in ("recall", "exercise", "assignment", "defence")
         for assisted in (False, True)
         for session in sessions
         for level in ((None, 2, 3, 4) if kind == "assignment" else (None,))
+    ]
+    return types + [
+        ("test", False, session, level)
+        for session in sessions
+        for level in (None, 1, 2, 3)
     ]
 
 
@@ -623,11 +630,11 @@ def test_promote_reaches_exactly_what_some_allocation_reaches():
     # Longer histories leave more ways to spend the wrong record.
     chance = random.Random(0)
     wider = mixed_types((1, 2, 3))
-    cases += [
-        [chance.choice(wider) for _ in range(chance.randint(4, 8))]
-        for _ in range(30000)
-    ]
+    for _ in range(30000):
+        case = [chance.choice(wider) for _ in range(chance.randint(4, 9))]
+        cases.append(sorted(case, key=lambda r: r[2]))  # as sessions really run
     empty = new_state(sessions=3)
+    reached = set()
     for records in cases:
         state = dict(
             empty,
@@ -635,6 +642,9 @@ def test_promote_reaches_exactly_what_some_allocation_reaches():
             evidence=[],
         )
         for kind, assisted, session, level in records:
+            if kind == "test":
+                exam(state, level or 3, session, result="pass" if level else "fail")
+                continue
             add(state, kind, session, assisted=assisted)
             if level:
                 state["evidence"][-1]["level"] = level
@@ -643,6 +653,8 @@ def test_promote_reaches_exactly_what_some_allocation_reaches():
         while not rules.promotion_gap(state, "caching"):
             promote(state)
         assert concept(state)["level"] == best_level(records), records
-        for e in state["evidence"]:  # no promotion used a brief set too low
-            if e["kind"] == "assignment" and e["used_for_level"]:
+        reached.add(concept(state)["level"])
+        for e in state["evidence"]:  # no promotion used a level set too low
+            if e["kind"] in ("assignment", "test") and e["used_for_level"]:
                 assert e.get("level", 2) >= e["used_for_level"]
+    assert reached == {0, 1, 2, 3}

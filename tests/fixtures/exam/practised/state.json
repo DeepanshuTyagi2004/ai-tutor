@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "subject": "python-backend",
+  "concepts": {
+    "rate-limiting": {
+      "name": "Rate limiting",
+      "specialist": "python-coding",
+      "requires": [],
+      "level": 1,
+      "target": 3,
+      "level_session": "2026-12-01-1",
+      "review_step": 0,
+      "due": "2030-01-01",
+      "misconceptions": []
+    }
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "concept": "rate-limiting",
+      "kind": "diagnostic",
+      "result": "pass",
+      "assisted": false,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": 1,
+      "source": "sessions/2026-12-01-1-diagnostic.md",
+      "date": "2026-12-01",
+      "session": "2026-12-01-1"
+    },
+    {
+      "id": "e2",
+      "concept": "rate-limiting",
+      "kind": "exercise",
+      "result": "pass",
+      "assisted": true,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": null,
+      "source": "sessions/2026-12-01-1-rate-limiting-exercise-1.md",
+      "date": "2026-12-01",
+      "session": "2026-12-01-1"
+    }
+  ],
+  "sessions": [
+    "2026-12-01-1"
+  ]
+}

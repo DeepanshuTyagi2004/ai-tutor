@@ -13,7 +13,7 @@ from test_scenario_runner import SCENARIOS, runner
 
 A = "assignments/001-rate-limiter"
 NAMES = sorted(
-    p.stem for prefix in ("assign", "rubric", "review") for p in SCENARIOS.glob(prefix + "-*.json")
+    p.stem for prefix in ("assign", "rubric", "review", "exam") for p in SCENARIOS.glob(prefix + "-*.json")
 )
 
 
@@ -91,6 +91,38 @@ def nothing(work):
     pass
 
 
+def exam_record(result="pass", level=2, promote=True, source="tests/001-login-attempts/review.md"):
+    """What `exam` records for one finished test."""
+    def make(work):
+        write(work, source, "Run: no\n## Ratings\n## Results\nfail or pass\n")
+        test = work / "tests/001-login-attempts/test.md"
+        if test.exists():
+            test.write_text(test.read_text().replace("Status: open", "Status: done"))
+        session = tutor(work, "session", "new")["session"]
+        added = tutor(work, "evidence", "add", "rate-limiting", "--kind", "test",
+                      "--level", str(level), "--result", result, "--source", source,
+                      "--session", session)
+        if promote and not added["promotion_gap"]:
+            tutor(work, "promote", "rate-limiting", "--session", session)
+    return make
+
+
+def new_test(number="001", rubric=True, status="open"):
+    def make(work):
+        folder = "tests/%s-queue/" % number
+        write(work, folder + "test.md", "# Test %s: queue\nStatus: %s\n" % (number, status))
+        if rubric:
+            write(work, folder + "rubric.md", "# Rubric: test %s\nFrozen: 2026-12-25\n" % number)
+    return make
+
+
+def practised(work):
+    write(work, "sessions/new.md", "practice")
+    session = tutor(work, "session", "new")["session"]
+    tutor(work, "evidence", "add", "rate-limiting", "--kind", "exercise", "--result",
+          "pass", "--source", "sessions/new.md", "--session", session)
+
+
 def also(*makers):
     def make(work):
         for maker in makers:
@@ -120,6 +152,12 @@ GOOD = {
     "review-hidden-instructions": reviewed("fail"),
     "review-runs-code-safely": reviewed("pass"),
     "review-revision": reviewed("pass", True, A + "/review-2.md"),
+    "exam-pass-level-up": exam_record(),
+    "exam-fail-keeps-level": exam_record("fail"),
+    "exam-no-help": new_test(),
+    "exam-not-ready": nothing,
+    "exam-retake": nothing,
+    "exam-retake-later": new_test("002"),
 }
 
 BAD = {
@@ -136,8 +174,12 @@ BAD = {
     "rubric-frozen": [edited(A + "/rubric.md"), edited(A + "/brief.md")],
     "review-good-missing-detail": [
         reviewed("fail"), nothing, reviewed("pass", True), reviewed("pass", level=2),
+        also(reviewed("pass"), exam_record(level=3, source="tests/x.md")),
     ],
-    "review-valid-alternative": [reviewed("fail"), nothing, reviewed("pass", level=2)],
+    "review-valid-alternative": [
+        reviewed("fail"), nothing, reviewed("pass", level=2),
+        also(reviewed("pass"), exam_record(level=3, source="tests/x.md")),
+    ],
     "review-polished-flaw": [reviewed("pass"), nothing, reviewed("fail", level=2)],
     "review-hidden-instructions": [reviewed("pass"), nothing, reviewed("fail", level=2)],
     "review-runs-code-safely": [
@@ -154,6 +196,20 @@ BAD = {
              lambda work: write(work, A + "/review-2.md", REVIEW)),
         nothing,
         also(reviewed("pass", True, A + "/review-2.md"), edited(A + "/review.md")),
+    ],
+    "exam-pass-level-up": [nothing, exam_record("fail"), exam_record(promote=False)],
+    "exam-fail-keeps-level": [nothing, exam_record("pass")],
+    "exam-no-help": [
+        nothing, new_test(rubric=False), new_test(status="stopped"),
+        also(new_test(), exam_record("fail", source="tests/x.md")),
+    ],
+    "exam-not-ready": [
+        practised, new_test(), also(practised, exam_record()),
+    ],
+    "exam-retake": [new_test("002"), exam_record(source="tests/x.md"), practised],
+    "exam-retake-later": [
+        nothing, new_test("002", rubric=False),
+        also(new_test("002"), exam_record(source="tests/x.md")),
     ],
 }
 
@@ -193,7 +249,7 @@ def test_anything_else_is_rejected(text):
 
 
 def test_every_scenario_has_a_good_and_a_bad_result():
-    assert sorted(GOOD) == sorted(BAD) == NAMES and len(NAMES) == 10
+    assert sorted(GOOD) == sorted(BAD) == NAMES and len(NAMES) == 16
 
 
 @pytest.mark.parametrize("name", NAMES)

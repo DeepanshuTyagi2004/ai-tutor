@@ -137,7 +137,7 @@ def test_init_refuses_existing_folder(root, subject, name):
         store.init_subject(root, name)
     assert str(subject) in str(error.value)
     assert state_bytes(subject) == before
-    assert sorted(p.name for p in subject.iterdir()) == ["state.json"]
+    assert sorted(p.name for p in subject.iterdir()) == ["state.json", "tests"]
 
 
 def test_init_refuses_existing_file_with_the_slug(root):
@@ -281,7 +281,7 @@ def test_save_keeps_one_backup(subject):
     previous = state_bytes(subject)
     add_concept(subject, "two")
     assert (subject / "state.json.bak").read_bytes() == previous
-    assert sorted(p.name for p in subject.iterdir()) == ["state.json", "state.json.bak"]
+    assert sorted(p.name for p in subject.iterdir()) == ["state.json", "state.json.bak", "tests"]
 
 
 def test_edit_without_changes_keeps_the_backup(subject):
@@ -324,7 +324,7 @@ def test_interrupted_write_leaves_old_state(subject, monkeypatch):
     with pytest.raises(OSError):
         add_concept(subject, "one")
     assert state_bytes(subject) == before
-    assert sorted(p.name for p in subject.iterdir()) == ["state.json"]
+    assert sorted(p.name for p in subject.iterdir()) == ["state.json", "tests"]
 
 
 def test_save_retries_when_the_file_is_briefly_in_use(subject, monkeypatch):
@@ -428,7 +428,7 @@ def test_stale_break_lock_does_not_block_forever(subject):
     make_lock(subject / "state.lock", 31)
     make_lock(subject / "state.lock.break", 31)
     add_concept(subject, "one")
-    assert sorted(p.name for p in subject.iterdir()) == ["state.json", "state.json.bak"]
+    assert sorted(p.name for p in subject.iterdir()) == ["state.json", "state.json.bak", "tests"]
 
 
 def test_fresh_lock_is_respected(subject, monkeypatch):

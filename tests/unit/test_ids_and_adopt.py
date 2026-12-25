@@ -57,7 +57,7 @@ def test_validate_reports_a_bad_id_edited_into_the_state():
 
 # --- init --adopt ---------------------------------------------------------
 
-FOLDERS = ["assignments", "interviews", "lessons", "sessions", "specialists"]
+FOLDERS = ["assignments", "interviews", "lessons", "sessions", "specialists", "tests"]
 
 
 def started_without_python(root):

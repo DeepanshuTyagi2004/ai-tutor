@@ -25,4 +25,4 @@ Python lists, dicts and deques.
 Ask when stuck. The first hint is free; a further one makes the attempt assisted. Asking for the solution voids the assignment.
 
 ## Mastery requirement
-Every criterion `meets` or better. Level 3 also needs an unaided recall or defence pass from another session.
+Every criterion `meets` or better. A pass is practice: the level rises only at a level test.

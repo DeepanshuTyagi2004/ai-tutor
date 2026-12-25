@@ -250,6 +250,8 @@ One submission, defence or interview may cover several concepts. It creates one 
 - Recall and defence records are practice history. They do not raise a level.
 - A variant applies the concept under constraints the learner has not faced before, and is marked `variant` when the brief is written.
 - Evidence recorded before a failed due review cannot support a later promotion.
+- A corrected result counts from when the work was first judged: the corrected record reuses the same source. Unchanged work keeps the assistance status it had.
+- Retake conditions are checked at promotion. Where several records could serve, the script picks them so that the next level stays reachable.
 
 ### Diagnostic placement (proposed)
 

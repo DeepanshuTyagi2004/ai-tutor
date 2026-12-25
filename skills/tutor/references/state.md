@@ -15,6 +15,7 @@ T concept set-target caching 4 --folder "<subject>"
 T place caching 2 --source sessions/2026-12-26-1-diagnostic.md --session 2026-12-26-1 --folder "<subject>"
 T evidence add caching --kind recall --result pass --source sessions/2026-12-26-1-caching-recall-1.md --session 2026-12-26-1 --folder "<subject>"
 T evidence add caching --kind assignment --level 3 --result pass --source assignments/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add caching --kind test --level 2 --result pass --source tests/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
 T promote caching --session 2026-12-26-1 --folder "<subject>"
 T review caching --result pass --source sessions/2026-12-28-1-caching-review-1.md --session 2026-12-28-1 --folder "<subject>"
 T status --folder "<subject>"
@@ -34,11 +35,21 @@ Write `--name` values and misconception texts yourself, using only letters, digi
 ## Rules the script enforces
 
 - Run `init --adopt` only on a folder that has `profile.md` and no `state.json`: a subject started without Python. It adds `state.json` and missing folders and changes nothing else.
-- Run `session new` once when a tutoring session starts, and never again in it to satisfy a two-session rule. It skips an id that already has notes in `sessions/`. `place`, `promote` and `review` work only in the latest session.
+- Each new conversation is a session: run `session new` once in it, and never again to satisfy a later-session rule. It skips an id that already has notes in `sessions/`. `place`, `promote` and `review` work only in the latest session.
 - `--source` is a file that exists, relative to the subject folder. One pass per source, concept and kind: save new work as a new file.
-- `--kind` is recall, exercise, assignment or defence. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
-- `--level 2|3|4` is the level of the assignment brief: required for `--kind assignment`, refused for other kinds. A promotion to a level uses only assignments set at that level or higher (a record without one counts for 2 only).
-- `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.
+- `--kind` is recall, exercise, assignment, defence or test. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
+- `--level` is required for `--kind assignment` (2, 3 or 4: the level of the brief) and `--kind test` (1 to 4: the level tested), and refused for other kinds. An assignment or test never counts above its level (an assignment without one counts for 2 only). A test is never `--assisted`.
+- A level rises only after a passed test (placement aside). Recall and defence records are history. Practice before the test:
+
+| Test for level | Practice first | Session of the test |
+|---|---|---|
+| 1 | none | any |
+| 2 | a passed exercise or assignment, help allowed | any |
+| 3 | an unassisted assignment pass, brief 3 or higher | later than the assignment's |
+| 4 | an unassisted variant assignment pass, brief 4, from a session after level 3 was reached | later than the variant's |
+
+- After a failed test: a later session, and for levels 2 to 4 a new passed exercise or assignment first.
+- `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing: follow `promotion_gap`. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.
 - `review` only for a concept that is due.
-- `status` returns `concepts`, `due_now` (at most three), `due_total`, `available`, `warnings`.
+- `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
 - `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.

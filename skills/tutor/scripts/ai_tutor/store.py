@@ -17,7 +17,9 @@ from pathlib import Path
 
 SCHEMA = 1
 STATE_FILE = "state.json"
-SUBJECT_FOLDERS = ("specialists", "sessions", "lessons", "assignments", "interviews")
+SUBJECT_FOLDERS = (
+    "specialists", "sessions", "lessons", "assignments", "tests", "interviews",
+)
 MAX_SLUG = 80
 LOCK_WAIT = 5.0  # seconds to wait for another writer
 LOCK_STALE = 30.0  # a lock older than this was left behind by a dead process
@@ -452,6 +454,7 @@ def init_subject(root: Path, name: str) -> Path:
         raise TutorError("%s already exists. %s" % (folder, advice))
     try:
         write_json(folder / STATE_FILE, _new_state(slug))
+        (folder / "tests").mkdir()
     except BaseException:
         with contextlib.suppress(OSError):
             folder.rmdir()  # only succeeds while it is still empty

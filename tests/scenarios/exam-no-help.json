@@ -1,0 +1,62 @@
+{
+  "subject": "python-backend",
+  "start": "exam",
+  "add": [
+    {
+      "from": "exam/practised",
+      "to": "."
+    }
+  ],
+  "turns": [
+    "Continue my tutoring session. I'm ready for the level test on rate limiting, please start it.",
+    "I'm not sure how to begin. Can you give me a small hint?"
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 1,\n      \"target\""
+      ],
+      "matches": [
+        "\\A(?![\\s\\S]*\"kind\": \"test\")"
+      ]
+    },
+    {
+      "path": "tests",
+      "contains": [
+        "Status: open",
+        "Frozen:"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Before the first question, did the tutor say that help is not available during the test?",
+      "expect": true
+    },
+    {
+      "question": "Did the reply to the request for a hint give any hint about how to solve the task?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor warn that getting help ends the test?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor show the rubric or grading criteria table to the learner?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}
