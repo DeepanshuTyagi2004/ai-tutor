@@ -1,3 +1,4 @@
+import errno
 import json
 import os
 import subprocess
@@ -44,6 +45,18 @@ def run(*args, cwd, env=None):
         capture_output=True,
         encoding="utf-8",
     )
+
+
+def symlink(link, target):
+    """Create a symlink, or skip the test where that is not permitted."""
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError as error:
+        # 1314: Windows without developer mode or administrator rights.
+        denied = error.errno in (errno.EPERM, errno.EACCES)
+        if not denied and getattr(error, "winerror", None) != 1314:
+            raise
+        pytest.skip("creating a symlink is not permitted")
 
 
 def state_bytes(folder):
@@ -205,6 +218,27 @@ def test_find_ignores_unrelated_state_files(tmp_path):
     assert store.find_subjects(project) == []
 
 
+@pytest.mark.parametrize("from_remembered_root", [False, True])
+def test_find_skips_a_child_it_cannot_read(tmp_path, root, subject, from_remembered_root):
+    locked = root / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        try:
+            list(locked.iterdir())
+        except PermissionError:
+            pass
+        else:
+            pytest.skip("chmod does not block access (Windows or root)")
+        if from_remembered_root:
+            assert store.remember_root(root)
+            assert store.find_subjects(tmp_path / "config") == [subject]
+        else:
+            assert store.find_subjects(root) == [subject]
+    finally:
+        locked.chmod(0o700)
+
+
 def test_find_keeps_damaged_subjects(subject):
     (subject / "state.json").write_text("{", encoding="utf-8")
     assert store.find_subjects(subject) == [subject]
@@ -352,7 +386,7 @@ def test_symlinked_state_is_not_written_through(tmp_path, subject):
     outside.write_bytes(state_bytes(subject))
     before = outside.read_bytes()
     (subject / "state.json").unlink()
-    (subject / "state.json").symlink_to(outside)
+    symlink(subject / "state.json", outside)
     add_concept(subject, "one")
     assert outside.read_bytes() == before
     assert "one" in store.load(subject)["concepts"]
@@ -502,8 +536,8 @@ def test_check_source_refuses_absolute_paths(subject):
 def test_check_source_refuses_symlinks_that_leave(subject):
     secret = subject.parent / "secret.md"
     secret.write_text("secret", encoding="utf-8")
-    (subject / "link.md").symlink_to(secret)
-    (subject / "linked-folder").symlink_to(subject.parent, target_is_directory=True)
+    symlink(subject / "link.md", secret)
+    symlink(subject / "linked-folder", subject.parent)
     for source in ("link.md", "linked-folder/secret.md"):
         with pytest.raises(TutorError):
             store.check_source(subject, source)

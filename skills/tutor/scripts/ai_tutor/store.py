@@ -385,11 +385,14 @@ def _is_subject(folder: Path) -> bool:
     try:
         if not path.is_file():
             return False
+    except OSError:  # an unreadable folder must not hide its neighbours
+        return False
+    try:
         if (folder / (STATE_FILE + ".bak")).is_file():
             return True
         data = _parse(path)
     except (OSError, ValueError, RecursionError):
-        return path.exists()
+        return True  # there, but unreadable or damaged
     # Other projects also keep a state.json.
     return isinstance(data, dict) and "schema" in data and "subject" in data
 
