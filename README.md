@@ -194,7 +194,7 @@ Unit and page tests pass on macOS. The page tests use headless Google Chrome wit
 
 ### Grading consistency
 
-With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. See [the results](spikes/2026-12-25-specialist-consistency/RESULTS.md).
+With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
 
 ### Conversation tests
 

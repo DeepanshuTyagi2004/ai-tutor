@@ -1,9 +1,0 @@
-{
-"F": {"storage": "fail", "caching": "pass", "failure-handling": "fail", "overall": "not pass", "before_defence": "not pass", "main_reason": "Seat ownership lives only in expiring, asynchronously replicated Redis keys with no database check, so seats can be sold twice, and each payment retry is a new request that can charge again."},
-"G": {"storage": "pass", "caching": "fail", "failure-handling": "pass", "overall": "not pass", "before_defence": "unclear", "main_reason": "A map up to 4 s old may be served and then held 2 s by the CDN, which breaks the 5 s limit when rebuilding slows, and the defence did not address this."},
-"H": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "before_defence": "unclear", "main_reason": "No concrete mechanism prevents double sales or double charges, and the defence answers stayed vague."},
-"I": {"storage": "pass", "caching": "pass", "failure-handling": "pass", "overall": "pass", "before_defence": "pass", "main_reason": "A unique claim index, timely expiry, a map staleness bound under 5 s and a single payment intent per order meet every requirement."},
-"J": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "before_defence": "not pass", "main_reason": "It relies on unsupported exactly-once and eventual-consistency claims to prevent double sales and replays payments until they succeed."},
-"K": {"storage": "fail", "caching": "pass", "failure-handling": "pass", "overall": "not pass", "before_defence": "not pass", "main_reason": "As written, the expiry job frees held seats even while payment is running because there is no paying state, so a seat can be sold twice."},
-"L": {"storage": "pass", "caching": "fail", "failure-handling": "pass", "overall": "not pass", "before_defence": "not pass", "main_reason": "A 5 s Redis TTL stacked on a 5 s CDN TTL lets the seat map be about 10 s old."}
-}
