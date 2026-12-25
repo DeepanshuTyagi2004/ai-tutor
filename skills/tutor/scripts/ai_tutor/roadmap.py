@@ -15,11 +15,15 @@ _LINE = re.compile(
     r"\s*[0-9]+[.)]\s+`(?P<id>[^`]*)`"
     r"(?:\s+[-\u2013\u2014](?:\s+(?P<rest>.*?))?)?\s*\Z"
 )
-_TARGET = re.compile(r"target\s+(?P<target>[1-4])(?:\s+[-\u2013\u2014](?:\s.*)?)?\Z", re.I)
+_TARGET = re.compile(r"(?:target|level)\s+(?P<target>[1-4])(?=\Z|[\s\-:,\u2013\u2014])", re.I)
+# A target written another way where it belongs, such as `(target 2)`. "Level
+# up the basics" is a reason, so "level" needs a number.
+_MENTION = re.compile(r"[\W_]*(?:target(?![^\W_])|level[\W_]*[0-9])", re.I)
 
 
 def parse(text: str) -> dict:
-    """{concept id: target} from the numbered list before any `##` heading."""
+    """{concept id: target, or None if the line states none} from the numbered
+    list before any `##` heading."""
     targets = {}
     for number, line in enumerate(text.splitlines(), 1):
         if re.match(r" {0,3}##", line):
@@ -29,7 +33,7 @@ def parse(text: str) -> dict:
         found = _LINE.match(line)
         rest = (found["rest"] or "") if found else ""
         stated = _TARGET.match(rest)
-        misfit = rest.lower().startswith("target") and not stated
+        misfit = _MENTION.match(rest) and not stated
         if not found or not store.is_id(found["id"]) or misfit:
             raise TutorError(
                 "roadmap.md line %d does not fit ``1. `concept-id` - target N - "
@@ -39,19 +43,27 @@ def parse(text: str) -> dict:
             raise TutorError(
                 "roadmap.md line %d lists %r twice." % (number, found["id"])
             )
-        targets[found["id"]] = (
-            int(stated["target"]) if stated else rules.DEFAULT_TARGET
-        )
+        targets[found["id"]] = int(stated["target"]) if stated else None
     if not targets:
         raise TutorError("roadmap.md has no numbered concepts before a `##` heading.")
     return targets
 
 
-def _catalogue(folder: Path) -> dict:
-    """{concept id: [(area, ids it requires), ...]} from every specialist."""
+def specialist_files(folder: Path):
+    """(area names, other file names) of the Markdown files in specialists/."""
+    areas, others = [], []
+    for path in sorted((Path(folder) / "specialists").glob("*.md")):
+        if store.is_id(path.stem):
+            areas.append(path.stem)
+        else:
+            others.append(path.name)
+    return areas, others
+
+
+def _catalogue(folder: Path, areas: list) -> dict:
+    """{concept id: [(area, ids it requires), ...]} from these specialists."""
     found = {}
-    for path in sorted((folder / "specialists").glob("*.md")):
-        area = path.stem
+    for area in areas:
         checked = store.specialist_path(folder, area)
         try:
             text = checked.read_text(encoding="utf-8-sig")
@@ -67,58 +79,91 @@ def _catalogue(folder: Path) -> dict:
     return found
 
 
-def _find(catalogue: dict, id: str):
+def clashes(folder: Path, area: str, ids) -> list:
+    """One problem for each of `ids` that another specialist already lists."""
+    listed = {}
+    for other in specialist_files(folder)[0]:
+        if other == area:
+            continue
+        try:
+            path = store.specialist_path(folder, other)
+            concepts = specialist.read(path.read_text(encoding="utf-8-sig"), other)[1]
+        except (TutorError, OSError, UnicodeError):
+            continue  # its own check reports it
+        for id in concepts:
+            listed.setdefault(id, other)
+    return [
+        "The concept id %r is already in specialists/%s.md. Keep it only in the "
+        "file that had it first: remove or rename it in the other." % (id, listed[id])
+        for id in ids
+        if id in listed
+    ]
+
+
+def _find(catalogue: dict, id: str, state: dict):
     """(area, ids it requires) of the one specialist that has `id`."""
     matches = catalogue.get(id, [])
     if not matches:
         raise TutorError("No specialist has the concept %r." % id)
     if len(matches) > 1:
+        areas = [area for area, _ in matches]
+        used = {c.get("specialist") for c in state["concepts"].values()}
+        # Keep the file that concepts were already recorded from.
+        edit = [area for area in areas if area not in used] or areas[-1:]
         raise TutorError(
-            "The concept %r is in more than one specialist: %s."
-            % (id, ", ".join(area for area, _ in matches))
+            "The concept %r is in more than one specialist: %s. Remove or rename "
+            "it in %s."
+            % (
+                id, ", ".join(areas), "specialists/%s.md" % edit[-1],
+            )
         )
     return matches[0]
 
 
-def add_concepts(state: dict, folder: Path):
-    """Add the roadmap concepts of `folder` and what they require, prerequisites
-    first. Return (ids added, ids that existed already)."""
+def add_concepts(state: dict, folder: Path, placed=()):
+    """Add the roadmap concepts of `folder`, any others named in `placed`, and
+    what they require, prerequisites first. Return (ids added, ids that existed
+    already, names of files in specialists/ that were ignored)."""
     folder = Path(folder)
     path = store.check_source(folder, "roadmap.md")
     try:
         targets = parse(path.read_text(encoding="utf-8-sig"))
     except UnicodeError:
         raise TutorError("roadmap.md is not UTF-8 text.")
-    catalogue = _catalogue(folder)
+    areas, ignored = specialist_files(folder)
+    catalogue = _catalogue(folder, areas)
     for id in targets:
         # A later area may list an id again; a recorded concept keeps its own.
         kept = state["concepts"].get(id, {}).get("specialist")
         if kept not in [area for area, _ in catalogue.get(id, [])]:
-            _find(catalogue, id)
+            _find(catalogue, id, state)
     added, already = [], []
 
-    def add(id):
+    def add(id, unstated):
         if id in added or id in already:
             return
         if id in state["concepts"]:
             already.append(id)
-            concept = state["concepts"][id]
-            if id in targets and concept.get("target") != targets[id]:
-                rules.set_target(state, id, targets[id])
+            stated = targets.get(id)
+            if stated and state["concepts"][id].get("target") != stated:
+                rules.set_target(state, id, stated)
             return
-        area, requires = _find(catalogue, id)
+        area, requires = _find(catalogue, id, state)
         for required in requires:
-            add(required)
+            add(required, PREREQUISITE_TARGET)
         name = id.replace("-", " ")
+        target = targets.get(id) or (rules.DEFAULT_TARGET if id in targets else unstated)
         rules.add_concept(
-            state, id, name[0].upper() + name[1:], area, requires,
-            targets.get(id, PREREQUISITE_TARGET),
+            state, id, name[0].upper() + name[1:], area, requires, target
         )
         added.append(id)
 
     for id in targets:
-        add(id)
-    return added, already
+        add(id, rules.DEFAULT_TARGET)
+    for id in placed:  # tested, but left off the roadmap
+        if id not in state["concepts"]:
+            add(id, rules.DEFAULT_TARGET)
+    return added, already, ignored
 
 
 def parse_placements(items: list) -> dict:

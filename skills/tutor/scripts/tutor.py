@@ -178,7 +178,8 @@ def roadmap_apply(args):
     if levels and args.source is None:
         raise store.TutorError("--place needs --source, the diagnostic file.")
     with store.edit(folder) as state:  # all or nothing
-        added, already = roadmap.add_concepts(state, folder)
+        rules.check_session(state, args.session)
+        added, already, ignored = roadmap.add_concepts(state, folder, levels)
         placed, skipped = [], []
         if levels:
             placed, skipped = roadmap.place(
@@ -190,6 +191,7 @@ def roadmap_apply(args):
         "already": already,
         "placed": placed,
         "already_placed": skipped,
+        "ignored": ignored,
         "problems": _problems(folder, state),
         "status": rules.status(state, store.today()),
     }
@@ -201,7 +203,8 @@ def specialist_check(args):
         text = path.read_text(encoding="utf-8-sig")
     except UnicodeError:
         raise store.TutorError("%s is not UTF-8 text." % path)
-    problems = specialist.check(text, args.area)
+    problems, concepts = specialist.read(text, args.area)
+    problems += roadmap.clashes(Path(args.folder), args.area, concepts)
     return {"area": args.area, "valid": not problems, "problems": problems}
 
 

@@ -9,7 +9,7 @@ A message asks for one thing the learner can answer in one go: a question, a req
 
 This holds for teaching, hints, tests and interviews. Exception: onboard's setup questions and level check are sent together.
 
-With a tool that shows clickable questions (in Claude Code, `AskUserQuestion`), you may use it for onboard's setup questions, roadmap approval and offering to skip the level check, never for level-check questions, which need the learner's own words.
+With a tool that shows clickable questions (in Claude Code, `AskUserQuestion`), you may use it for onboard's setup questions and roadmap approval, never for level-check questions, which need the learner's own words.
 
 ## Few steps
 
@@ -44,7 +44,7 @@ Without Python:
 
 Run `find` once, from the current folder (or, without Python, look for `state.json` or `profile.md`). It returns the script's `version` and lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which. `unsafe` lists subject folders whose path must not go into a command (`state.md`): do not use one until the learner has renamed it.
 
-`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments.
+`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments (a judged concept that the list leaves out is added too).
 
 ## Unfinished assignment
 

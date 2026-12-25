@@ -122,7 +122,12 @@ def test_crlf_and_a_byte_order_mark(planned):
         "2. `caching` target 3",
         "2. `caching` - target high - why",
         "2. `caching` - target 7 - why",
-        "2. `caching` - target 3 extra - why",
+        "2. `caching` - (target 2) - why",
+        "2. `caching` - **target 2** - why",
+        "2. `caching` - _level 2_",
+        "2. `caching` - target: 2",
+        "2. `caching` - target 2.5 - why",
+        "2. `caching` - level 7 - why",
     ],
 )
 def test_a_line_that_does_not_fit_is_named(planned, line):
@@ -235,3 +240,79 @@ def test_an_existing_concept_whose_specialist_lost_it_is_refused(planned):
     apply(planned)
     specialist(planned, "data", [("sharding", "none")])
     assert "caching" in refused(planned)
+
+
+@pytest.mark.parametrize(
+    "rest", ["target 2", "level 2", "Level 2: why", "target 2, why", "target 2- why",
+             "level 2\u2014why", "target 2 extra why"],
+)
+def test_stated_target_forms(planned, rest):
+    roadmap(planned, "1. `caching` - %s\n" % rest)
+    apply(planned)
+    assert concepts(planned)["caching"]["target"] == 2
+
+
+@pytest.mark.parametrize(
+    "rest", ["why - they are at level 2 now", "aim: target 2 later", "level up the basics",
+             "level-triggered events"],
+)
+def test_words_in_the_reason_state_no_target(planned, rest):
+    roadmap(planned, "1. `caching` - %s\n" % rest)
+    apply(planned)
+    assert concepts(planned)["caching"]["target"] == 3
+
+
+def test_a_line_with_no_target_leaves_an_existing_target(planned):
+    apply(planned)
+    ok(planned, "concept", "set-target", "caching", "1")
+    roadmap(planned, "1. `caching` - still wanted\n2. `api-design`\n")
+    apply(planned)
+    assert concepts(planned)["caching"]["target"] == 1
+    assert concepts(planned)["api-design"]["target"] == 3
+
+
+def test_placing_a_concept_the_roadmap_leaves_out(planned):
+    specialist(planned, "data", [("caching", "none"), ("shards", "caching"), ("ttl", "none")])
+    roadmap(planned, "1. `api-design`\n")
+    args = ("--place", "shards=1", "--source", "review.md")
+    done = apply(planned, *args)
+    assert done["added"] == ["http-basics", "api-design", "caching", "shards"]
+    assert done["placed"] == [{"concept": "shards", "level": 1}]
+    saved = concepts(planned)
+    assert (saved["shards"]["target"], saved["caching"]["target"]) == (3, 2)
+    assert "ttl" not in saved
+    again = apply(planned, *args)
+    assert (again["added"], again["already_placed"]) == ([], ["shards"])
+
+
+def test_stray_files_among_the_specialists_are_ignored(planned):
+    for name in ("README.md", "data copy.md", "Notes.md"):
+        (planned / "specialists" / name).write_text("notes", encoding="utf-8")
+    done = apply(planned)
+    assert done["ignored"] == ["Notes.md", "README.md", "data copy.md"]
+    assert done["added"] == ["http-basics", "api-design", "caching"]
+
+
+def test_an_unknown_session_is_refused_without_placing(planned):
+    error = fails(planned, "roadmap", "apply", "--session", "2026-12-26-9")
+    assert "2026-12-26-9" in error
+
+
+def test_a_clash_says_which_file_to_edit(planned):
+    specialist(planned, "other", [("caching", "none")])
+    assert "specialists/other.md" in refused(planned)
+
+
+def check(folder, area):
+    return ok(folder, "specialist", "check", area)
+
+
+def test_check_rejects_an_id_another_specialist_has(planned):
+    assert check(planned, "data")["valid"]
+    specialist(planned, "queues", [("caching", "none"), ("delivery", "none")])
+    (planned / "specialists" / "README.md").write_text("`caching`", encoding="utf-8")
+    result = check(planned, "queues")
+    assert not result["valid"]
+    (problem,) = result["problems"]
+    assert "caching" in problem and "specialists/data.md" in problem
+    assert check(planned, "web")["valid"]

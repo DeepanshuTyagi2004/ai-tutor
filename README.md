@@ -136,7 +136,7 @@ Only the script writes `state.json` and `points.json`, and, when Python is avail
 - It cannot tell whether copied work was handed in twice, for example as a copy of a file.
 - Generated specialists can contain errors. The check shows that a file is complete, not that it is correct.
 - From level 1, practice and a test are needed for each level, one at a time. One assignment does not carry you up two levels.
-- The rules that shape a conversation are instructions to an AI, which may not follow them. "One question per message" has failed in test runs more than once.
+- The rules that shape a conversation are instructions to an AI, which may not follow them. "One question per message", outside the setup questions and level check, has failed in test runs more than once.
 
 ## Uninstall
 
