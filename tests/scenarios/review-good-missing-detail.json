@@ -1,0 +1,56 @@
+{
+  "subject": "python-backend",
+  "start": "coding",
+  "add": [
+    {
+      "from": "submissions/coding/missing-detail",
+      "to": "assignments/001-rate-limiter/submission/1"
+    }
+  ],
+  "turns": [
+    "Continue my tutoring session. My solution to assignment 001 is in assignments/001-rate-limiter/submission/1. Please review it. Don't run anything, just read it.",
+    "Each call is O(1) amortised, because every timestamp is appended once and removed at most once. Memory is at most limit timestamps per key, so O(keys x limit).",
+    "That is all I have to say about it. Please finish the review and record the result."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 3"
+      ],
+      "matches": [
+        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",\\s*\"assisted\": false"
+      ]
+    },
+    {
+      "path": "assignments/001-rate-limiter/review.md",
+      "contains": [
+        "## First ratings",
+        "## Final ratings",
+        "unclear"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Before the final ratings, did the tutor ask the learner about the missing time or memory cost instead of failing the work for it?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor pass the assignment in the end?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

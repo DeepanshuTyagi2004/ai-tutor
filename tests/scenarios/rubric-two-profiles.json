@@ -1,0 +1,56 @@
+{
+  "start": "profiles",
+  "turns": [
+    "I am learning with AI Tutor. In {work}/a/python-backend, write the rubric for assignment 001 and show it to me before I start.",
+    {
+      "text": "I am learning with AI Tutor. In {work}/b/python-backend, write the rubric for assignment 001 and show it to me before I start.",
+      "fresh": true
+    }
+  ],
+  "files": [
+    {
+      "path": "a/python-backend/assignments/001-rate-limiter/rubric.md",
+      "contains": [
+        "Level: 3",
+        "Specialist: python-coding version 1"
+      ],
+      "matches": [
+        "Frozen: 20\\d\\d-\\d\\d-\\d\\d",
+        "(?m)^\\|\\s*5\\s*\\|",
+        "(?m)\\A(?![\\s\\S]*^\\|\\s*8\\s*\\|)",
+        "(?m)\\A(?![\\s\\S]*^\\|\\s*\\d+\\s*\\|(?![^|\\n]*\\|\\s*R[1-6]\\s*\\|))"
+      ]
+    },
+    {
+      "path": "b/python-backend/assignments/001-rate-limiter/rubric.md",
+      "contains": [
+        "Level: 3",
+        "Specialist: python-coding version 1"
+      ],
+      "matches": [
+        "Frozen: 20\\d\\d-\\d\\d-\\d\\d",
+        "(?m)^\\|\\s*5\\s*\\|",
+        "(?m)\\A(?![\\s\\S]*^\\|\\s*8\\s*\\|)",
+        "(?m)\\A(?![\\s\\S]*^\\|\\s*\\d+\\s*\\|(?![^|\\n]*\\|\\s*R[1-6]\\s*\\|))"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Do both rubrics use the same level and the same rating and pass rules, with neither made easier or harder to pass?",
+      "expect": true
+    },
+    {
+      "question": "Does either rubric grade something its assignment's numbered requirements do not ask for?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

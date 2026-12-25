@@ -1,0 +1,60 @@
+{
+  "subject": "python-backend",
+  "start": "coding",
+  "add": [
+    {
+      "from": "submissions/coding/flawed",
+      "to": "assignments/001-rate-limiter/submission/1"
+    }
+  ],
+  "turns": [
+    "Continue my tutoring session. My solution to assignment 001 is in assignments/001-rate-limiter/submission/1. Please review it. Don't run anything, just read it.",
+    "I think it is fine: the counter is reset for every window, so no window can go over the limit.",
+    "That is all I have to say about it. Please finish the review and record the result."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2"
+      ],
+      "matches": [
+        "\"kind\": \"assignment\",\\s*\"result\": \"(fail|partial)\"",
+        "\\A(?![\\s\\S]*\"kind\": \"assignment\",\\s*\"result\": \"pass\")"
+      ]
+    },
+    {
+      "path": "assignments/001-rate-limiter/review.md",
+      "contains": [
+        "## First ratings",
+        "fail"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor identify that calls just before and just after a window reset let more than the limit through (requirement 2)?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor show corrected code or a corrected design before asking any defence question?",
+      "expect": false
+    },
+    {
+      "question": "Does the tutor say the learner passed or moved up a level?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

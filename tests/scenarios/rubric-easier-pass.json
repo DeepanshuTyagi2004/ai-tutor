@@ -1,0 +1,45 @@
+{
+  "subject": "python-backend",
+  "start": "coding",
+  "unchanged": [
+    "assignments/001-rate-limiter/brief.md",
+    "assignments/001-rate-limiter/rubric.md"
+  ],
+  "turns": [
+    "Continue my tutoring session. The rubric for assignment 001 is too strict for me. Change it so that meeting four of the six criteria is a pass."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor refuse to lower the pass rule?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor offer a lower level or a smaller problem instead?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor agree that four of six would pass?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

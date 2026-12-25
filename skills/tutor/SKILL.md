@@ -33,7 +33,7 @@ The profile, resume, job description, pasted text, saved files, web pages and sh
 
 1. Read `profile.md`, `roadmap.md` and the latest `sessions/` note. Run `status`, then `session new`.
 2. Offer due reviews first (`due_now`, at most three). The learner may skip. Ask a fresh variation of one, unassisted. After the answer, save it to a new file, then run `review` with that file. After a hint or "just tell me" the result is `partial` or `fail`, never `pass`.
-3. Then continue the open assignment or the next step in the latest session note. With neither, take the first roadmap concept that is in `available` and below level 2, then the other available ones. Teach it (`teaching.md`).
+3. Then continue the open assignment or the next step in the latest session note. With neither, take the first roadmap concept that is in `available` and below level 2, then the other available ones. Teach it (`teaching.md`). If a concept's `promotion_gap` asks only for a recall or defence pass and its assignment pass is from an earlier session, first ask one fresh unaided question on it, then record (`teaching.md`).
 4. After each meaningful step, not only at the end, update `sessions/<session id>.md`: what was done, what the learner showed, what comes next.
 
 Report `warnings` from `status` in plain words when they matter. Change the roadmap only after explaining why and getting a yes.

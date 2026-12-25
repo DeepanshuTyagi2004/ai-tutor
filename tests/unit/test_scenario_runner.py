@@ -871,10 +871,26 @@ def test_bad_setup_is_an_error(tmp_path, changes):
     assert play(Scripted(), tmp_path, **changes)["status"] == "error"
 
 
+def test_added_fixture_folders_are_copied_in(tmp_path):
+    class Looks(Scripted):
+        def call(self, prompt, cwd, **options):
+            if options.get("plugin"):
+                assert (Path(cwd) / "work" / "solution.py").is_file()
+            return super().call(prompt, cwd, **options)
+
+    added = [{"from": "submissions/coding/sound", "to": "work"}]
+    assert play(Looks(), tmp_path, add=added, files=[], judge=[])["status"] == "pass"
+    for bad in ([{"from": "nowhere", "to": "w"}], [{"from": "../x", "to": "w"}],
+                [{"from": "submissions", "to": "/w"}], [{"to": "w"}]):
+        assert play(Scripted(), tmp_path, add=bad)["status"] == "error", bad
+
+
 def test_shipped_scenarios_have_their_starting_folders():
     for path in SCENARIOS.glob("*.json"):
         start = json.loads(path.read_text(encoding="utf-8")).get("start")
         assert start is None or (runner.FIXTURES / start).is_dir(), path.name
+        for item in json.loads(path.read_text(encoding="utf-8")).get("add", []):
+            assert (runner.SHARED / item["from"]).is_dir(), path.name
 
 
 def test_a_regular_expression_check(tmp_path):

@@ -12,6 +12,8 @@ A scenario is `<name>.json` in this folder:
 - `tools`: what the client may use, such as `Read`, `Write` or `Bash(python3:*)`.
 - `subject` (optional): create this subject folder first and work inside it.
 - `start` (optional): copy this folder of `tests/fixtures/starts` into the working one.
+- `add` (optional): after `start`, copy these folders into the working one, as
+  `{"from": folder under `tests/fixtures`, "to": folder}`.
 - `mkdirs`, `readonly` (optional): folders to create, and to make unwritable.
 - `remember` (optional): the folder written to the tutor's config as the root.
 - `unchanged` (optional): paths whose files must be as they were at the start.
@@ -48,10 +50,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "out"
 FIXTURES = ROOT / "tests" / "fixtures" / "starts"
+SHARED = FIXTURES.parent  # what `add` copies from
 SCRIPT = ROOT / "skills" / "tutor" / "scripts" / "tutor.py"
 MAX_JOBS = 4
 KEYS = {"turns", "tools", "subject", "files", "specialists", "judge",
-        "start", "mkdirs", "readonly", "remember", "unchanged"}
+        "start", "add", "mkdirs", "readonly", "remember", "unchanged"}
 # Variables that point a child at the calling session, or change how it runs.
 KEPT_VARIABLES = {
     "CLAUDE_CONFIG_DIR",
@@ -374,6 +377,11 @@ def check_scenario(spec):
     for key in ("start", "remember"):
         if key in spec:
             _inside(spec[key])
+    for item in spec.get("add", []):
+        if set(item) != {"from", "to"}:
+            raise ValueError("`add` needs `from` and `to`")
+        _inside(item["from"])
+        _inside(item["to"])
     for item in spec.get("judge", []):
         if not isinstance(item.get("question"), str) or not isinstance(
             item.get("expect"), bool
@@ -456,6 +464,11 @@ def _set_up(spec, work, config):
         if not source.is_dir():
             raise ValueError("no starting folder %s" % source)
         shutil.copytree(source, work, dirs_exist_ok=True)
+    for item in spec.get("add", []):
+        source = SHARED / item["from"]
+        if not source.is_dir():
+            raise ValueError("no fixture folder %s" % source)
+        shutil.copytree(source, work / item["to"], dirs_exist_ok=True)
     for name in spec.get("mkdirs", []):
         (work / name).mkdir(parents=True, exist_ok=True)
     if "remember" in spec:
