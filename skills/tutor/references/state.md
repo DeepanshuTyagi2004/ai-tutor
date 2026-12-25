@@ -14,6 +14,7 @@ T concept add caching --name "Caching" --specialist system-design --requires htt
 T concept set-target caching 4 --folder "<subject>"
 T place caching 2 --source sessions/2026-12-26-1-diagnostic.md --session 2026-12-26-1 --folder "<subject>"
 T evidence add caching --kind recall --result pass --source sessions/2026-12-26-1-caching-recall-1.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add caching --kind assignment --level 3 --result pass --source assignments/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
 T promote caching --session 2026-12-26-1 --folder "<subject>"
 T review caching --result pass --source sessions/2026-12-28-1-caching-review-1.md --session 2026-12-28-1 --folder "<subject>"
 T status --folder "<subject>"
@@ -36,6 +37,7 @@ Write `--name` values and misconception texts yourself, using only letters, digi
 - Run `session new` once when a tutoring session starts, and never again in it to satisfy a two-session rule. `place`, `promote` and `review` work only in the latest session.
 - `--source` is a file that exists, relative to the subject folder. One pass per source, concept and kind: save new work as a new file.
 - `--kind` is recall, exercise, assignment or defence. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
+- `--level 2|3|4` is the level of the assignment brief: required for `--kind assignment`, refused for other kinds. A promotion to a level uses only assignments set at that level or higher (a record without one counts for 2 only).
 - `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing.
 - `review` only for a concept that is due.
 - `status` returns `concepts`, `due_now` (at most three), `due_total`, `available`, `warnings`.

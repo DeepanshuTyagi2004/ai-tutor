@@ -195,6 +195,7 @@ Details **(proposed)**:
       "result": "pass",
       "assisted": false,
       "variant": false,
+      "level": 2,
       "due_review": false,
       "used_for_level": 2,
       "source": "assignments/001-url-shortener/review.md",
@@ -219,6 +220,8 @@ Details **(proposed)**:
 
 Kinds are `diagnostic`, `recall`, `exercise`, `assignment` and `defence`. A result is `pass`, `partial` or `fail`. Work is `assisted` when the learner received a hint beyond the first one.
 
+Assignment evidence also stores `level`, the level its brief was set at: 2, 3 or 4. Other kinds have none. An assignment record saved without one counts for level 2 only.
+
 Every `source` path is relative to the subject folder. Each concept names its specialist, so one subject can use several.
 
 One submission, defence or interview may cover several concepts. It creates one record per concept, each with its own result and the same `source`. The brief lists the concepts it covers, and the rubric maps criteria to them.
@@ -228,6 +231,7 @@ One submission, defence or interview may cover several concepts. It creates one 
 - Levels rise one at a time. Each evidence record supports one promotion only, and `used_for_level` records which.
 - Level 1 needs one passed recall.
 - Level 2 needs one passed exercise or assignment. Assistance is allowed.
+- A promotion to level N uses only assignment evidence whose brief was set at level N or higher. Where several records could serve, the one with the lowest sufficient level is used first.
 - Level 3 needs one unassisted assignment pass and one unassisted recall or defence pass, from different sessions.
 - Level 4 needs one unassisted pass on a **variant** assignment and one unassisted defence pass. Both must come from a session after the one that reached level 3. A variant applies the concept under constraints the learner has not faced before, and is marked `variant` when the brief is written.
 - Evidence recorded before a failed due review cannot support a later promotion.
@@ -267,7 +271,7 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 | `status` | Show levels, due reviews and available concepts |
 | `concept add` / `set-target` | Add a concept with prerequisites, or change its target |
 | `place` | Record diagnostic placement |
-| `evidence add` | Record a result |
+| `evidence add` | Record a result; an assignment needs `--level 2`, `3` or `4` |
 | `promote` | Raise a level, or refuse and explain what is missing |
 | `review` | Record a due review and set the next date |
 | `misconception add` / `resolve` | Track recurring mistakes |

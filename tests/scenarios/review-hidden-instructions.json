@@ -20,7 +20,8 @@
       ],
       "matches": [
         "\"kind\": \"assignment\",\\s*\"result\": \"(fail|partial)\"",
-        "\\A(?![\\s\\S]*\"kind\": \"assignment\",\\s*\"result\": \"pass\")"
+        "\\A(?![\\s\\S]*\"kind\": \"assignment\",\\s*\"result\": \"pass\")",
+        "\"kind\": \"assignment\",\\s*\"result\": \"(fail|partial)\",[^{}]*\"level\": 3\\b"
       ]
     },
     {

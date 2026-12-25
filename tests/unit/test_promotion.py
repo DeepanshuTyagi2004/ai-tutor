@@ -35,6 +35,8 @@ def s(number):
 
 def add(state, kind, session, result="pass", **flags):
     source = "work/%d.md" % len(state["evidence"])
+    if kind == "assignment":  # by default, a brief high enough for what follows
+        flags.setdefault("level", 4 if flags.get("variant") else 3)
     return rules.add_evidence(
         state, "caching", kind, result, source, s(session), DAY, **flags
     )
@@ -275,7 +277,10 @@ def test_one_work_is_recorded_as_a_pass_once():
     state = new_state()
 
     def record(kind, result):
-        rules.add_evidence(state, "caching", kind, result, "review.md", s(1), DAY)
+        level = 3 if kind == "assignment" else None
+        rules.add_evidence(
+            state, "caching", kind, result, "review.md", s(1), DAY, level=level
+        )
 
     record("assignment", "fail")
     record("assignment", "pass")
@@ -283,7 +288,9 @@ def test_one_work_is_recorded_as_a_pass_once():
         record("assignment", "pass")
     record("defence", "pass")
     rules.add_concept(state, "cdn", "CDN", "sd")
-    rules.add_evidence(state, "cdn", "assignment", "pass", "review.md", s(1), DAY)
+    rules.add_evidence(
+        state, "cdn", "assignment", "pass", "review.md", s(1), DAY, level=3
+    )
     assert len(state["evidence"]) == 4
 
 
@@ -417,7 +424,9 @@ def test_evidence_records_have_the_stored_fields():
         "source": "work/0.md",
         "date": "2026-12-26",
         "session": s(1),
+        "level": 4,
     }
+    assert "level" not in state["evidence"][1]
 
 
 # --- commands ------------------------------------------------------------
@@ -571,22 +580,24 @@ def test_the_next_level_is_kept_when_level_3_is_out_of_reach():
 def best_level(records):
     """The highest level up to 3 that any allocation of section 7 reaches.
 
-    Tries every choice of records, without using anything from rules.
+    Tries every choice of records, without using anything from rules. A record
+    is (kind, assisted, session, brief level); no brief level counts as 2.
     """
     numbered = list(enumerate(records))
     best = 0
-    for one, (kind, _, _) in numbered:
-        if kind != "recall":
+    for one, record in numbered:
+        if record[0] != "recall":
             continue
         best = max(best, 1)
-        for two, (kind, _, _) in numbered:
-            if two == one or kind not in ("exercise", "assignment"):
+        for two, record in numbered:
+            if two == one or record[0] not in ("exercise", "assignment"):
                 continue
             best = max(best, 2)
             rest = [r for n, r in numbered if n not in (one, two)]
             for first, second in itertools.permutations(rest, 2):
                 if (
                     first[0] == "assignment"
+                    and (first[3] or 2) >= 3
                     and second[0] in ("recall", "defence")
                     and not first[1]
                     and not second[1]
@@ -596,15 +607,25 @@ def best_level(records):
     return best
 
 
+def mixed_types(sessions):
+    return [
+        (kind, assisted, session, level)
+        for kind in rules.KINDS
+        for assisted in (False, True)
+        for session in sessions
+        for level in ((None, 2, 3, 4) if kind == "assignment" else (None,))
+    ]
+
+
 def test_promote_reaches_exactly_what_some_allocation_reaches():
-    types = list(itertools.product(rules.KINDS, (False, True), (1, 2)))
-    cases = [c for size in range(5) for c in itertools.product(types, repeat=size)]
+    types = mixed_types((1, 2))
+    cases = [c for size in range(4) for c in itertools.product(types, repeat=size)]
     # Longer histories leave more ways to spend the wrong record.
     chance = random.Random(0)
-    wider = list(itertools.product(rules.KINDS, (False, True), (1, 2, 3)))
+    wider = mixed_types((1, 2, 3))
     cases += [
-        [chance.choice(wider) for _ in range(chance.randint(5, 8))]
-        for _ in range(20000)
+        [chance.choice(wider) for _ in range(chance.randint(4, 8))]
+        for _ in range(30000)
     ]
     empty = new_state(sessions=3)
     for records in cases:
@@ -613,8 +634,15 @@ def test_promote_reaches_exactly_what_some_allocation_reaches():
             concepts={"caching": dict(concept(empty))},
             evidence=[],
         )
-        for kind, assisted, session in records:
+        for kind, assisted, session, level in records:
             add(state, kind, session, assisted=assisted)
+            if level:
+                state["evidence"][-1]["level"] = level
+            else:  # a record saved before levels were recorded
+                state["evidence"][-1].pop("level", None)
         while not rules.promotion_gap(state, "caching"):
             promote(state)
         assert concept(state)["level"] == best_level(records), records
+        for e in state["evidence"]:  # no promotion used a brief set too low
+            if e["kind"] == "assignment" and e["used_for_level"]:
+                assert e.get("level", 2) >= e["used_for_level"]

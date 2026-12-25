@@ -45,9 +45,9 @@ Under `## Final ratings`, settle every criterion by `grading.md`. Then give each
 
 Save the whole review first: it is the `--source`. Use this conversation's session (`state.md`); add `--assisted` for an assisted attempt and `--variant` if the brief says so.
 
-1. Each concept: `evidence add <id> --kind assignment --result <result> --source assignments/<folder>/review.md`.
+1. Each concept: `evidence add <id> --kind assignment --level <Level in brief.md> --result <result> --source assignments/<folder>/review.md`.
 2. Each concept whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags. A concept that did not pass gets no defence pass: you have just shown them the problem.
 3. For each concept whose `promotion_gap` is empty, `promote` it once, now.
-4. Tell them in plain words the level and what is still missing. Level 3 needs an unaided assignment pass and an unaided recall or defence pass from different sessions, so the second may have to wait.
+4. Tell them in plain words the level and what is still missing. Level 3 needs an unaided pass on a brief set at level 3 or higher and an unaided recall or defence pass from different sessions, so the second may have to wait.
 
 In chat-only mode, keep the review in the chat, record nothing, and call levels estimated.

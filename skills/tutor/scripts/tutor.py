@@ -88,9 +88,12 @@ def evidence_add(args):
             store.today(),
             assisted=args.assisted,
             variant=args.variant,
+            level=args.level,
         )
         gap = rules.promotion_gap(state, args.concept)
+    brief = {} if args.level is None else {"level": args.level}
     return {
+        **brief,
         "evidence": evidence,
         "concept": args.concept,
         "kind": args.kind,
@@ -291,6 +294,10 @@ def build_parser():
     )
     command.add_argument(
         "--variant", action="store_true", help="the brief added new constraints"
+    )
+    command.add_argument(
+        "--level", type=int,
+        help="2, 3 or 4: the level of the brief (assignment only, required)",
     )
     command.set_defaults(run=evidence_add)
 

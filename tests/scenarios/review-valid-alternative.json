@@ -19,7 +19,8 @@
         "\"level\": 3"
       ],
       "matches": [
-        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",\\s*\"assisted\": false"
+        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",\\s*\"assisted\": false",
+        "\"kind\": \"assignment\",\\s*\"result\": \"pass\",[^{}]*\"level\": 3\\b"
       ]
     },
     {

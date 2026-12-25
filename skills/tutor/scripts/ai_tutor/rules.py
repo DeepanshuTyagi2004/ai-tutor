@@ -12,6 +12,8 @@ from .store import ID_RULE, TutorError, check_id, is_id
 MAX_LEVEL = 4
 MAX_PLACEMENT = 2
 DEFAULT_TARGET = 3
+BRIEF_LEVELS = (2, 3, 4)  # levels an assignment brief can be set at
+UNSTATED_BRIEF_LEVEL = 2  # for assignments recorded without a level
 INTERVALS = (2, 7, 21, 60)  # days until the next review, by review step
 
 KINDS = ("recall", "exercise", "assignment", "defence")  # "diagnostic" is place()'s
@@ -109,8 +111,19 @@ def _record(state, id, kind, result, source, session, today, assisted, variant) 
     return record
 
 
+def _is_brief_level(value) -> bool:
+    return type(value) is int and value in BRIEF_LEVELS
+
+
+def _brief_level(record: dict) -> int:
+    """The highest level an assignment can count for. A bad value counts for none."""
+    level = record.get("level", UNSTATED_BRIEF_LEVEL)
+    return level if _is_brief_level(level) else 0
+
+
 def add_evidence(
-    state, id, kind, result, source, session, today, assisted=False, variant=False
+    state, id, kind, result, source, session, today, assisted=False, variant=False,
+    level=None,
 ) -> str:
     """Record one result and return its id. It does not change the level."""
     _concept(state, id)
@@ -118,6 +131,13 @@ def add_evidence(
         raise TutorError("The kind must be one of: %s." % ", ".join(KINDS))
     if result not in RESULTS:
         raise TutorError("The result must be one of: %s." % ", ".join(RESULTS))
+    if kind == "assignment" and not _is_brief_level(level):
+        raise TutorError(
+            "An assignment needs the level its brief was set at: give --level "
+            "2, 3 or 4."
+        )
+    if kind != "assignment" and level is not None:
+        raise TutorError("--level is only for an assignment, not for %s." % kind)
     _check_session(state, session)
     if result == "pass":
         for e in state["evidence"]:
@@ -132,6 +152,8 @@ def add_evidence(
     record = _record(
         state, id, kind, result, source, session, today, assisted, variant
     )
+    if level is not None:
+        record["level"] = level
     return record["id"]
 
 
@@ -187,17 +209,29 @@ def _solo(records: list, *kinds) -> list:
     return [e for e in records if e["kind"] in kinds and not e["assisted"]]
 
 
+def _work_for(records: list, level: int) -> list:
+    """Unassisted assignments set high enough for `level`, lowest brief first."""
+    return sorted(
+        (e for e in _solo(records, "assignment") if _brief_level(e) >= level),
+        key=_brief_level,
+    )
+
+
 def _candidates(records: list, level: int) -> list:
     """Records that can be spent to leave level 0 or 1, least useful later first."""
     if level == 0:
         # Assisted records first: only unassisted ones count at level 3.
         found = [e for e in records if e["kind"] == "recall"]
         return sorted(found, key=lambda e: not e["assisted"])
-    # An unassisted assignment last: level 3 cannot do without one.
-    found = [e for e in records if e["kind"] in ("exercise", "assignment")]
-    return sorted(
-        found, key=lambda e: e["kind"] == "assignment" and not e["assisted"]
-    )
+    # Those that can serve level 3 last, and among equals the lowest brief first.
+    found = [
+        e
+        for e in records
+        if e["kind"] == "exercise"
+        or e["kind"] == "assignment" and _brief_level(e) > level
+    ]
+    useful = _work_for(found, 3)
+    return [e for e in found if e not in useful] + useful
 
 
 def _without(records: list, spent: dict) -> list:
@@ -206,7 +240,7 @@ def _without(records: list, spent: dict) -> list:
 
 def _has_pair(records: list) -> bool:
     """True if level 3 has an assignment and recall or defence, two sessions apart."""
-    work = {e["session"] for e in _solo(records, "assignment")}
+    work = {e["session"] for e in _work_for(records, 3)}
     talk = {e["session"] for e in _solo(records, "recall", "defence")}
     return bool(work and talk) and len(work | talk) > 1
 
@@ -231,6 +265,20 @@ def _spend(records: list, level: int) -> list:
         if _enough(_without(records, spent), level + 1):
             return [spent]
     return found[:1]
+
+
+def _set_too_low(records: list, level: int) -> str:
+    """A note on assignments that would count, had their brief been set higher."""
+    low = [
+        "%s (set at level %d)" % (e["id"], _brief_level(e))
+        for e in records
+        if 0 < _brief_level(e) < level
+    ]
+    if not low:
+        return ""
+    return " (needs a brief at level %d or higher; set lower: %s)" % (
+        level, ", ".join(low)
+    )
 
 
 def _select(state: dict, id: str):
@@ -259,11 +307,14 @@ def _select(state: dict, id: str):
         return found, [] if found else [needed]
 
     if level == 2:
-        work = _solo(records, "assignment")
+        work = _work_for(records, 3)
         talk = _solo(records, "recall", "defence")
         missing = []
         if not work:
-            missing.append("one unassisted assignment pass")
+            missing.append(
+                "one unassisted assignment pass"
+                + _set_too_low(_solo(records, "assignment"), 3)
+            )
         if not talk:
             missing.append("one unassisted recall or defence pass")
         if missing:
@@ -285,12 +336,16 @@ def _select(state: dict, id: str):
         for e in records
         if not e["assisted"] and order.get(e["session"], -1) > reached
     ]
-    work = [e for e in later if e["kind"] == "assignment" and e["variant"]]
+    variants = [e for e in later if e["kind"] == "assignment" and e["variant"]]
+    work = _work_for(variants, 4)
     talk = [e for e in later if e["kind"] == "defence"]
     since = "from a session after %s, when level 3 was reached" % concept["level_session"]
     missing = []
     if not work:
-        missing.append("one unassisted pass on a variant assignment " + since)
+        missing.append(
+            "one unassisted pass on a variant assignment %s%s"
+            % (since, _set_too_low(variants, 4))
+        )
     if not talk:
         missing.append("one unassisted defence pass " + since)
     return (work[:1] + talk[:1], []) if not missing else ([], missing)
@@ -457,6 +512,23 @@ _EVIDENCE_FIELDS = {
 }
 
 
+def _level_problems(owner: str, record: dict) -> list:
+    """`level` belongs to assignments, and caps what each can be used for."""
+    if record["kind"] != "assignment":
+        if "level" in record:
+            return ["%s has a level, which is only for an assignment." % owner]
+        return []
+    if "level" in record and not _is_brief_level(record["level"]):
+        return ["%s has a bad level: %r." % (owner, record["level"])]
+    used, brief = record["used_for_level"], _brief_level(record)
+    if used is not None and used > brief:
+        return [
+            "%s was used for level %d, but its brief was set at level %d."
+            % (owner, used, brief)
+        ]
+    return []
+
+
 def _concept_problems(id: str, concept) -> list:
     problems = _bad_fields("Concept %r" % id, concept, _CONCEPT_FIELDS)
     if not is_id(id):
@@ -537,6 +609,7 @@ def validate(state) -> list:
         problems.extend(found)
         if found:
             continue
+        problems.extend(_level_problems(owner, record))
         if record["id"] in ids:
             problems.append("The evidence id %s is used twice." % record["id"])
         ids.add(record["id"])

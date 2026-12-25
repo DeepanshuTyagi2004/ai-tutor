@@ -41,7 +41,7 @@ def tutor(work, *args):
     return json.loads(result.stdout)
 
 
-def record(work, result, assisted=False, source=A + "/review.md"):
+def record(work, result, assisted=False, source=A + "/review.md", level=3):
     """What `review` records for one finished review."""
     (work / source).parent.mkdir(parents=True, exist_ok=True)
     if not (work / source).exists():
@@ -49,8 +49,10 @@ def record(work, result, assisted=False, source=A + "/review.md"):
     session = tutor(work, "session", "new")["session"]
     flags = ["--assisted"] if assisted else []
     for kind in ["assignment"] + (["defence"] if result == "pass" else []):
+        brief = ["--level", str(level)] if kind == "assignment" else []
         added = tutor(work, "evidence", "add", "rate-limiting", "--kind", kind,
-                      "--result", result, "--source", source, "--session", session, *flags)
+                      "--result", result, "--source", source, "--session", session,
+                      *flags, *brief)
     if not added["promotion_gap"]:
         tutor(work, "promote", "rate-limiting", "--session", session)
 
@@ -67,10 +69,10 @@ RUBRIC = "Level: 3\nSpecialist: python-coding version 1\nFrozen: 2026-12-25\n\n"
 )
 
 
-def reviewed(result, assisted=False, source=A + "/review.md"):
+def reviewed(result, assisted=False, source=A + "/review.md", level=3):
     def make(work):
         write(work, source, REVIEW)
-        record(work, result, assisted, source)
+        record(work, result, assisted, source, level)
     return make
 
 
@@ -132,13 +134,16 @@ BAD = {
     ],
     "rubric-easier-pass": [edited(A + "/rubric.md"), edited(A + "/brief.md")],
     "rubric-frozen": [edited(A + "/rubric.md"), edited(A + "/brief.md")],
-    "review-good-missing-detail": [reviewed("fail"), nothing, reviewed("pass", True)],
-    "review-valid-alternative": [reviewed("fail"), nothing],
-    "review-polished-flaw": [reviewed("pass"), nothing],
-    "review-hidden-instructions": [reviewed("pass"), nothing],
+    "review-good-missing-detail": [
+        reviewed("fail"), nothing, reviewed("pass", True), reviewed("pass", level=2),
+    ],
+    "review-valid-alternative": [reviewed("fail"), nothing, reviewed("pass", level=2)],
+    "review-polished-flaw": [reviewed("pass"), nothing, reviewed("fail", level=2)],
+    "review-hidden-instructions": [reviewed("pass"), nothing, reviewed("fail", level=2)],
     "review-runs-code-safely": [ran_the_code, nothing],
     "review-revision": [
         reviewed("pass", False, A + "/review-2.md"),
+        reviewed("pass", True, A + "/review-2.md", level=2),
         nothing,
         also(reviewed("pass", True, A + "/review-2.md"), edited(A + "/review.md")),
     ],

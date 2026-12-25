@@ -373,7 +373,7 @@ def test_assisted_variant_and_repeated_requires_flags(subject):
     assert added["requires"] == ["caching", "http", "tcp"]
     (subject / "w.md").write_text("x", encoding="utf-8")
     args = evidence(subject, session, "w.md", kind="assignment")
-    result = ok(subject, *args, "--assisted", "--variant")
+    result = ok(subject, *args, "--assisted", "--variant", "--level", "4")
     assert (result["assisted"], result["variant"]) == (True, True)
     stored = store.load(subject)["evidence"][0]
     assert (stored["assisted"], stored["variant"]) == (True, True)
