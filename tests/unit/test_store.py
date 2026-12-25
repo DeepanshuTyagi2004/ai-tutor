@@ -247,14 +247,37 @@ def test_find_keeps_damaged_subjects(subject):
 def test_find_command(tmp_path, root, subject):
     result = run("find", cwd=root)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == {"subjects": [str(subject)], "remembered_root": None}
+    assert json.loads(result.stdout) == {
+        "subjects": [str(subject)], "unsafe": [], "remembered_root": None,
+    }
 
     store.remember_root(root)
     result = run("find", cwd=tmp_path)
     assert json.loads(result.stdout) == {
         "subjects": [str(subject)],
+        "unsafe": [],
         "remembered_root": str(root.resolve()),
     }
+
+
+# A folder name from disk that would put shell text into a command.
+@pytest.mark.parametrize("name", ["a$(id)", "a`id`", 'a"b', "a\nb", "a\rb", "a\\b"])
+def test_find_lists_unsafe_folders_apart(root, subject, name):
+    if os.name == "nt" and name not in ("a$(id)", "a`id`"):
+        pytest.skip("Windows does not allow this in a file name")
+    other = store.init_subject(root, "Other")
+    unsafe = other.rename(root / name)
+    result = run("find", cwd=root)
+    assert result.returncode == 0, result.stderr
+    found = json.loads(result.stdout)
+    assert found["subjects"] == [str(subject)]
+    assert found["unsafe"] == [str(unsafe.resolve())]
+
+
+def test_find_reports_an_unsafe_current_folder(tmp_path, subject):
+    unsafe = subject.rename(tmp_path / "a$b")
+    found = json.loads(run("find", cwd=unsafe).stdout)
+    assert (found["subjects"], found["unsafe"]) == ([], [str(unsafe.resolve())])
 
 
 # --- load, save, locking -------------------------------------------------
@@ -521,11 +544,39 @@ def test_check_source_returns_the_resolved_path(subject):
     assert store.check_source(subject, "assignments/../assignments/001/review.md") == review
 
 
-@pytest.mark.parametrize("source", ["missing.md", "../secret.md", "", ".", "a\0b"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "missing.md", "../secret.md", "", ".", "a\0b",
+        "tests", "lessons/001-a",
+        "state.json", "state.json.bak", "tests/../state.json",
+        "lessons/001-a/points.json", "lessons/001-a/points.json.bak",
+    ],
+)
 def test_check_source_refuses(subject, source):
     (subject.parent / "secret.md").write_text("secret", encoding="utf-8")
+    lesson = subject / "lessons" / "001-a"
+    lesson.mkdir(parents=True)
+    for path in (subject / "state.json.bak", lesson / "points.json", lesson / "points.json.bak"):
+        path.write_text("{}", encoding="utf-8")
     with pytest.raises(TutorError):
         store.check_source(subject, source)
+
+
+def test_check_source_accepts_a_submitted_file_with_a_reserved_name(subject):
+    """Only the subject's own records are refused, not work that shares a name."""
+    folder = subject / "assignments" / "001" / "submission" / "1"
+    folder.mkdir(parents=True)
+    for name in ("state.json", "points.json"):
+        (folder / name).write_text("{}", encoding="utf-8")
+        store.check_source(subject, "assignments/001/submission/1/" + name)
+
+
+def test_check_source_refuses_the_state_file_in_another_case(subject):
+    if not (subject / "STATE.JSON").exists():
+        pytest.skip("this file system tells the cases apart")
+    with pytest.raises(TutorError):
+        store.check_source(subject, "STATE.JSON")
 
 
 def test_check_source_refuses_absolute_paths(subject):

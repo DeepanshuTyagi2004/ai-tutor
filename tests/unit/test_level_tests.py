@@ -3,7 +3,7 @@ import pytest
 
 from test_promotion import (  # also puts the scripts folder on sys.path
     DAY, add, concept, evidence, exam, fails, ok, promote, refused, s,
-    start, at_level, new_state, subject, used,
+    start, at_level, new_state, record_then, subject, used,
 )
 from ai_tutor import rules, store
 from ai_tutor.store import TutorError
@@ -191,7 +191,7 @@ def test_a_corrected_assignment_counts_from_the_first_review():
     add(state, "assignment", 3, result="fail")
     source = state["evidence"][-1]["source"]
     exam(state, 3, 4)
-    rules.add_evidence(state, "caching", "assignment", "pass", source, s(5), DAY, level=3)
+    record_then(state, "caching", "assignment", "pass", source, s(5), DAY, level=3)
     assert promote(state) == 3
 
 
@@ -226,7 +226,7 @@ def test_one_source_covers_several_concepts():
     for id in ids[1:]:
         rules.add_concept(state, id, id, "sd")
     for id, result in zip(ids, ("pass", "pass", "fail")):
-        rules.add_evidence(state, id, "test", result, "t.md", s(1), DAY, level=1)
+        record_then(state, id, "test", result, "t.md", s(1), DAY, level=1)
     for id in ids[:2]:
         assert rules.promote(state, id, s(5), DAY) == 1
     assert rules.promotion_gap(state, "queues")

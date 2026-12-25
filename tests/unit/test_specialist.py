@@ -430,7 +430,8 @@ def test_damaged_state_gives_a_clean_error(subject, damage, command):
     if "evidence" in damage:
         state["concepts"] = {"y": None}
         command = ("evidence", "add", "y", "--kind", "recall", "--result", "pass",
-                   "--source", "state.json", "--session", "s")
+                   "--source", "note.md", "--session", "s")
+        (subject / "note.md").write_text("x", encoding="utf-8")
         state["sessions"] = ["s"]
     path.write_text(json.dumps(state), encoding="utf-8")
     before = path.read_bytes()

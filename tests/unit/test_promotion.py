@@ -33,18 +33,32 @@ def s(number):
     return "2026-12-26-%d" % number
 
 
+def record_then(state, id, kind, result, source, session, today, **flags):
+    """add_evidence as it happened then, when `session` was the latest one."""
+    sessions = state["sessions"]
+    end = sessions.index(session) + 1 if session in sessions else len(sessions)
+    later = sessions[end:]
+    del sessions[end:]
+    try:
+        return rules.add_evidence(
+            state, id, kind, result, source, session, today, **flags
+        )
+    finally:
+        sessions.extend(later)
+
+
 def add(state, kind, session, result="pass", **flags):
     source = "work/%d.md" % len(state["evidence"])
     if kind == "assignment":  # by default, a brief high enough for what follows
         flags.setdefault("level", 4 if flags.get("variant") else 3)
-    return rules.add_evidence(
+    return record_then(
         state, "caching", kind, result, source, s(session), DAY, **flags
     )
 
 
 def exam(state, level, session, result="pass", source=None, **flags):
     source = source or "test/%d.md" % len(state["evidence"])
-    return rules.add_evidence(
+    return record_then(
         state, "caching", "test", result, source, s(session), DAY, level=level,
         **flags
     )
@@ -276,7 +290,7 @@ def test_one_work_is_recorded_as_a_pass_once():
 
     def record(kind, result):
         level = 3 if kind == "assignment" else None
-        rules.add_evidence(
+        record_then(
             state, "caching", kind, result, "review.md", s(1), DAY, level=level
         )
 
@@ -286,7 +300,7 @@ def test_one_work_is_recorded_as_a_pass_once():
         record("assignment", "pass")
     record("defence", "pass")
     rules.add_concept(state, "cdn", "CDN", "sd")
-    rules.add_evidence(
+    record_then(
         state, "cdn", "assignment", "pass", "review.md", s(1), DAY, level=3
     )
     assert len(state["evidence"]) == 4
@@ -532,6 +546,13 @@ def test_evidence_needs_known_session_and_existing_source(subject):
     args = evidence(subject, session, "review.md")
     args[2] = "unknown"
     assert "unknown" in fails(subject, *args)
+
+
+def test_evidence_needs_the_latest_session(subject):
+    old = start(subject)
+    new = ok(subject, "session", "new")["session"]
+    assert "latest session" in fails(subject, *evidence(subject, old, "review.md"))
+    ok(subject, *evidence(subject, new, "review.md"))
 
 
 def test_source_outside_folder_is_refused(subject):

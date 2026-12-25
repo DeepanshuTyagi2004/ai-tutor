@@ -344,11 +344,21 @@ def new_session(state: dict, today: date, folder: "Path | None" = None) -> str:
     return session
 
 
+def _is_record(base: Path, target: Path) -> bool:
+    """True for state.json, points.json or a backup of one: never a source."""
+    records = [base / STATE_FILE, base / (STATE_FILE + ".bak")]
+    for name in ("points.json", "points.json.bak"):
+        records.extend(base.glob("lessons/*/" + name))
+    # samefile, because some file systems ignore case.
+    return any(path.exists() and target.samefile(path) for path in records)
+
+
 def check_source(folder: Path, source: str) -> Path:
-    """Resolve a path, relative to the subject folder, that must stay inside it."""
+    """Resolve a path, relative to the subject folder, to a file inside it."""
     refused = TutorError(
         "The source %r must be an existing file, given relative to %s and "
-        "inside it." % (source, folder)
+        "inside it, and not state.json, points.json or a backup of one."
+        % (source, folder)
     )
     relative = Path(source)
     if relative.anchor:  # absolute, or a Windows drive or root
@@ -357,7 +367,7 @@ def check_source(folder: Path, source: str) -> Path:
         base = Path(folder).resolve()
         target = (base / relative).resolve()
         target.relative_to(base)
-        if target == base or not target.exists():
+        if not target.is_file() or _is_record(base, target):
             raise refused
     except (OSError, ValueError, RuntimeError):
         raise refused
@@ -507,6 +517,13 @@ def _is_subject(folder: Path) -> bool:
         return True  # there, but unreadable or damaged
     # Other projects also keep a state.json.
     return isinstance(data, dict) and "schema" in data and "subject" in data
+
+
+def is_safe_path(path: Path) -> bool:
+    """False if the path holds what a shell could read as more than a name."""
+    text = str(path)
+    refused = "$`\"" if os.sep == "\\" else "$`\"\\"  # Windows separates with \
+    return text.splitlines() == [text] and not any(c in text for c in refused)
 
 
 def _subjects_in(folder: Path) -> list:

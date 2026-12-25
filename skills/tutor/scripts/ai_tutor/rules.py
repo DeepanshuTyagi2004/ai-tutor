@@ -84,8 +84,8 @@ def _check_session(state: dict, session: str) -> None:
 
 
 def _check_latest_session(state: dict, session: str, action: str) -> None:
-    """level_session decides which evidence is new enough for level 4, so an
-    older session must not be recorded as the one that changed a level.
+    """level_session and evidence sessions decide what is new enough for a
+    level, so nothing is recorded or changed in an older session.
     """
     _check_session(state, session)
     if session != state["sessions"][-1]:
@@ -174,7 +174,7 @@ def add_evidence(
             "not recorded."
         )
     _check_level(state, id, kind, source, level)
-    _check_session(state, session)
+    _check_latest_session(state, session, "Record evidence")
     if result == "pass":
         for e in state["evidence"]:
             if (e["concept"], e["kind"], e["source"], e["result"]) == (

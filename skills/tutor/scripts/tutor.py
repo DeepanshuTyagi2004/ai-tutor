@@ -30,8 +30,10 @@ def init(args):
 
 def find(args):
     root = store.remembered_root()
+    found = store.find_subjects(Path.cwd())
     return {
-        "subjects": [str(folder) for folder in store.find_subjects(Path.cwd())],
+        "subjects": [str(f) for f in found if store.is_safe_path(f)],
+        "unsafe": [str(f) for f in found if not store.is_safe_path(f)],
         "remembered_root": str(root) if root else None,
     }
 
