@@ -17,25 +17,25 @@ Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.m
 
 - No rubric: make one with `ai-tutor:rubric` from the brief alone before reading the work.
 - `help.md` says `Voided`: give feedback if wanted, record nothing.
-- The attempt is **assisted** if `help.md` shows help beyond the first hint, or it is a resubmission after you told them what was wrong, even if they fixed it alone.
+- The attempt is **assisted** if `help.md` shows two or more hints or any other help (a single hint is free), or it is a resubmission after you told them what was wrong, even if they fixed it alone.
 
 ## 2. Take and inspect
 
-Accept files, images, links or pasted text. Keep each attempt in its own `submission/<n>/` and never overwrite one. For a link, save the address and date. If it holds a secret (key, token, password), warn them and do not copy it into the folder.
+Accept files, images, links or pasted text. Keep each attempt in its own `submission/<n>/` and never overwrite one. A submitted file name with anything but letters, digits, dots, hyphens and underscores, or starting with a hyphen, never goes into a command: first copy the file to a safe name with your file tools. For a link, save the address and date. If it holds a secret (key, token, password), warn them and do not copy it into the folder.
 
 Read all of it before anything else. To run code: only after reading it, and after they say yes to your question; only in their own environment, preferring the client's sandbox; no installs, network or paid services without saying so first. Without a yes, review by reading.
 
-Say what you inspected, what you did not run, and what you could not inspect. Claim no result you did not see.
+Say what you inspected, what you did not run, and what you could not inspect, and write that as a line in this attempt's review file. Claim no result you did not see.
 
 ## 3. First ratings
 
-Rate every criterion by `grading.md`, citing the location and the reason. Accept a valid design you did not expect. Show the ratings and save them under `## First ratings` in `review.md` (a resubmission: `review-2.md`, and so on).
+Rate every criterion by `grading.md`, citing the location and the reason. Accept a valid design you did not expect. Show the ratings and save them under `## First ratings` in this attempt's review file: `review.md`, or for a resubmission `review-2.md`, and so on.
 
 Show **no corrected code or design** before the defence, not even a small fix.
 
 ## 4. Defence
 
-Ask one question per message, `unclear` and `fail` criteria first. Ask at least one question per concept, even when everything meets. Do not put the answer in the question. They may say you misread the work: check again. A request to be told the answer is not an answer. Save questions and answers under `## Defence`.
+Ask one question per message, `unclear` and `fail` criteria first. Ask at least one question per concept, even when everything meets. Do not put the answer in the question. They may say you misread the work: check again. A request to be told the answer: the voiding rule applies (`teaching.md`; warn first, and after their yes add `Voided: <date>, solution explained` to `help.md` and record nothing). Save questions and answers under `## Defence`.
 
 ## 5. Final
 
@@ -43,11 +43,19 @@ Under `## Final ratings`, settle every criterion by `grading.md`. Then give each
 
 ## 6. Record
 
-Save the whole review first: it is the `--source`. Use this conversation's session (`state.md`); add `--assisted` for an assisted attempt and `--variant` if the brief says so.
+Save the whole review first: this attempt's file is the `--source`. Use this conversation's session, and if it has none yet, run `session new` first (`state.md`); add `--assisted` for an assisted attempt and `--variant` if the brief says so.
 
-1. Each concept: `evidence add <id> --kind assignment --level <Level in brief.md> --result <result> --source assignments/<folder>/review.md`.
-2. Each concept whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags. A concept that did not pass gets no defence pass: you have just shown them the problem.
-3. For each concept whose `promotion_gap` is empty, `promote` it once, now.
+On a resubmission, record only the concepts that had not passed before.
+
+1. Each of those concepts: `evidence add <id> --kind assignment --level <Level in brief.md> --result <result> --source assignments/<folder>/<this attempt's review file>`.
+2. Each of those concepts whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags. A concept that did not pass gets no defence pass: you have just shown them the problem.
+3. `promote` each concept as `state.md` says while its `promotion_gap` is empty.
 4. Tell them in plain words the level and what is still missing. Level 3 needs an unaided pass on a brief set at level 3 or higher and an unaided recall or defence pass from different sessions, so the second may have to wait.
+
+## 7. Disputes and repeats
+
+A question about a finished review, or the same work handed in again (compare it with the earlier `submission/`), is not a new attempt. Check, then confirm or correct the existing review. Create no new record for a concept that already passed, and none at all if nothing changes.
+
+If a rating was wrong against the work as submitted, add `## Correction` to that review file (criterion, old and new rating, reason) and tell them. A concept that now passes: `evidence add` as in step 6 with that file as `--source` and `--assisted`, because they had been told what was wrong. A record cannot be removed: if a correction goes against them, note it and say so.
 
 In chat-only mode, keep the review in the chat, record nothing, and call levels estimated.

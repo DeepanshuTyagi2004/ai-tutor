@@ -314,15 +314,30 @@ def edit(folder: Path):
         yield state
 
 
-def new_session(state: dict, today: date) -> str:
-    """Append and return the next session id for `today`, such as 2026-12-26-1."""
+def _has_notes(folder: Path, session: str) -> bool:
+    """True if sessions/ already holds <id>.md or <id>-....md."""
+    return any(
+        path.name == session + ".md" or path.name.startswith(session + "-")
+        for path in (Path(folder) / "sessions").glob("*.md")
+    )
+
+
+def new_session(state: dict, today: date, folder: "Path | None" = None) -> str:
+    """Append and return the next session id for `today`, such as 2026-12-26-1.
+
+    With `folder`, an id that already has notes there is skipped: notes can be
+    written without Python, and a new session must not take them over.
+    """
     prefix = today.isoformat() + "-"
     numbers = [
         int(session[len(prefix):])
         for session in state["sessions"]
         if session.startswith(prefix)
     ]
-    session = prefix + str(max(numbers, default=0) + 1)
+    number = max(numbers, default=0) + 1
+    while folder is not None and _has_notes(folder, prefix + str(number)):
+        number += 1
+    session = prefix + str(number)
     state["sessions"].append(session)
     return session
 

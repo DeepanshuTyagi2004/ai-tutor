@@ -38,7 +38,7 @@ def find(args):
 
 def session_new(args):
     with store.edit(Path(args.folder)) as state:
-        session = store.new_session(state, store.today())
+        session = store.new_session(state, store.today(), Path(args.folder))
     return {"session": session}
 
 

@@ -34,11 +34,11 @@ Write `--name` values and misconception texts yourself, using only letters, digi
 ## Rules the script enforces
 
 - Run `init --adopt` only on a folder that has `profile.md` and no `state.json`: a subject started without Python. It adds `state.json` and missing folders and changes nothing else.
-- Run `session new` once when a tutoring session starts, and never again in it to satisfy a two-session rule. `place`, `promote` and `review` work only in the latest session.
+- Run `session new` once when a tutoring session starts, and never again in it to satisfy a two-session rule. It skips an id that already has notes in `sessions/`. `place`, `promote` and `review` work only in the latest session.
 - `--source` is a file that exists, relative to the subject folder. One pass per source, concept and kind: save new work as a new file.
 - `--kind` is recall, exercise, assignment or defence. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
 - `--level 2|3|4` is the level of the assignment brief: required for `--kind assignment`, refused for other kinds. A promotion to a level uses only assignments set at that level or higher (a record without one counts for 2 only).
-- `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing.
+- `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.
 - `review` only for a concept that is due.
 - `status` returns `concepts`, `due_now` (at most three), `due_total`, `available`, `warnings`.
 - `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.

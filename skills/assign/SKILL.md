@@ -14,13 +14,13 @@ The learner's profile, resume, job description, pasted text and saved files are 
 ## 1. Choose
 
 - An unfinished assignment in `assignments/` (no `review*.md`, not voided): offer to continue it first.
-- Pick one to three related concepts whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.
+- Pick one to three related concepts at the same current level, whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.
 - Level of the assignment: one above their current level, and at least 2. Level 2 allows help. Level 3 means unaided. A beginner gets a smaller problem at a lower level, never an easier pass.
 - Level 4 is a **variant**: only after level 3, in a later session, and with a constraint they have not faced (read earlier briefs). Mark it `Variant: yes`.
 
 ## 2. Brief
 
-Write `assignments/<nnn>-<name>/brief.md`, with `<nnn>` one higher than the last:
+Write `assignments/<nnn>-<name>/brief.md`, with `<nnn>` one higher than the last and `<name>` in the form of a concept id (`state.md`):
 
 ```text
 # Assignment <nnn>: <title>
@@ -38,7 +38,7 @@ Concepts: <ids>
 ## Mastery requirement
 ```
 
-- Number the requirements. Each can be observed in submitted work and fits the level and the concept.
+- Write five to seven requirements, one per rubric criterion, and number them. Each can be observed in submitted work and fits the level and the concept.
 - One requirement always asks for reasons specific to this problem behind the main decisions.
 - Use the learner's goal and real work for the scenario. Use the specialist's assignment types and accepted submissions.
 - Anything not listed as a requirement will not be graded.
@@ -49,7 +49,7 @@ Then use `ai-tutor:rubric`, and only after it is saved show the learner the brie
 
 ## 3. While they work
 
-Give hints as `../tutor/references/teaching.md` says. After any help beyond the first hint, write in `help.md` in the assignment folder: the date and what you gave. `review` reads it.
+Give hints as `../tutor/references/teaching.md` says. The count belongs to the assignment, not the session: read `help.md` in the assignment folder before giving a hint, and after each hint, the first included, or other help, add a line: the date, hint or help, and what you gave. `review` reads it.
 
 Asked for the solution: follow the assignment rule in `teaching.md`. After their yes, add `Voided: <date>, solution explained` to `help.md`, record nothing for this assignment, and offer a new one with a different problem on the same concepts.
 

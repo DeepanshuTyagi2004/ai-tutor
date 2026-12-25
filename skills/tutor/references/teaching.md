@@ -11,7 +11,7 @@ When stuck, give hints in order, one per message, and stop as soon as they can g
 3. A partial example.
 4. The answer.
 
-The first hint is free. Any hint after it makes the attempt **assisted**. "Just tell me" is always allowed: answer at once, then record the attempt with `--assisted` (result `fail` or `partial`: what they showed themselves).
+The first hint is free. Any hint after it makes the attempt **assisted**. An exercise that carries into another session keeps its count: write each hint, the first included, in the session note with the exercise, and read it before giving one. "Just tell me" is always allowed: answer at once, then record the attempt with `--assisted` (result `fail` or `partial`: what they showed themselves).
 
 For an assignment, first warn that revealing the solution voids it. After a yes, explain it, record no evidence, and offer a different assignment on the same concepts.
 
