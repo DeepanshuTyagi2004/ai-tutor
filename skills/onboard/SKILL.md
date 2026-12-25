@@ -18,6 +18,8 @@ Ask everything in one turn, and never what the first message already says.
 - **With a clickable question tool** (`modes.md`): one call of at most four questions, for those with natural choices: folder (the full default path first), goal type, current level, weekly time. Each allows free text or skipping. Offer details that need typing (target role, job description, resume) as optional in that same turn, never in a round of their own. Choosing the folder shown is its yes; skipping it is not.
 - **Otherwise**, send one message: a short numbered list of at most six questions.
 
+What to ask:
+
 1. Folder: the full path as a default to accept (`modes.md`). Omit if the folder exists, or in chat-only mode.
 2. Goal, unless already given.
 3. How much they already know.
