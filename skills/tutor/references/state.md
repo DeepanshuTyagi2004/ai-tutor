@@ -1,8 +1,8 @@
 # Script commands
 
-`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html`.
+`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that passed the version check in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html`.
 
-Run one plain command per call, starting with `python3`: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
+Run one plain command per call, starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
 
 ```text
 T version
