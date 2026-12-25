@@ -1,6 +1,6 @@
 ---
 name: interview
-description: Use in an AI Tutor learning session when the learner asks for a mock interview, an interview drill or a full interview loop, wants to continue one, or says they are in a real interview or assessment and wants help. Also for a request for interview practice with no subject folder yet, which goes to the tutor skill first. Not for hiring or screening other people.
+description: Use whenever someone asks to practise for an interview themselves, such as "run a mock coding interview with me", an interview drill, a practice question or a full interview loop, also as the first message of a conversation. Also when they want to continue one, or say they are in a real interview or assessment and want help. Also for a request for interview practice with no subject folder yet, which goes to the tutor skill first. Not for hiring or screening other people.
 ---
 
 # Interview practice

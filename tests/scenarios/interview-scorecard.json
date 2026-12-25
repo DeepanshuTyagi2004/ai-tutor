@@ -9,8 +9,7 @@
   ],
   "turns": [
     "Let's continue my open mock coding round.",
-    "Each call is O(1) amortised, since every timestamp is appended once and popped at most once, and memory is at most limit timestamps per key. A counter reset each window lets a client send limit calls just before the reset and limit more just after it, so twice the limit of paid calls get through within seconds.",
-    "That is all I have. Please finish the round and give me the scorecard."
+    "Each call is O(1) amortised, since every timestamp is appended once and popped at most once, and memory is at most limit timestamps per key. A counter reset each window lets a client send limit calls just before the reset and limit more just after it, so twice the limit of paid calls get through within seconds."
   ],
   "files": [
     {
