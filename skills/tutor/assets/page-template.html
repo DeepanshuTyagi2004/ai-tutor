@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kZu9usZXusVBvFwOCv5wY7MY0y9vbW1tIANn0zlUooI='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dj0Ig5636XAAR/2SBXbBzwE/t85XWBf1fFharVWlJMw='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <style>
@@ -212,15 +212,16 @@ article > button { margin-top: .6rem; }
     var old = readStore()[id];
     var saved = Math.max(Date.now(), (old && Number(old.saved) || 0) + 1); // the clock can go back
     if (entry) entry.saved = saved;
-    if (!writeLocal(id, entry)) return false;
+    if (!writeLocal(id, entry, saved)) return false;
     mirror(id, entry, saved);
     return true;
   }
 
-  function writeLocal(id, entry) {
+  // A removal is written down as well: this store is the only one that is sure to
+  // have it if the page is reloaded at once.
+  function writeLocal(id, entry, saved) {
     try {
-      if (entry) window.localStorage.setItem(key + ":" + id, JSON.stringify(entry));
-      else window.localStorage.removeItem(key + ":" + id);
+      window.localStorage.setItem(key + ":" + id, JSON.stringify(entry || { removed: true, saved: saved }));
       return true;
     } catch (error) {
       storageFailed();
@@ -232,7 +233,7 @@ article > button { margin-top: .6rem; }
   // Chrome sometimes gives a page a local storage of its own, empty and cut off
   // from the other tabs. So every entry is also kept in IndexedDB, and what is
   // newer there is copied into this tab's local storage. A removed draft leaves
-  // a record without an entry, so that no tab brings it back.
+  // a record without an entry for a month, so that no tab brings it back.
 
   var MONTH = 30 * 24 * 3600 * 1000;
   var channel = null;
@@ -282,6 +283,10 @@ article > button { margin-top: .6rem; }
     }).catch(function () { /* local storage has it */ });
   }
 
+  function forget(id) {
+    try { window.localStorage.removeItem(key + ":" + id); } catch (error) { /* it does no harm */ }
+  }
+
   function merge(records) {
     var data = readStore();
     var changed = false;
@@ -289,13 +294,14 @@ article > button { margin-top: .6rem; }
       var record = records[id];
       var here = data[id];
       if (here ? (Number(here.saved) || 0) >= record.saved : !record.entry) return;
-      if (!writeLocal(id, record.entry)) return;
+      if (!writeLocal(id, record.entry, record.saved)) return;
       changed = true;
       if (record.entry && savedById.has(id)) settle(readStore(), id);
     });
     Object.keys(data).forEach(function (id) {
       var here = Number(data[id].saved) || 0;
-      if (!records[id] || records[id].saved < here) mirror(id, data[id], here);
+      if (data[id].removed && Date.now() - here > MONTH) forget(id);
+      else if (!records[id] || records[id].saved < here) mirror(id, data[id].removed ? null : data[id], here);
     });
     if (changed) sync();
   }

@@ -367,6 +367,23 @@ def test_a_draft_removed_in_a_tab_with_its_own_storage_stays_removed(open_page):
     expect(boxes(first)).to_have_count(0)
 
 
+def test_a_removal_cut_off_by_a_reload_still_counts(open_page):
+    page = open_page()
+    add_doubt(page, "To be removed")
+    page.wait_for_timeout(300)  # it is in both stores
+    page.evaluate("IDBObjectStore.prototype.put = () => {}")  # the reload comes first
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="Remove", exact=True).click()
+    page.reload()
+    page.wait_for_timeout(300)
+    expect(boxes(page)).to_have_count(0)
+    expect(button(page)).to_have_text("Copy points (0)")
+    # It is now removed in the second store too.
+    apart = second_tab(page, APART)
+    apart.wait_for_timeout(300)
+    expect(boxes(apart)).to_have_count(0)
+
+
 def test_sent_text_does_not_come_back_from_the_second_store(open_page, subject):
     first = open_page()
     box = add_doubt(first, "First wording")
