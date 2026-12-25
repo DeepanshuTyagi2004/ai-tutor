@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2I3IMWmpyBgFW02VD3mEAH9ye4vCuEpqXmj4WGUhDQs='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dj0Ig5636XAAR/2SBXbBzwE/t85XWBf1fFharVWlJMw='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <style>
@@ -125,6 +125,7 @@ article > button { margin-top: .6rem; }
   var page = document.body.dataset;
   var version = Number(page.version);
   var key = "ai-tutor:" + page.subject + ":" + page.lesson;
+  var entryKey = key + ":p-"; // the start of every draft's own key
   var main = document.getElementById("tutor-lesson");
   var bar = document.getElementById("tutor-bar");
   var copyButton = document.getElementById("tutor-copy");
@@ -187,29 +188,122 @@ article > button { margin-top: .6rem; }
     warn("This browser will not save your text. Copy your points before you close this page.");
   }
 
+  // Each draft has its own entry. A tab can see an empty or old storage, so it
+  // must never write back, and so erase, text that is not its own.
   function readStore() {
-    var text = null;
-    try { text = window.localStorage.getItem(key); } catch (error) { storageFailed(); }
+    var data = {};
     try {
-      var data = JSON.parse(text);
-      return data && typeof data === "object" ? data : {};
+      var storage = window.localStorage;
+      for (var i = 0; i < storage.length; i += 1) {
+        var name = storage.key(i);
+        if (name === null || name.indexOf(entryKey) !== 0) continue;
+        try {
+          var entry = JSON.parse(storage.getItem(name));
+          if (entry && typeof entry === "object") data[name.slice(key.length + 1)] = entry;
+        } catch (error) { /* a damaged entry must not hide the others */ }
+      }
     } catch (error) {
-      return {};
+      storageFailed();
     }
+    return data;
   }
 
-  // One entry is changed at a time, so a second open tab does not lose text.
   function writeStore(id, entry) {
-    var data = readStore();
-    if (entry) data[id] = entry;
-    else delete data[id];
+    var old = readStore()[id];
+    var saved = Math.max(Date.now(), (old && Number(old.saved) || 0) + 1); // the clock can go back
+    if (entry) entry.saved = saved;
+    if (!writeLocal(id, entry, saved)) return false;
+    mirror(id, entry, saved);
+    return true;
+  }
+
+  // A removal is written down as well: this store is the only one that is sure to
+  // have it if the page is reloaded at once.
+  function writeLocal(id, entry, saved) {
     try {
-      window.localStorage.setItem(key, JSON.stringify(data));
+      window.localStorage.setItem(key + ":" + id, JSON.stringify(entry || { removed: true, saved: saved }));
       return true;
     } catch (error) {
       storageFailed();
       return false;
     }
+  }
+
+  // --- the second store ----------------------------------------------------
+  // Chrome sometimes gives a page a local storage of its own, empty and cut off
+  // from the other tabs. So every entry is also kept in IndexedDB, and what is
+  // newer there is copied into this tab's local storage. A removed draft leaves
+  // a record without an entry for a month, so that no tab brings it back.
+
+  var MONTH = 30 * 24 * 3600 * 1000;
+  var channel = null;
+  try {
+    channel = new BroadcastChannel(key);
+    channel.onmessage = catchUp;
+  } catch (error) { /* tabs then catch up when they get the focus */ }
+
+  var database = new Promise(function (done) {
+    try {
+      var request = window.indexedDB.open("ai-tutor", 1);
+      request.onupgradeneeded = function () { request.result.createObjectStore("drafts"); };
+      request.onsuccess = function () { done(request.result); };
+      request.onerror = request.onblocked = function () { done(null); };
+    } catch (error) {
+      done(null); // local storage alone still works
+    }
+  });
+
+  function mirror(id, entry, saved) {
+    database.then(function (db) {
+      if (!db) return;
+      var work = db.transaction("drafts", "readwrite");
+      var table = work.objectStore("drafts");
+      var old = table.get(key + ":" + id);
+      old.onsuccess = function () {
+        if (!old.result || old.result.saved <= saved) table.put({ entry: entry, saved: saved }, key + ":" + id);
+      };
+      work.oncomplete = function () { if (channel) channel.postMessage("changed"); };
+    }).catch(function () { /* local storage has it */ });
+  }
+
+  function catchUp() {
+    database.then(function (db) {
+      if (!db || !storageWorks) return;
+      var records = {};
+      var work = db.transaction("drafts", "readwrite");
+      var walk = work.objectStore("drafts").openCursor(IDBKeyRange.bound(entryKey, entryKey + "\uffff"));
+      walk.onsuccess = function () {
+        var at = walk.result;
+        if (!at) return;
+        if (!at.value.entry && Date.now() - at.value.saved > MONTH) at.delete();
+        else records[at.key.slice(key.length + 1)] = at.value;
+        at.continue();
+      };
+      work.oncomplete = function () { merge(records); };
+    }).catch(function () { /* local storage has it */ });
+  }
+
+  function forget(id) {
+    try { window.localStorage.removeItem(key + ":" + id); } catch (error) { /* it does no harm */ }
+  }
+
+  function merge(records) {
+    var data = readStore();
+    var changed = false;
+    Object.keys(records).forEach(function (id) {
+      var record = records[id];
+      var here = data[id];
+      if (here ? (Number(here.saved) || 0) >= record.saved : !record.entry) return;
+      if (!writeLocal(id, record.entry, record.saved)) return;
+      changed = true;
+      if (record.entry && savedById.has(id)) settle(readStore(), id);
+    });
+    Object.keys(data).forEach(function (id) {
+      var here = Number(data[id].saved) || 0;
+      if (data[id].removed && Date.now() - here > MONTH) forget(id);
+      else if (!records[id] || records[id].saved < here) mirror(id, data[id].removed ? null : data[id], here);
+    });
+    if (changed) sync();
   }
 
   function stored(data, id) {
@@ -263,24 +357,28 @@ article > button { margin-top: .6rem; }
     }
     var data = readStore();
     Object.keys(data).forEach(function (id) {
-      var draft = fromStore(data, id);
-      if (!draft) return;
-      var sent = savedById.get(id);
-      if (sent) {
-        if (oneLine(sent.text) === oneLine(draft.text)) {
-          writeStore(id, null);
-          return;
-        }
-        // Changed after it was copied: keep the change as a new point. The new
-        // entry is written before the old one goes, in case storage is full.
-        draft.id = newId();
-        draft.base = "";
-        draft.copied = false;
-        if (keep(draft)) writeStore(id, null);
-      }
-      drafts.push(draft);
+      var draft = settle(data, id);
+      if (draft) drafts.push(draft);
     });
     drafts.sort(function (a, b) { return a.at - b.at; });
+  }
+
+  // The unsent text of an entry, or null if the page now holds it.
+  function settle(data, id) {
+    var draft = fromStore(data, id);
+    var sent = savedById.get(id);
+    if (!draft || !sent) return draft;
+    if (oneLine(sent.text) === oneLine(draft.text)) {
+      writeStore(id, null);
+      return null;
+    }
+    // Changed after it was copied: keep the change as a new point. The new
+    // entry is written before the old one goes, in case storage is full.
+    draft.id = newId();
+    draft.base = "";
+    draft.copied = false;
+    if (keep(draft)) writeStore(id, null);
+    return draft;
   }
 
   function fromStore(data, id) {
@@ -739,8 +837,10 @@ article > button { margin-top: .6rem; }
   main.querySelectorAll("textarea").forEach(grow);
 
   window.addEventListener("storage", function (event) {
-    if (event.key === key) sync();
+    if (event.key && event.key.indexOf(entryKey) === 0) sync();
   });
+  window.addEventListener("focus", catchUp);
+  catchUp();
   // A box that was skipped while it had the focus is updated once it loses it.
   main.addEventListener("focusout", function () { window.setTimeout(sync, 0); });
 

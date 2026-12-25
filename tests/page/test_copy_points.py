@@ -48,7 +48,10 @@ Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
 }});
 """
 # A tab that has not heard about changes made in other tabs.
-DEAF = "window.addEventListener('storage', e => e.stopImmediatePropagation(), true);"
+DEAF = """
+window.addEventListener('storage', e => e.stopImmediatePropagation(), true);
+delete window.BroadcastChannel;
+"""
 # The copy finishes only when the test says so.
 SLOW_CLIPBOARD = """
 window.copied = [];
@@ -56,15 +59,24 @@ Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
   writeText: text => new Promise(done => { window.finishCopy = () => { window.copied.push(text); done(); }; })
 }});
 """
+# A tab with a local storage of its own. Chrome sometimes gives a page one when it
+# loads right after another tab has written: it starts empty and stays apart.
+APART = """
+const own = new Map();
+const store = Storage.prototype;
+store.setItem = (key, value) => { own.set(String(key), String(value)); };
+store.getItem = key => own.has(String(key)) ? own.get(String(key)) : null;
+store.removeItem = key => { own.delete(String(key)); };
+store.key = index => [...own.keys()][index] ?? null;
+Object.defineProperty(store, 'length', {get: () => own.size});
+window.addEventListener('storage', e => e.stopImmediatePropagation(), true);
+"""
 # Storage has room to change or remove entries, but not to add one.
 FULL_STORAGE = """
 const real = Storage.prototype.setItem;
 Storage.prototype.setItem = function (key, value) {
-  if (key.startsWith('ai-tutor:') && !key.endsWith(':test')) {
-    const old = Object.keys(JSON.parse(this.getItem(key) || '{}'));
-    if (Object.keys(JSON.parse(value)).some(id => !old.includes(id))) {
-      throw new DOMException('full', 'QuotaExceededError');
-    }
+  if (key.startsWith('ai-tutor:') && !key.endsWith(':test') && this.getItem(key) === null) {
+    throw new DOMException('full', 'QuotaExceededError');
   }
   return real.call(this, key, value);
 };
@@ -324,6 +336,82 @@ def values(page):
     """The doubts a fresh load of the page shows."""
     page.reload()
     return sorted(box.input_value() for box in boxes(page).all())
+
+
+def test_a_tab_with_storage_of_its_own_loses_nothing(open_page):
+    first = open_page()
+    add_doubt(first, "Written first")
+    apart = second_tab(first, APART)
+    expect(boxes(apart)).to_have_value("Written first")
+    add_doubt(apart, "Written apart", "ttl")
+    expect(boxes(first, "ttl")).to_have_value("Written apart")
+    boxes(first).fill("Written first, then changed")
+    expect(boxes(apart)).to_have_value("Written first, then changed")
+    apart.close()
+    first.reload()
+    expect(boxes(first)).to_have_value("Written first, then changed")
+    expect(boxes(first, "ttl")).to_have_value("Written apart")
+    expect(button(first)).to_have_text("Copy points (2)")
+
+
+def test_a_draft_removed_in_a_tab_with_its_own_storage_stays_removed(open_page):
+    first = open_page()
+    add_doubt(first, "To be removed").blur()  # a box in use is left alone
+    apart = second_tab(first, APART)
+    expect(boxes(apart)).to_have_value("To be removed")
+    apart.once("dialog", lambda dialog: dialog.accept())
+    apart.get_by_role("button", name="Remove", exact=True).click()
+    expect(boxes(first)).to_have_count(0)
+    first.reload()
+    first.wait_for_timeout(300)
+    expect(boxes(first)).to_have_count(0)
+
+
+def test_a_removal_cut_off_by_a_reload_still_counts(open_page):
+    page = open_page()
+    add_doubt(page, "To be removed")
+    page.wait_for_timeout(300)  # it is in both stores
+    page.evaluate("IDBObjectStore.prototype.put = () => {}")  # the reload comes first
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="Remove", exact=True).click()
+    page.reload()
+    page.wait_for_timeout(300)
+    expect(boxes(page)).to_have_count(0)
+    expect(button(page)).to_have_text("Copy points (0)")
+    # It is now removed in the second store too.
+    apart = second_tab(page, APART)
+    apart.wait_for_timeout(300)
+    expect(boxes(apart)).to_have_count(0)
+
+
+def test_sent_text_does_not_come_back_from_the_second_store(open_page, subject):
+    first = open_page()
+    box = add_doubt(first, "First wording")
+    block = copy(first)
+    box.fill("Better wording")
+    pages.add_points(subject, block)
+    pages.build(subject, LESSON)
+    apart = second_tab(first, APART)
+    expect(boxes(apart)).to_have_value("Better wording")
+    expect(boxes(apart)).to_have_count(1)
+    expect(button(apart)).to_have_text("Copy points (1)")
+
+
+def test_newer_text_wins_when_the_clock_goes_back(open_page):
+    page = open_page()
+    box = add_doubt(page, "Older")
+    page.evaluate("const now = Date.now; Date.now = () => now() - 3600000")
+    box.fill("Newer")
+    apart = second_tab(page, APART)
+    expect(boxes(apart)).to_have_value("Newer")
+    page.wait_for_timeout(300)
+    assert values(page) == ["Newer"]
+
+
+def test_page_works_without_the_second_store(open_page):
+    page = open_page(CLIPBOARD, "Object.defineProperty(window, 'indexedDB', {get: () => { throw new Error('no'); }});")
+    add_doubt(page, "Still saved")
+    assert values(page) == ["Still saved"]
 
 
 LONG = "short plus much more work"
