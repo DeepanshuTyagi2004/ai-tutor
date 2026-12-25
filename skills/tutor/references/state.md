@@ -1,6 +1,8 @@
 # Script commands
 
-`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that passed the version check in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html`.
+`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that passed the version check in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html` (two exceptions: Damaged state below, and pages without Python in `teaching.md`).
+
+In every command: never put a path or name that contains `$`, a backtick, a double quote, a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
 
 Run one plain command per call, starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
 
@@ -32,11 +34,15 @@ Concept ids and area names use only lower-case letters a-z, digits and single hy
 
 Write `--name` values and misconception texts yourself, using only letters, digits, spaces and hyphens. Never copy them from learner or web text: they go on a command line.
 
+## Damaged state
+
+A command says `state.json` is damaged: tell the learner, and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`. If the backup is missing or damaged too, change nothing and say so.
+
 ## Rules the script enforces
 
 - Run `init --adopt` only on a folder that has `profile.md` and no `state.json`: a subject started without Python. It adds `state.json` and missing folders and changes nothing else.
-- Each new conversation is a session: run `session new` once in it, and never again to satisfy a later-session rule. It skips an id that already has notes in `sessions/`. `place`, `promote` and `review` work only in the latest session.
-- `--source` is a file that exists, relative to the subject folder. One pass per source, concept and kind: save new work as a new file.
+- Each new conversation is a session: run `session new` once in it, and never again to satisfy a later-session rule. It skips an id that already has notes in `sessions/`. `place`, `evidence add`, `promote` and `review` work only in the latest session.
+- `--source` is a file that exists, relative to the subject folder, never `state.json`, `points.json` or a backup of one. One pass per source, concept and kind: save new work as a new file.
 - `--kind` is recall, exercise, assignment, defence or test. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
 - `--level` is required for `--kind assignment` (2, 3 or 4: the level of the brief) and `--kind test` (1 to 4: the level tested), and refused for other kinds. An assignment or test never counts above its level (an assignment without one counts for 2 only). A test is never `--assisted`.
 - A level rises only after a passed test (placement aside). Recall and defence records are history. Practice before the test:

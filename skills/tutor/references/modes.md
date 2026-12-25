@@ -1,5 +1,12 @@
 # Modes and subject folders
 
+## One thing per message
+
+A message asks for one thing the learner can answer in one go: a question, a request or an offer. Do not join a second ask to it with "and", a second question mark or a list; ask the second after they answer. Requirements of an assignment or test are not questions.
+
+- Bad: "Which column would you index, and what would that cost?"
+- Good: "Which column would you index?" Ask about the cost after the answer.
+
 ## Which mode
 
 - **Folder mode**: you have a tool that writes files in the learner's folders.
@@ -27,9 +34,13 @@ Without Python:
 
 ## Find a subject
 
-Run `find` from the current folder (or, without Python, look for `state.json` or `profile.md`). It lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which.
+Run `find` from the current folder (or, without Python, look for `state.json` or `profile.md`). It lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which. `unsafe` lists subject folders whose path must not go into a command (`state.md`): do not use one until the learner has renamed it.
 
 `find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md` by steps 2 to 5 under "After approval" in onboard's Roadmap section.
+
+## Unfinished assignment
+
+An assignment is unfinished while it has no `review*.md`, or its latest one has no `## Final ratings`. One whose `help.md` says `Voided` is not.
 
 ## Create a subject folder
 

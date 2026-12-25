@@ -33,7 +33,7 @@ python tests/scenarios/stability.py --area system-design
 
 Token use seen so far:
 
-- one scenario: about 20,000 to 480,000;
+- one scenario: about 20,000 to 930,000;
 - the full stability test: about 2 million.
 
 Run only what your change affects. `--dry-run` shows how many calls the stability test would make. Results are saved in `tests/scenarios/out/`, which git ignores.
@@ -66,7 +66,7 @@ A skill description starts with "Use in an AI Tutor learning session" or names a
 
 - A level rises only on recorded evidence, one level at a time.
 - One record supports one promotion.
-- Only the script writes `state.json`, `points.json` and `index.html`.
+- Only the script writes `state.json`, `points.json` and, when Python is available, `index.html`.
 - The script checks that evidence exists. It cannot check that the AI graded correctly.
 
 **Level tests**

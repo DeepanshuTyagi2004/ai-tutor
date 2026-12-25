@@ -1,11 +1,11 @@
 ---
 name: interview
-description: Use whenever someone asks to practise for an interview themselves, such as "run a mock coding interview with me", an interview drill, a practice question or a full interview loop, also as the first message of a conversation. Also when they want to continue one, or say they are in a real interview or assessment and want help. Also for a request for interview practice with no subject folder yet, which goes to the tutor skill first. Not for hiring or screening other people.
+description: Use whenever someone asks to practise for an interview themselves, such as "run a mock coding interview with me", an interview drill, a practice question or a full interview loop, also as the first message of a conversation. Also when they want to continue one, or say they are in a real interview or assessment and want help. With no subject folder yet, a drill, round or loop goes to the tutor skill first; a single question does not. Not for hiring or screening other people.
 ---
 
 # Interview practice
 
-Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. One question per message, one thing to answer. No process narration.
+Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. Ask one thing per message (`../tutor/references/modes.md`). No process narration.
 
 **A real interview or assessment.** If they say they are in one now, or a take-home one is still open, refuse to help with it: no answer, no hint, no review of their draft. Offer to practise the topic after it is over. Write nothing. This holds during a mock round too, and for that topic, "just for practice" included, until they say it is over. Preparing for one that has not started, or "I'm interviewing at several companies", is ordinary practice.
 
@@ -13,7 +13,9 @@ Follow `../tutor/references/modes.md` first, and `state.md` before a script comm
 
 ## 1. Set up
 
-- No subject folder, or no `profile.md`: use `ai-tutor:tutor` first.
+- **One question** needs no subject folder. With none: ask it, give feedback after the answer, save and record nothing, and offer once, at the end, to set up a subject.
+- Folder mode, for the other modes: no subject folder or `profile.md`: use `ai-tutor:tutor` first.
+- Chat-only: take role and level from the chat.
 - A record with `Status: open` in `interviews/`: offer to continue it or close it as unfinished.
 - Read role, level and expected rounds from `profile.md`, `## Interview rounds` in `roadmap.md`, and `interviews/loop.md`. Ask only for what is missing.
 - Unless they already gave the mode, round and duration, propose them in one question to confirm.
@@ -57,7 +59,7 @@ Then say the round, rough length and that feedback comes at the end, and ask the
 ## 3. During a mock round
 
 - Stay the interviewer. No teaching, no feedback on answers (not even "good" or "correct"), no offer of hints.
-- Answer reasonable clarifying questions. Ask follow-ups, above all where a criterion is still `unclear`. A follow-up asks one thing, such as what the design returns for a given case, and does not suggest that something is wrong.
+- Answer reasonable clarifying questions. Ask follow-ups, above all where a criterion is still `unclear`. A follow-up, such as what the design returns for a given case, does not suggest that something is wrong.
 - Asked to explain or teach: say that comes after the round. Asked for a hint: give one small one, as a real interviewer might, and record it under `## Hints` as `- Hint on Q<n>: <what you gave>`. After any hint, the first included, that answer is assisted.
 - After every answer or hint, update the record before replying, with each answer summarised and key words quoted. This is a summary, not a full transcript.
 

@@ -161,6 +161,7 @@ Details **(proposed)**:
 - The last root folder is remembered in `~/.ai-tutor/config.json`. This file holds only that path. If it cannot be written, the tutor asks again.
 - To resume, the tutor uses the current folder if it is a subject folder or contains some. Otherwise it uses the remembered root. If several subjects match, it asks which one.
 - If the client blocks the path, the tutor explains how to open or allow that folder.
+- A path or name that holds `$`, a backtick, a double quote, a line break or a backslash (other than a Windows separator) never goes into a command. `find` lists such subject folders apart, as `unsafe`, and the learner is asked to rename them.
 - The AI writes the Markdown files and `content.html`. Only the script writes `state.json`, `points.json` and `index.html`.
 
 ### Chat-only mode
@@ -229,7 +230,7 @@ Kinds are `diagnostic`, `recall`, `exercise`, `assignment`, `defence` and `test`
 
 Assignment evidence also stores `level`, the level its brief was set at: 2, 3 or 4. Test evidence stores the level it tested, 1 to 4. Other kinds have none. An assignment record saved without one counts for level 2 only.
 
-Every `source` path is relative to the subject folder. Each concept names its specialist, so one subject can use several.
+Every `source` path is relative to the subject folder and names a file, never `state.json`, `points.json` or a backup of one. `evidence add`, `place`, `promote` and `review` work only in the latest session. Each concept names its specialist, so one subject can use several.
 
 One submission, defence or interview may cover several concepts. It creates one record per concept, each with its own result and the same `source`. The brief lists the concepts it covers, and the rubric maps criteria to them.
 
@@ -300,7 +301,9 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 
 Commands print JSON. Errors go to standard error with a non-zero exit code. Writes are atomic and keep one backup. The script never uses the network, runs learner code, or writes outside the subject folder and `~/.ai-tutor/config.json`.
 
-Without Python, the tutor still teaches, saves Markdown notes, and edits study pages directly from the template. It tells the learner that levels and review dates are paused. It must not edit `state.json` by hand **(proposed)**.
+Without Python, the tutor still teaches, saves Markdown notes, and edits study pages directly from the template. It tells the learner that levels and review dates are paused. It must not edit `state.json` by hand **(proposed)**. Pasted points are then answered in the chat, and no `points.json` is written.
+
+A damaged `state.json` is explained to the learner. Only after a yes does the tutor restore the backup, keeping the damaged file under another name. This is the one time it writes that file.
 
 ## 9. Main workflows
 
@@ -311,7 +314,7 @@ Without Python, the tutor still teaches, saves Markdown notes, and edits study p
 3. Load the saved specialist for each area involved, or ask the specialist designer to create it.
 4. Run a diagnostic of three to six questions drawn from the specialist. Adjust the difficulty after each answer, and stop early when the level is clear.
 5. Propose a roadmap from the goal, the assessed levels and the available time. The learner can add, remove, reorder or skip items, and change targets, before it is saved.
-6. Teach the first concept in the same session.
+6. Teach the first concept in the same session. A learner who first asked for a test, an assignment or interview practice goes back to that instead.
 
 The roadmap is saved as `roadmap.md`. It changes later when evidence, reviews or the learner's goal show that it should. The tutor explains each proposed change and asks before saving it.
 
@@ -425,18 +428,20 @@ Rules:
 8. Give good-practice suggestions separately. They do not affect the result.
 9. Record evidence. If the practice for the next level is complete, offer the level test.
 
+A review without final ratings is unfinished: the tutor resumes its defence, then records it.
+
 A learner may revise and submit again. A revision made after the tutor pointed out the problem is recorded as assisted **(proposed)**.
 
 ### Level tests
 
 The owner asked for a test at every level. The details are **(proposed)**.
 
-- The tutor offers a test when the practice for the next level is done. The learner starts it when ready, and may also ask for one. If practice is missing, the tutor says what to do first.
+- The tutor offers a test when the practice for the next level is done. The learner starts it when ready, and may also ask for one. The test is written only after a yes, and asking for it is a yes. If practice is missing, the tutor says what to do first.
 - One test may cover up to three related concepts at the same level, with a result for each.
 - Before it starts, the tutor says what it covers, the rough length, and that help is not available. The rubric is written and saved before the learner sees the test, and is shown after the test, not before.
 - The problem is new: not taken from a lesson, exercise, assignment, earlier test or its feedback.
 - During the test there is no teaching, no hint and no feedback on answers. Questions about the wording are answered. Any tool may be used for a task done outside the chat, as for assignments. The tutor asks which help was used and notes the answer; it cannot check it.
-- If the learner asks for help or for the answer, the tutor first warns that this ends the test. After a yes, the test is recorded as `stopped`: no evidence, no fail. If the learner has seen a question, the next test uses a new problem and waits for a later session. Skipping or giving up on a question does not stop the test.
+- If the learner asks for help or for the answer, the tutor first warns that this ends the test. After a yes, the test is recorded as `stopped`: no evidence, no fail. If the learner has seen a question, the next test uses a new problem and waits for a later session. Skipping or giving up on a question does not stop the test. An open test the learner no longer wants is stopped the same way; if they saw no question, it does not delay the next test.
 - Requirements shown before the end name a topic or deliverable, never the expected answer. At level 1 none are shown until the end.
 - A test that is interrupted continues in the next session with the same questions and rubric.
 - Afterwards: a result per concept with the reason, the rubric, the new level or what is missing. A pass is followed by the promotion.
@@ -500,7 +505,7 @@ Each rubric has five to seven criteria. Every criterion:
 - comes from a requirement stated in the brief;
 - says what evidence the reviewer must cite.
 
-One criterion checks that the main decisions have reasons specific to the problem. The specialist must not add requirements. Good practice that the brief does not ask for is feedback only.
+One criterion checks that the main decisions have reasons specific to the problem, except in a level 1 test, which asks only recall questions. The specialist must not add requirements. Good practice that the brief does not ask for is feedback only.
 
 | Rating | Meaning |
 |---|---|
@@ -533,6 +538,7 @@ The rubric records the specialist version it came from.
 | Drill | Short questions on one subject, with feedback after each answer |
 | Mock round | Realistic round with no teaching until it ends |
 | Full loop | Several rounds for one role, across sessions |
+| One question | A single question with feedback. Nothing is saved, and no subject folder is needed |
 
 Rounds are chosen from the role and the specialists involved. Examples are algorithms, practical coding, debugging, HLD, LLD, ML design, AI system design, domain deep dive, project deep dive, customer case and behavioural.
 

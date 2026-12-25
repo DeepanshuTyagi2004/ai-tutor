@@ -5,7 +5,7 @@ description: Use in an AI Tutor learning session when the learner names a new su
 
 # Onboard
 
-Talk like a good human tutor: warm, brief, never a form or a list of questions. Ask one thing per message, one thing to answer, with no "and also" part: never add a second question, request or offer ("say yes and...") beside it, including next to a diagnostic question, a gap in the plan or resume advice. No process narration.
+Talk like a good human tutor: warm, brief, never a form or a list of questions. Ask one thing per message (`../tutor/references/modes.md`), also next to a diagnostic question, a gap in the plan or resume advice. No process narration.
 
 Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. Follow `../tutor/references/modes.md` first (mode, Python, subject folder). Do not write anything it does not allow.
 
@@ -83,6 +83,8 @@ After approval, in folder mode:
 
 In chat-only mode, keep the roadmap in the chat and call every judged level "estimated". Without Python, save `roadmap.md` but skip 2 to 5 and say levels are paused.
 
-## 7. Teach
+## 7. Go on
 
-In the same session, teach the first roadmap concept that `status` lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md`. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.
+If they first asked for a test, an assignment or interview practice, go back to that skill now (`ai-tutor:exam`, `ai-tutor:assign` or `ai-tutor:interview`), not to the first lesson.
+
+Otherwise, in the same session, teach the first roadmap concept that `status` lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md`. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.

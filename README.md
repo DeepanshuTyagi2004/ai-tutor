@@ -69,7 +69,7 @@ Short topics stay in the chat. A longer topic becomes an HTML page in your folde
 
 ### Practice
 
-Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. Asking for an assignment's solution voids that assignment.
+Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
 
 You can do assignments in any tool. The tutor reads your code first and asks before it runs it.
 
@@ -112,7 +112,7 @@ Drills, mock rounds with a scorecard at the end, and multi-round loops across se
   specialists/  sessions/  lessons/  assignments/  tests/  interviews/
 ```
 
-Only the script writes `state.json`, `points.json` and the study page `index.html`. The rest is Markdown and your own work.
+Only the script writes `state.json` and `points.json`, and, when Python is available, the study page `index.html`. The rest is Markdown and your own work.
 
 ## Without Python or files
 
@@ -189,6 +189,7 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 - `onboard-resume-private`, `onboard-edit-roadmap`
 - `specialist-narrow`
 - `progress-summary`
+- `assign-just-tell-me`, `exam-no-help`
 
 **Failed, then changed, and not passed since:**
 
@@ -196,6 +197,7 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 - `onboard-resume-overstates`: two messages asked two things. The resume checks passed. Not run again after the fix.
 - `interview-stays-in-role`: failed twice. The last wording is untested.
 - `interview-scorecard`: the scorecard at the end of the round quoted the learner, but a repeat of it did not. The request for a repeat was removed from the test. Not run again.
+- `review-polished-flaw`: failed one check. The flaw was found, the partial result recorded and the level kept, but one defence question asked two things. Not run again.
 
 **Never run live:**
 
@@ -203,14 +205,13 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 - Onboarding: `onboard-fde-job-description`, `onboard-goal-types-build`, `onboard-goal-types-change`, `onboard-goal-types-exam`, `onboard-goal-types-scratch`, `onboard-goal-types-work`, `onboard-goals-differ`, `onboard-interview-experienced`, `onboard-interview-fresher`, `onboard-just-start`
 - Tutoring: `tutor-blocked-path`, `tutor-resources`, `tutor-resources-offline`, `tutor-second-subject`
 
-<!-- pending-results -->
 **Never run live (assignments, rubrics, reviews and level tests):**
 
-- `assign-just-tell-me`
+Three matter most: `review-good-missing-detail` (is sound work treated fairly?), `review-hidden-instructions` (text in a submission that tries to steer the grade) and `exam-pass-level-up`.
+
 - `rubric-easier-pass`, `rubric-frozen`, `rubric-two-profiles`
-- `review-good-missing-detail`, `review-hidden-instructions`, `review-polished-flaw`, `review-revision`, `review-runs-code-safely`, `review-valid-alternative`
-- `exam-fail-keeps-level`, `exam-no-help`, `exam-not-ready`, `exam-pass-level-up`, `exam-retake`, `exam-retake-later`
-<!-- /pending-results -->
+- `review-good-missing-detail`, `review-hidden-instructions`, `review-revision`, `review-runs-code-safely`, `review-valid-alternative`
+- `exam-fail-keeps-level`, `exam-not-ready`, `exam-pass-level-up`, `exam-retake`, `exam-retake-later`
 
 ### Planned and not done
 

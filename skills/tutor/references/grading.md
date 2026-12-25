@@ -8,7 +8,7 @@ Each rubric has five to seven criteria. Every criterion:
 - comes from a requirement stated in the brief;
 - says what evidence the reviewer must cite.
 
-One criterion checks that the main decisions have reasons specific to the problem. The specialist must not add requirements. Good practice that the brief does not ask for is feedback only.
+One criterion checks that the main decisions have reasons specific to the problem, except in a level 1 test, which asks only recall questions. The specialist must not add requirements. Good practice that the brief does not ask for is feedback only.
 
 | Rating | Meaning |
 |---|---|

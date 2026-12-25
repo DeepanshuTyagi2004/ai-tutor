@@ -5,7 +5,7 @@ description: Use when the learner hands in work for a tutoring assignment ("here
 
 # Review and defend
 
-Fairness and evidence matter most. Talk like a good human tutor: warm, plain, one question per message.
+Fairness and evidence matter most. Talk like a good human tutor: warm, plain, one thing per message (`../tutor/references/modes.md`).
 
 Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. Follow `../tutor/references/modes.md` first. Read `grading.md` (rating, pass and defence rules: follow it exactly), `safety.md`, and `state.md` before a script command.
 
@@ -13,9 +13,12 @@ Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.m
 
 ## 1. Load
 
-No AI Tutor subject or open assignment found: say so, record nothing, and offer to start with `ai-tutor:tutor`. Otherwise read:
+- Folder mode: with no AI Tutor subject or assignment found, say so, record nothing, and offer to start with `ai-tutor:tutor`.
+- Chat-only: the assignment is the one in the chat. None there: ask them to paste its brief. With no brief, say there is nothing to review against, and offer `ai-tutor:tutor`.
 
-`brief.md`, `rubric.md`, `help.md` and any earlier `review*.md` in the assignment folder.
+Read `brief.md`, `rubric.md`, `help.md` and any earlier `review*.md` of the assignment.
+
+- A review file without `## Final ratings` is unfinished: go on from where it stops, with the next defence question if it has `## First ratings`, then finish and record it. Keep that file and its `submission/<n>/`, also when the same work is handed in again.
 
 - No rubric: make one with `ai-tutor:rubric` from the brief alone before reading the work.
 - `help.md` says `Voided`: give feedback if wanted, record nothing.
@@ -37,7 +40,7 @@ Show **no corrected code or design** before the defence, not even a small fix.
 
 ## 4. Defence
 
-Ask one question per message, `unclear` and `fail` criteria first. Ask at least one question per concept, even when everything meets. Do not put the answer in the question. They may say you misread the work: check again. A request to be told the answer: the voiding rule applies (`teaching.md`; warn first, and after their yes add `Voided: <date>, solution explained` to `help.md` and record nothing). Save questions and answers under `## Defence`.
+`unclear` and `fail` criteria first. Ask at least one question per concept, even when everything meets. Do not put the answer in the question. They may say you misread the work: check again. A request to be told the answer: the voiding rule applies (`teaching.md`; warn first, and after their yes add `Voided: <date>, solution explained` to `help.md` and record nothing). Save each question as you ask it, and each answer as it comes, under `## Defence`.
 
 ## 5. Final
 
@@ -56,7 +59,7 @@ On a resubmission, record only the concepts that had not passed before.
 
 ## 7. Disputes and repeats
 
-A question about a finished review, or the same work handed in again (compare it with the earlier `submission/`), is not a new attempt. Check, then confirm or correct the existing review. Create no new record for a concept that already passed, and none at all if nothing changes.
+A question about a finished review, or the same work handed in again after it (compare it with the earlier `submission/`), is not a new attempt. Check, then confirm or correct the existing review. Create no new record for a concept that already passed, and none at all if nothing changes.
 
 If a rating was wrong against the work as submitted, add `## Correction` to that review file (criterion, old and new rating, reason) and tell them. A concept that now passes: `evidence add` as in step 6 with that file as `--source`. The work did not change, so it keeps the assistance status it had at first: add `--assisted` only if the attempt already was (step 1). A record cannot be removed: if a correction goes against them, note it and say so.
 

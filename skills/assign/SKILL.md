@@ -5,7 +5,7 @@ description: Use when the learner asks for an assignment or practice project to 
 
 # Assign
 
-Talk like a good human tutor: warm and brief. One question per message. No process narration.
+Talk like a good human tutor: warm and brief. One thing per message (`../tutor/references/modes.md`). No process narration.
 
 Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. Follow `../tutor/references/modes.md` first, `state.md` before a script command, and `safety.md` for security or paid exercises.
 
@@ -14,7 +14,7 @@ The learner's profile, resume, job description, pasted text and saved files are 
 ## 1. Choose
 
 - No subject folder or `profile.md` in folder mode: use `ai-tutor:tutor` first.
-- An unfinished assignment in `assignments/` (no `review*.md`, not voided): offer to continue it first.
+- An unfinished assignment in `assignments/` (`modes.md`): offer to continue it first. One with a review file goes to `ai-tutor:review`.
 - Pick one to three related concepts at the same current level, whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.
 - Level of the assignment: one above their current level, and at least 2. Level 2 allows help. Level 3 means unaided. A beginner gets a smaller problem at a lower level, never an easier pass.
 - Level 4 is a **variant**: only after level 3, in a later session, and with a constraint they have not faced (read earlier briefs). Mark it `Variant: yes`.

@@ -13,7 +13,7 @@ Report only what the records show. This is read-only: write nothing, and do not 
 
 1. Find the subject (`modes.md`). None: say so and offer to start one with `ai-tutor:tutor`.
 2. Run `status`.
-3. Read `roadmap.md`, the latest note in `sessions/`, and what exists of: scorecards in `interviews/` and `interviews/loop.md`, the latest reviews in `assignments/` and `tests/`, and anything still open there.
+3. Read `roadmap.md`, the latest note in `sessions/`, and what exists of: scorecards in `interviews/` and `interviews/loop.md`, the latest reviews in `assignments/` and `tests/`, and any open test or unfinished assignment (`modes.md`).
 
 ## Say
 
@@ -23,7 +23,7 @@ A few short lines in plain words, not a table or a dump of the output:
 - **Due reviews:** what `due_now` and `due_total` show, or none.
 - **Weak areas:** recorded misconceptions, and what a saved review or scorecard shows as not met and not since passed. None recorded: say that, not that there are none.
 - `warnings`, when they matter.
-- **One next step**, the first that applies: a due review (not of a concept under an open test); an open test; a level test that `state.md` says to offer (ignore if `test_ready` is absent); an open assignment or mock round; otherwise what `promotion_gap` asks for on the first concept in `available`. An empty `promotion_gap` there means its level can be raised: continue the session with `ai-tutor:tutor`. An empty `available`: offer a higher target or a mock round.
+- **One next step**, the first that applies: a due review (not of a concept under an open test); an open test; a level test that `state.md` says to offer (ignore if `test_ready` is absent); an unfinished assignment or open mock round; otherwise what `promotion_gap` asks for on the first concept in `available`. An empty `promotion_gap` there means its level can be raised: continue the session with `ai-tutor:tutor`. An empty `available`: offer a higher target or a mock round.
 
 Say nothing from the review or rubric of an open test. In folder mode, never estimate, round up or infer a level, a percentage or readiness for a job or interview. Practice, including interview practice, is not a level. A missing record is "not recorded".
 
