@@ -29,6 +29,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import namedtuple
 from pathlib import Path
@@ -48,15 +49,16 @@ KEPT_VARIABLES = {
     "CLAUDE_CODE_USE_FOUNDRY",
 }
 
-Reply = namedtuple("Reply", "text session_id tokens denials")
+Reply = namedtuple("Reply", "text session_id tokens denials model", defaults=(None,))
 
 
 class ClientError(Exception):
     """A call failed, timed out or gave an answer that cannot be read."""
 
-    def __init__(self, message, tokens=None):
+    def __init__(self, message, tokens=None, output="", errors=""):
         super().__init__(message)
         self.tokens = tokens or {}
+        self.output, self.errors = output, errors  # what the client printed
 
 
 def add_tokens(total, more):
@@ -90,15 +92,35 @@ def _tokens(data):
     return total
 
 
+def _model(used, requested):
+    """The model that did the work. `modelUsage` also lists helper models, so
+    prefer the requested one, then the one that wrote the most."""
+    if not isinstance(used, dict) or not used:
+        return None
+    named = [name for name in used if requested in name]
+    return max(named or used, key=lambda name: used[name].get("outputTokens") or 0)
+
+
 class ClaudeClient:
     """One `claude -p` process per message, isolated from the user's settings."""
 
     def __init__(self, model="sonnet", timeout=900, command="claude"):
         self.model, self.timeout, self.command = model, timeout, command
+        self._lock = threading.Lock()
+        self._running = set()
+        self._stopped = False
+
+    def stop(self):
+        """Kill the running clients and refuse to start any more."""
+        with self._lock:
+            self._stopped = True
+            for process in self._running:
+                _kill(process)
 
     def call(self, prompt, cwd, session=None, plugin=None, tools=(), allow=(),
-             config=None):
+             config=None, timeout=None):
         """Send `prompt`. With no `plugin`, no skills are loaded either."""
+        timeout = timeout or self.timeout
         args = [
             self.command, "-p",
             "--setting-sources", "project",
@@ -120,27 +142,40 @@ class ClaudeClient:
         }
         if config:
             env["AI_TUTOR_CONFIG"] = str(config)
+        with self._lock:  # so that stop() cannot miss a process being started
+            if self._stopped:
+                raise ClientError("interrupted before the call started")
+            try:
+                process = subprocess.Popen(
+                    args, cwd=str(cwd), env=env, stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    encoding="utf-8", errors="replace",
+                    start_new_session=os.name != "nt",
+                )
+            except OSError as error:
+                raise ClientError("cannot run %s: %s" % (self.command, error))
+            self._running.add(process)
         try:
-            process = subprocess.Popen(
-                args, cwd=str(cwd), env=env, stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                encoding="utf-8", errors="replace",
-                start_new_session=os.name != "nt",
-            )
-        except OSError as error:
-            raise ClientError("cannot run %s: %s" % (self.command, error))
-        try:
-            out, err = process.communicate(prompt, timeout=self.timeout)
-        except BaseException as error:  # also stop the child on Ctrl-C
-            _stop(process)
-            if isinstance(error, subprocess.TimeoutExpired):
-                raise ClientError("the call timed out after %s s" % self.timeout)
+            out, err = process.communicate(prompt, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill(process)
+            out, err = _drain(process)
+            raise ClientError("the call timed out after %s s" % timeout,
+                              _partial_tokens(out), out, err)
+        except BaseException:
+            _kill(process)
+            _drain(process)
             raise
-        return _read_reply(process.returncode, out, err)
+        finally:
+            with self._lock:
+                self._running.discard(process)
+        if self._stopped and process.returncode != 0:
+            raise ClientError("interrupted", _partial_tokens(out), out, err)
+        return _read_reply(process.returncode, out, err, self.model)
 
 
-def _stop(process):
-    """Stop the client we started, with the processes it started."""
+def _kill(process):
+    """Kill a client we started, with the processes it started."""
     try:
         if os.name != "nt":
             os.killpg(process.pid, signal.SIGKILL)
@@ -148,19 +183,31 @@ def _stop(process):
             process.kill()
     except OSError:
         pass
+
+
+def _drain(process):
+    """What a killed client had printed."""
     try:
-        process.communicate(timeout=10)
+        return process.communicate(timeout=10)
     except (subprocess.TimeoutExpired, ValueError, OSError):
-        pass
+        return "", ""
 
 
-def _read_reply(code, out, err):
+def _partial_tokens(out):
+    try:
+        return _tokens(json.loads(out))
+    except (ValueError, AttributeError):
+        return {}
+
+
+def _read_reply(code, out, err, requested):
     try:
         data = json.loads(out)
         text = data.get("result")
     except (ValueError, AttributeError):
         raise ClientError(
-            "unreadable client output (exit %s): %s" % (code, (err or out)[-800:])
+            "unreadable client output (exit %s): %s" % (code, (err or out)[-800:]),
+            output=out, errors=err,
         )
     tokens = _tokens(data)
     failed = data.get("is_error") or data.get("subtype") != "success"
@@ -168,11 +215,58 @@ def _read_reply(code, out, err):
         raise ClientError(
             "client error (exit %s, %s): %s"
             % (code, data.get("subtype"), str(text or err)[-800:]),
-            tokens,
+            tokens, out, err,
         )
     if not isinstance(text, str) or not data.get("session_id"):
-        raise ClientError("unreadable client output: no result or session", tokens)
-    return Reply(text, data["session_id"], tokens, data.get("permission_denials") or [])
+        raise ClientError("unreadable client output: no result or session",
+                          tokens, out, err)
+    return Reply(text, data["session_id"], tokens,
+                 data.get("permission_denials") or [],
+                 _model(data.get("modelUsage"), requested))
+
+
+def run_parallel(jobs, client, work, items, finished):
+    """Run `work(item)` for each item and give `finished` each done future.
+
+    On Ctrl-C or termination, calls that have not started are cancelled and the
+    running client processes are killed. Results already finished are kept.
+    """
+    pool = concurrent.futures.ThreadPoolExecutor(jobs)
+    futures = {}
+    try:
+        for item in items:
+            futures[pool.submit(work, item)] = item
+        for future in concurrent.futures.as_completed(futures):
+            finished(futures[future], future)
+    except BaseException:
+        for future in futures:
+            future.cancel()
+        getattr(client, "stop", lambda: None)()
+        raise
+    finally:
+        pool.shutdown(wait=True)
+
+
+def interruptible(work):
+    """`work()`, with termination handled like Ctrl-C. Returns 130 if stopped."""
+    def interrupt(number, frame):
+        raise KeyboardInterrupt
+
+    names = [n for n in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, n)]
+    before = {}
+    if threading.current_thread() is threading.main_thread():
+        for name in names:
+            number = getattr(signal, name)
+            before[number] = signal.signal(number, interrupt)
+    try:
+        return work()
+    except KeyboardInterrupt:
+        print("Interrupted. Running calls were stopped; finished results are kept.",
+              file=sys.stderr)
+        return 130
+    finally:
+        for number, handler in before.items():
+            signal.signal(number, handler)
 
 
 def parse_json(text):
@@ -350,6 +444,7 @@ def run_scenario(name, spec, client, out):
     except ClientError as error:
         add_tokens(report["tokens"], error.tokens)
         report["error"] = str(error)
+        report["raw_output"], report["raw_errors"] = error.output, error.errors
     except (OSError, ValueError, KeyError, TypeError) as error:
         report["error"] = "%s: %s" % (type(error).__name__, error)
     finally:
@@ -384,21 +479,27 @@ def main(argv=None):
         specs[name] = json.loads(path.read_text(encoding="utf-8"))
     client = ClaudeClient(args.model, args.timeout)
     total, statuses = {}, set()
-    with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for report in pool.map(
-            lambda name: run_scenario(name, specs[name], client, OUT), specs
-        ):
-            statuses.add(report["status"])
-            add_tokens(total, report["tokens"])
-            print("%s: %s" % (report["name"], report["status"].upper()))
-            for line in report["failures"] + ([report["error"]] if report["error"] else []):
-                print("  " + line)
-            if report["denials"]:
-                print("  refused tool calls: %d" % len(report["denials"]))
-            print("  tokens: %s" % format_tokens(report["tokens"]))
-            print("  saved: %s" % report["saved"])
-    print("total tokens: %s" % format_tokens(total))
-    return 2 if "error" in statuses else 1 if "fail" in statuses else 0
+
+    def finished(name, future):
+        report = future.result()
+        statuses.add(report["status"])
+        add_tokens(total, report["tokens"])
+        print("%s: %s" % (report["name"], report["status"].upper()))
+        for line in report["failures"] + ([report["error"]] if report["error"] else []):
+            print("  " + line)
+        if report["denials"]:
+            print("  refused tool calls: %d" % len(report["denials"]))
+        print("  tokens: %s" % format_tokens(report["tokens"]))
+        print("  saved: %s" % report["saved"])
+
+    def play():
+        run_parallel(args.jobs, client,
+                     lambda name: run_scenario(name, specs[name], client, OUT),
+                     specs, finished)
+        print("total tokens: %s" % format_tokens(total))
+        return 2 if "error" in statuses else 1 if "fail" in statuses else 0
+
+    return interruptible(play)
 
 
 if __name__ == "__main__":

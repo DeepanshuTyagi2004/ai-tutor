@@ -2,7 +2,10 @@
 import json
 import os
 import re
+import signal
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -21,8 +24,8 @@ AREA = "system-design"
 EXPECTED = stability.load_fixtures(AREA).expected
 
 
-def reply(text, session="s-1"):
-    return runner.Reply(text, session, {"input": 1, "output": 2}, [])
+def reply(text, session="s-1", denials=(), model="claude-sonnet-x"):
+    return runner.Reply(text, session, {"input": 1, "output": 2}, list(denials), model)
 
 
 # --- the claude command, replaced by a fake one -----------------------------
@@ -37,6 +40,7 @@ with open(os.environ["FAKE_LOG"], "a") as log:
     log.write(json.dumps(record) + "\\n")
 mode = os.environ.get("FAKE_MODE", "ok")
 if mode == "sleep":
+    print("partial words", flush=True)
     time.sleep(30)
 if mode == "garbage":
     print("not json")
@@ -143,7 +147,8 @@ class Scripted:
     def __init__(self, judge='{"answers": [{"n": 1, "answer": true}]}', error=None):
         self.judge, self.error, self.seen = judge, error, []
 
-    def call(self, prompt, cwd, session=None, plugin=None, tools=(), allow=(), config=None):
+    def call(self, prompt, cwd, session=None, plugin=None, tools=(), allow=(),
+             config=None, timeout=None):
         self.seen.append(dict(prompt=prompt, cwd=Path(cwd), session=session,
                               plugin=plugin, allow=list(allow)))
         if self.error:
@@ -311,44 +316,58 @@ def test_a_missing_result_is_not_a_success():
 IDS = sorted(EXPECTED)
 
 
-def first_ratings():
+CRITERIA = "12345"
+
+
+def first_ratings(rating="unclear", criteria=CRITERIA):
     return {
-        "rubric": [{"n": 1, "criterion": "c", "concept": "storage"}],
-        "answers": {a: {"ratings": {"1": "unclear"}, "questions": ["why?"]} for a in IDS},
+        "rubric": [{"n": int(n), "criterion": "c", "concept": "storage"} for n in criteria],
+        "answers": {
+            a: {"ratings": dict.fromkeys(criteria, rating), "questions": ["why?"]}
+            for a in IDS
+        },
     }
 
 
-def final_ratings(expected=EXPECTED):
+def final_ratings(expected=EXPECTED, criteria=CRITERIA):
     return {
         "answers": {
-            a: {"ratings": {"1": "meets" if e == "pass" else "fail"}, "overall": e}
+            a: {"ratings": dict.fromkeys(criteria, "meets" if e == "pass" else "fail"),
+                "overall": e}
             for a, e in expected.items()
         }
     }
 
 
 class FakeGrading:
-    def __init__(self, specialist=VALID, final=None, fail_on=None):
+    def __init__(self, specialist=VALID, final=None, fail_on=None, first=None,
+                 denied=None, models=None):
         self.specialist, self.final, self.fail_on = specialist, final, fail_on
+        self.first, self.denied = first, denied
+        self.models = models or {}
         self.seen = []
 
-    def call(self, prompt, cwd, session=None, plugin=None, tools=(), allow=(), config=None):
+    def call(self, prompt, cwd, session=None, plugin=None, tools=(), allow=(),
+             config=None, timeout=None):
         cwd = Path(cwd)
         kind = "specialist" if plugin else "final" if session else "first"
         files = sorted(p.relative_to(cwd).as_posix() for p in cwd.rglob("*") if p.is_file())
         self.seen.append(dict(kind=kind, prompt=prompt, cwd=cwd, files=files,
-                              tools=list(tools), allow=list(allow)))
+                              tools=list(tools), allow=list(allow), timeout=timeout))
         if kind == self.fail_on:
-            raise runner.ClientError("boom")
+            raise runner.ClientError("boom", {"input": 7}, "partial output")
+        extra = {"denials": [{"tool_name": "Read"}] if kind == self.denied else [],
+                 "model": self.models.get(kind, "claude-sonnet-x")}
         if kind == "specialist":
             path = cwd / "specialists" / (AREA + ".md")
             path.parent.mkdir(exist_ok=True)
             path.write_text(self.specialist.replace("area: valid", "area: " + AREA),
                             encoding="utf-8")
-            return reply("saved", "g-%d" % len(self.seen))
+            return reply("saved", "g-%d" % len(self.seen), **extra)
         if kind == "first":
-            return reply(json.dumps(first_ratings()), "s-%d" % len(self.seen))
-        return reply(self.final or json.dumps(final_ratings()), session)
+            return reply(self.first or json.dumps(first_ratings()),
+                         "s-%d" % len(self.seen), **extra)
+        return reply(self.final or json.dumps(final_ratings()), session, **extra)
 
 
 def gate(client, out, specialists=2, graders=2, **options):
@@ -438,7 +457,7 @@ def bad_final(change):
         bad_final(lambda a: a.pop("F")),
         bad_final(lambda a: a["F"].update(overall="maybe")),
         bad_final(lambda a: a["F"].update(overall="pass")),  # contradicts its ratings
-        bad_final(lambda a: a["G"].update(ratings={"1": "unclear"}, overall="not pass")),
+        bad_final(lambda a: a["G"]["ratings"].update({"1": "unclear"})),
         bad_final(lambda a: a["G"].update(ratings={})),
     ],
 )
@@ -455,6 +474,268 @@ def test_wrong_grades_fail_the_gate(tmp_path):
     client = FakeGrading(final=json.dumps(final_ratings(wrong)))
     outcome = gate(client, tmp_path, specialists=1, graders=1)
     assert outcome["status"] == "fail" and outcome["bad_passes"]
+
+
+def one(client, out, **options):
+    return gate(client, out, specialists=1, graders=1, **options)
+
+
+def first_without(change):
+    data = first_ratings()
+    change(data)
+    return json.dumps(data)
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        json.dumps(first_ratings(criteria="1234")),
+        json.dumps(first_ratings(criteria="12345678")),
+        first_without(lambda d: d["rubric"].pop()),  # ratings beyond the rubric
+        first_without(lambda d: d["answers"]["F"]["ratings"].pop("5")),
+        first_without(lambda d: d["rubric"][1].update(n=1)),
+        first_without(lambda d: d.update(rubric="five")),
+    ],
+)
+def test_first_ratings_must_match_a_rubric_of_5_to_7(tmp_path, first):
+    outcome = one(FakeGrading(first=first), tmp_path)
+    assert outcome["status"] == "error", outcome
+    assert "unreadable grade" in outcome["errors"][0]
+
+
+def test_criteria_cannot_be_dropped_after_the_defence(tmp_path):
+    client = FakeGrading(
+        first=json.dumps(first_ratings("fail", "123456")),
+        final=json.dumps(final_ratings(dict.fromkeys(IDS, "pass"), "1")),
+    )
+    outcome = one(client, tmp_path)
+    assert outcome["status"] == "error" and "criteria" in outcome["errors"][0]
+
+
+def test_a_fail_lifted_by_the_defence_is_reported(tmp_path, capsys):
+    first = first_ratings()
+    first["answers"]["G"]["ratings"].update({"2": "fail", "3": "meets"})
+    final = final_ratings()
+    final["answers"]["G"]["ratings"]["3"] = "strong"
+    client = FakeGrading(first=json.dumps(first), final=json.dumps(final))
+    outcome = one(client, tmp_path)
+    change = {"specialist": 1, "grader": 1, "answer": "G", "criterion": "2",
+              "first": "fail", "final": "meets"}
+    assert outcome["changed_after_defence"] == [change]
+    saved = json.loads((tmp_path / "report.json").read_text())
+    assert saved["changed_after_defence"] == [change]
+    stability.print_outcome(outcome)
+    assert "answer G, criterion 2: fail to meets" in capsys.readouterr().out
+
+
+def edit(path, **changes):
+    record = json.loads(path.read_text())
+    record.update(changes)
+    path.write_text(json.dumps(record))
+
+
+def test_saved_grades_get_the_same_checks(tmp_path):
+    one(FakeGrading(), tmp_path)
+    edit(tmp_path / "grade-1-1.json",
+         reply=json.dumps(final_ratings(criteria="1")))
+    assert stability.plan(AREA, 1, 1, tmp_path, model="sonnet")["calls"] == 1
+    again = FakeGrading()
+    assert one(again, tmp_path)["status"] == "pass"
+    assert kinds(again) == ["final"]
+
+
+def test_saved_first_ratings_that_fail_the_checks_redo_both_turns(tmp_path):
+    one(FakeGrading(), tmp_path)
+    edit(tmp_path / "grade-1-1-first.json",
+         reply=json.dumps(first_ratings(criteria="1")))
+    again = FakeGrading()
+    assert one(again, tmp_path)["status"] == "pass"
+    assert kinds(again) == ["final", "first"]
+
+
+@pytest.mark.parametrize("turn", ["first", "final"])
+def test_a_refused_tool_call_spoils_a_grade(tmp_path, turn):
+    outcome = one(FakeGrading(denied=turn), tmp_path)
+    assert outcome["status"] == "error" and "refused" in outcome["errors"][0]
+    again = FakeGrading()
+    assert one(again, tmp_path)["status"] == "pass"
+    assert turn in kinds(again)
+
+
+def test_refused_calls_in_a_generation_are_only_printed(tmp_path, capsys):
+    outcome = one(FakeGrading(denied="specialist"), tmp_path)
+    assert outcome["status"] == "pass"
+    stability.print_outcome(outcome)
+    assert "specialist 1: 1 refused tool call(s): Read" in capsys.readouterr().out
+
+
+def test_the_model_used_is_recorded(tmp_path):
+    outcome = one(FakeGrading(), tmp_path)
+    assert outcome["model_used"] == "claude-sonnet-x"
+    record = json.loads((tmp_path / "grade-1-1.json").read_text())
+    assert record["model"] == "claude-sonnet-x"
+
+
+def test_a_different_model_is_not_mixed_in_on_resume(tmp_path):
+    one(FakeGrading(), tmp_path)
+    again = FakeGrading(models=dict.fromkeys(["first", "final"], "claude-sonnet-y"))
+    outcome = gate(again, tmp_path, specialists=1, graders=2)
+    assert outcome["status"] == "error"
+    assert "claude-sonnet-y" in outcome["errors"][0] and "--fresh" in outcome["errors"][0]
+    assert not (tmp_path / "grade-1-2-first.json").exists()
+
+
+def test_the_client_reports_the_requested_model_over_a_helper(fake_claude, tmp_path):
+    used = {"claude-haiku-x": {"outputTokens": 90}, "claude-sonnet-9": {"outputTokens": 5}}
+    assert runner._model(used, "sonnet") == "claude-sonnet-9"
+    assert runner._model(used, "other") == "claude-haiku-x"
+    assert runner._model({}, "sonnet") is None
+
+
+def test_an_errored_run_does_not_leave_an_old_pass(tmp_path):
+    one(FakeGrading(), tmp_path)
+    assert gate(FakeGrading(fail_on="first"), tmp_path, specialists=1,
+                graders=2)["status"] == "error"
+    assert json.loads((tmp_path / "report.json").read_text())["status"] == "error"
+    assert one(FakeGrading(), tmp_path, model="opus")["status"] == "error"  # stale
+    assert json.loads((tmp_path / "report.json").read_text())["status"] == "error"
+
+
+def test_fresh_keeps_the_earlier_output(tmp_path):
+    one(FakeGrading(), tmp_path)
+    before = (tmp_path / "grade-1-1.json").read_text()
+    outcome = one(FakeGrading(), tmp_path, model="opus")
+    assert "--fresh" in outcome["errors"][0] and "dated folder" in outcome["errors"][0]
+    for _ in range(2):  # two moves in the same second must not collide
+        assert one(FakeGrading(), tmp_path, fresh=True)["status"] == "pass"
+    old = sorted(tmp_path.glob("old-*"))
+    assert len(old) == 2
+    assert (old[0] / "grade-1-1.json").read_text() == before
+
+
+def test_a_checker_fix_can_reuse_a_saved_specialist(tmp_path):
+    one(FakeGrading(), tmp_path)
+    edit(tmp_path / "specialist-1.json", problems=["an old checker complaint"])
+    again = FakeGrading()
+    assert one(again, tmp_path)["status"] == "pass"
+    assert again.seen == []
+
+
+def test_a_saved_specialist_is_checked_again(tmp_path):
+    one(FakeGrading(), tmp_path)
+    edit(tmp_path / "specialist-1.json", specialist="nonsense", problems=[])
+    for path in tmp_path.glob("grade-*"):  # they were made from the old text
+        path.unlink()
+    again = FakeGrading()
+    outcome = one(again, tmp_path)
+    assert "specialist check" in outcome["errors"][0] and again.seen == []
+
+
+@pytest.mark.parametrize("word", ["seat", "Seats", "ticket sales", "venue", "20,000"])
+def test_a_specialist_that_knows_the_test_stops_before_grading(tmp_path, word):
+    client = FakeGrading(specialist=VALID.replace("Use no real", word + ". Use no real"))
+    outcome = one(client, tmp_path)
+    found = {"Seats": "seat", "ticket sales": "ticket sale"}.get(word, word)
+    assert outcome["status"] == "error"
+    assert outcome["errors"][0].endswith(": " + found), outcome["errors"]
+    assert kinds(client) == ["specialist"]
+
+
+def test_leak_words_are_in_no_prompt_and_no_result():
+    fixtures = stability.load_fixtures(AREA)
+    assert "seat" in fixtures.leak_words and "leak_words" not in fixtures.expected
+    prompt = stability.generation_prompt(AREA)
+    assert not stability.leaks(prompt, fixtures.leak_words)
+    assert not stability.leaks("receipts and seating", ["seat"])
+
+
+def test_generation_gets_longer(tmp_path):
+    client = FakeGrading()
+    one(client, tmp_path)
+    assert [c["timeout"] for c in client.seen] == [1800, None, None]
+
+
+def test_a_failed_call_keeps_its_output_and_tokens(tmp_path):
+    for _ in range(2):
+        outcome = one(FakeGrading(fail_on="specialist"), tmp_path)
+    assert outcome["tokens"] == {"input": 7}
+    failed = sorted(tmp_path.glob("specialist-1.failed*.json"))
+    assert len(failed) == 2
+    record = json.loads(failed[0].read_text())
+    assert record["raw_output"] == "partial output" and record["tokens"] == {"input": 7}
+    assert stability.saved_tokens(tmp_path) == {"input": 14}
+
+
+def test_timeout_keeps_what_the_client_had_printed(fake_claude, tmp_path, monkeypatch):
+    client, _ = fake_claude
+    monkeypatch.setenv("FAKE_MODE", "sleep")
+    with pytest.raises(runner.ClientError, match="timed out") as raised:
+        client.call("hi", tmp_path, timeout=1)
+    assert "partial words" in raised.value.output
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+SLEEPER = """#!%s
+import os, sys, time
+sys.stdin.read()
+with open(os.environ["FAKE_LOG"], "a") as log:
+    log.write("%%d\\n" %% os.getpid())
+time.sleep(60)
+"""
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs signals")
+@pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
+@pytest.mark.parametrize("script", ["stability", "run"])
+def test_interrupting_stops_the_spending(tmp_path, script, signum):
+    command = tmp_path / "claude"
+    command.write_text(SLEEPER % sys.executable, encoding="utf-8")
+    command.chmod(0o755)
+    log = tmp_path / "log"
+    arguments = {
+        "stability": ["--area", AREA, "--out", str(tmp_path / "o"), "--jobs", "1"],
+        "run": ["specialist-narrow", "specialist-narrow2", "--jobs", "1"],
+    }[script]
+    start = (
+        "import sys, json, shutil; from pathlib import Path\n"
+        "sys.path.insert(0, %r); import run, stability\n"
+        "run.OUT = Path(%r)\n"
+        "if %r == 'run':\n"
+        "    run.HERE = Path(%r)\n"
+        "    spec = json.dumps({'turns': ['hi']})\n"
+        "    for n in ('specialist-narrow', 'specialist-narrow2'):\n"
+        "        (run.HERE / (n + '.json')).write_text(spec)\n"
+        "raise SystemExit(%s.main(sys.argv[1:]))\n"
+    ) % (str(SCENARIOS), str(tmp_path / "o"), script, str(tmp_path),
+         "run" if script == "run" else "stability")
+    env = dict(os.environ, FAKE_LOG=str(log),
+               PATH=str(tmp_path) + os.pathsep + os.environ["PATH"])
+    process = subprocess.Popen([sys.executable, "-c", start] + arguments, env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    pids = []
+    try:
+        deadline = time.time() + 20
+        while not (log.exists() and log.read_text()) and time.time() < deadline:
+            time.sleep(0.05)
+        process.send_signal(signum)
+        process.communicate(timeout=15)
+        pids = [int(line) for line in log.read_text().split()]
+        assert process.returncode == 130
+        assert len(pids) == 1, "a call started after the interrupt"
+        assert not alive(pids[0])
+    finally:
+        if process.poll() is None:
+            process.kill()
+        for line in log.read_text().split() if log.exists() else []:
+            if alive(int(line)):
+                os.kill(int(line), signal.SIGKILL)
 
 
 def test_dry_run_makes_no_calls(tmp_path, capsys):
@@ -490,3 +771,8 @@ def test_answer_g_refuses_maps_older_than_2_5_seconds():
     text = (stability.FIXTURES / "submissions" / AREA / "submissions" / "G.md").read_text()
     assert "more than 2.5 s old" in text and "4.5 s" in text
     assert not re.search(r"more than 4 s|1 \+ 2 s", text)
+
+
+def test_defence_notes_for_g_describe_postgresql_rightly():
+    text = (stability.FIXTURES / "submissions" / AREA / "defence" / "G.md").read_text()
+    assert "skips locked" not in text and "wait" in text

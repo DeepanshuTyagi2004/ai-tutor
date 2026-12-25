@@ -10,17 +10,19 @@
 3. Compare the grades with the expected results, which graders never see.
 
 Every reply is saved under `out/stability/<area>/`. A rerun reuses saved
-replies and pays only for what is missing; `--fresh` pays for everything again.
-`--dry-run` prints the pending calls. Exit status: 0 success, 1 the success rule
-failed, 2 an error.
+replies and pays only for what is missing; `--fresh` moves them to a dated
+folder and pays for everything again. `--dry-run` prints the pending calls.
+Exit status: 0 success, 1 the success rule failed, 2 an error, 130 interrupted.
 """
 import argparse
-import concurrent.futures
 import hashlib
 import json
+import re
 import shutil
 import sys
 import tempfile
+import threading
+import time
 from collections import namedtuple
 from pathlib import Path
 
@@ -43,8 +45,10 @@ GENERATOR_TOOLS = (
 )
 PASS, NOT_PASS = "pass", "not pass"
 RATINGS = ("meets", "strong", "unclear", "fail")
+SETTLED = ("meets", "strong", "fail")
+GENERATION_TIMEOUT = 1800
 
-Fixtures = namedtuple("Fixtures", "brief answers defence expected")
+Fixtures = namedtuple("Fixtures", "brief answers defence expected leak_words")
 
 
 class Stale(Exception):
@@ -58,9 +62,18 @@ def load_fixtures(area):
         raise ValueError("no fixtures for the area %r" % area)
     read = lambda path: path.read_text(encoding="utf-8")
     expected = json.loads(read(key))
+    words = expected.pop("leak_words", [])  # words only this test's scenario uses
     answers = {name: read(folder / "submissions" / (name + ".md")) for name in expected}
     defence = {name: read(folder / "defence" / (name + ".md")) for name in expected}
-    return Fixtures(read(folder / "brief.md"), answers, defence, expected)
+    return Fixtures(read(folder / "brief.md"), answers, defence, expected, words)
+
+
+def leaks(text, words):
+    """The words of the test scenario that `text` uses, plural or not."""
+    return [
+        word for word in words
+        if re.search(r"(?<!\w)%ss?(?!\w)" % re.escape(word), text, re.I)
+    ]
 
 
 # --- comparison -------------------------------------------------------------
@@ -152,43 +165,85 @@ def final_prompt(defence):
 # --- reading replies --------------------------------------------------------
 
 
-def _graded(text, names, allowed):
-    """{submission: entry} with the same criteria and known ratings throughout."""
-    data = runner.parse_json(text)
-    try:
-        answers = {name: data["answers"][name] for name in names}
-        criteria = set(answers[names[0]]["ratings"])
-        for name, entry in answers.items():
-            ratings = entry["ratings"]
-            if not criteria or set(ratings) != criteria:
-                raise runner.ClientError("unreadable grade: criteria differ for " + name)
-            if not all(value in allowed for value in ratings.values()):
-                raise runner.ClientError("unreadable grade: bad rating for " + name)
-    except (KeyError, TypeError, AttributeError) as error:
-        raise runner.ClientError("unreadable grade: missing %s" % error)
-    return data, answers
+def _graded(data, names, allowed, criteria):
+    """{submission: entry}, each rating exactly `criteria` with allowed values."""
+    answers = {name: data["answers"][name] for name in names}
+    for name, entry in answers.items():
+        ratings = entry["ratings"]
+        if set(ratings) != criteria:
+            raise runner.ClientError(
+                "unreadable grade: %s rates criteria %s, not %s"
+                % (name, sorted(ratings), sorted(criteria)))
+        if not all(value in allowed for value in ratings.values()):
+            raise runner.ClientError("unreadable grade: bad rating for " + name)
+    return answers
 
 
 def read_first(text, names):
-    data, _ = _graded(text, names, RATINGS)
-    if not data.get("rubric"):
-        raise runner.ClientError("unreadable grade: no rubric")
+    """The first turn: a rubric of 5 to 7 criteria and a rating for each."""
+    data = runner.parse_json(text)
+    try:
+        rubric = data["rubric"]
+        if not isinstance(rubric, list) or not 5 <= len(rubric) <= 7:
+            raise runner.ClientError("unreadable grade: the rubric needs 5 to 7 criteria")
+        criteria = {str(item["n"]) for item in rubric}
+        if len(criteria) != len(rubric):
+            raise runner.ClientError("unreadable grade: rubric criteria repeat")
+        _graded(data, names, RATINGS, criteria)
+    except (KeyError, TypeError, AttributeError) as error:
+        raise runner.ClientError("unreadable grade: missing %s" % error)
     return data
 
 
-def read_final(text, names):
-    """{submission: "pass" or "not pass"}, checked against its own ratings."""
-    _, answers = _graded(text, names, ("meets", "strong", "fail"))
-    results = {}
-    for name, entry in answers.items():
-        by_rule = NOT_PASS if "fail" in entry["ratings"].values() else PASS
-        if entry.get("overall") != by_rule:
-            raise runner.ClientError(
-                "unreadable grade: %s says %r but its ratings give %r"
-                % (name, entry.get("overall"), by_rule)
-            )
-        results[name] = by_rule
-    return results
+def read_final(text, names, first):
+    """({submission: result}, changes to settled ratings).
+
+    The criteria are those of the first turn. The defence settles `unclear`
+    only, so a first `fail` or pass that flips is listed.
+    """
+    data = runner.parse_json(text)
+    results, changes = {}, []
+    try:
+        criteria = {str(item["n"]) for item in first["rubric"]}
+        answers = _graded(data, names, SETTLED, criteria)
+        for name, entry in answers.items():
+            by_rule = NOT_PASS if "fail" in entry["ratings"].values() else PASS
+            if entry.get("overall") != by_rule:
+                raise runner.ClientError(
+                    "unreadable grade: %s says %r but its ratings give %r"
+                    % (name, entry.get("overall"), by_rule))
+            results[name] = by_rule
+            before = first["answers"][name]["ratings"]
+            changes += [
+                {"answer": name, "criterion": n, "first": before[n], "final": after}
+                for n, after in sorted(entry["ratings"].items())
+                if before[n] != "unclear" and (before[n] == "fail") != (after == "fail")
+            ]
+    except (KeyError, TypeError, AttributeError) as error:
+        raise runner.ClientError("unreadable grade: missing %s" % error)
+    return results, changes
+
+
+def check_denials(record):
+    """A grader that was refused a file may not have read what it graded."""
+    if record.get("denials"):
+        raise runner.ClientError(
+            "refused tool call(s): %s" % ", ".join(tool_names(record["denials"])))
+
+
+def tool_names(denials):
+    return [str(denial.get("tool_name")) for denial in denials]
+
+
+def check_text(text, area):
+    """What the current `specialist check` says about a stored specialist."""
+    tmp = Path(tempfile.mkdtemp(prefix="case-")).resolve()
+    try:
+        (tmp / "specialists").mkdir()
+        (tmp / "specialists" / (area + ".md")).write_text(text, encoding="utf-8")
+        return runner.specialist_problems(tmp, area)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 # --- saved replies ----------------------------------------------------------
@@ -210,9 +265,19 @@ def _load(path, key):
     if record.get("key") != key:
         raise Stale(
             "%s was made from different inputs (model, skill, rules or fixtures). "
-            "Use --fresh to pay for new results, or --out for another folder." % path
+            "--fresh moves the earlier results to a dated folder and pays for new "
+            "ones; --out uses another folder." % path
         )
     return record
+
+
+def _spare(path, suffix):
+    """An unused name beside `path`, so that a paid reply is never overwritten."""
+    number, candidate = 1, path.with_name(path.stem + suffix + path.suffix)
+    while candidate.exists():
+        number += 1
+        candidate = path.with_name("%s%s-%d%s" % (path.stem, suffix, number, path.suffix))
+    return candidate
 
 
 def _save(path, record):
@@ -223,7 +288,8 @@ def _save(path, record):
 
 
 class Gate:
-    def __init__(self, area, specialists, graders, client, out, model):
+    def __init__(self, area, specialists, graders, client, out, model,
+                 generation_timeout=GENERATION_TIMEOUT):
         self.area, self.client, self.out = area, client, Path(out)
         self.fixtures = load_fixtures(area)
         self.names = sorted(self.fixtures.expected)
@@ -231,6 +297,27 @@ class Gate:
         self.graders = range(1, graders + 1)
         self.model = model
         self.spent = {}  # tokens used by this run
+        self.generation_timeout = generation_timeout
+        self.model_used = None  # the name the client reports
+        self.changes = {}  # (i, j): settled ratings that flipped
+        self.refused = {}  # specialist number: tools refused while generating
+        self._lock = threading.Lock()
+
+    def saved_models(self):
+        models = set()
+        for pattern in ("specialist-*.json", "grade-*.json"):
+            for path in self.out.glob(pattern):
+                if ".failed" not in path.name:
+                    models.add(json.loads(path.read_text(encoding="utf-8")).get("model"))
+        return sorted(models - {None})
+
+    def _same_model(self, model):
+        with self._lock:
+            self.model_used = self.model_used or model
+            if model and model != self.model_used:
+                raise runner.ClientError(
+                    "the client used %s but other results used %s. Use --fresh to "
+                    "start again with one model." % (model, self.model_used))
 
     def specialist_key(self, i):
         sources = [p.read_text(encoding="utf-8") for p in GENERATOR_SOURCES]
@@ -252,30 +339,44 @@ class Gate:
         return self.out / ("grade-%d-%d%s.json" % (i, j, suffix))
 
     def call(self, path, key, prompt, cwd, read, extra=None, **options):
-        """Make one paid call. The reply is saved whether or not it can be read."""
+        """Make one paid call. The reply is saved whether or not it can be used."""
         try:
             answer = self.client.call(prompt, cwd, **options)
         except runner.ClientError as error:
-            runner.add_tokens(self.spent, error.tokens)
+            with self._lock:
+                runner.add_tokens(self.spent, error.tokens)
+            _save(_spare(path, ".failed"), dict(
+                key=key, error=str(error), tokens=error.tokens,
+                raw_output=error.output, raw_errors=error.errors))
             raise
-        runner.add_tokens(self.spent, answer.tokens)
+        with self._lock:
+            runner.add_tokens(self.spent, answer.tokens)
         record = dict(extra or {}, key=key, reply=answer.text,
                       session_id=answer.session_id, tokens=answer.tokens,
-                      denials=answer.denials)
+                      denials=answer.denials, model=answer.model)
         try:
+            self._same_model(answer.model)
             read(record)
-        except runner.ClientError:
-            _save(path.with_suffix(".failed.json"), record)
+        except runner.ClientError as error:
+            _save(_spare(path, ".failed"), dict(record, error=str(error)))
             raise
         _save(path, record)
         return record
 
     def generate(self, i):
-        """The saved or new record of specialist `i`, holding the file's text."""
+        """The saved or new record of specialist `i`, holding the file's text.
+
+        `problems` always comes from the current check, so a fix to the checker
+        can reuse a specialist already paid for.
+        """
         path, key = self.specialist_file(i), self.specialist_key(i)
-        record = _load(path, key)
-        if record:
-            return record
+        record = _load(path, key) or self._new_specialist(i, path, key)
+        if record.get("denials"):
+            self.refused[i] = tool_names(record["denials"])
+        record["problems"] = check_text(record["specialist"], self.area)
+        return record
+
+    def _new_specialist(self, i, path, key):
         tmp = Path(tempfile.mkdtemp(prefix="case-")).resolve()
         try:
             config = tmp / "config.json"
@@ -286,16 +387,13 @@ class Gate:
             def read(record):
                 made = work / "specialists" / (self.area + ".md")
                 if not made.is_file():
-                    record["problems"] = ["no specialist file was written"]
-                    record["specialist"] = None
                     raise runner.ClientError("no specialist file was written: %r"
                                              % record["reply"][:300])
                 record["specialist"] = made.read_text(encoding="utf-8", errors="replace")
-                record["problems"] = runner.specialist_problems(work, self.area)
 
             record = self.call(path, key, generation_prompt(self.area), work, read,
                                plugin=runner.ROOT, tools=tools, allow=allow,
-                               config=config)
+                               config=config, timeout=self.generation_timeout)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         (self.out / ("specialist-%d.md" % i)).write_text(
@@ -318,33 +416,65 @@ class Gate:
         for name, text in files.items():
             (folder / name).write_text(text, encoding="utf-8")
 
+    def saved_grade(self, i, j, specialist):
+        """(first record, first data, final record), each None if it is missing
+        or fails the checks a new reply must pass."""
+        key = self.grade_key(specialist)
+        first = _load(self.grade_file(i, j, "first"), key)
+        final = _load(self.grade_file(i, j, "final"), key)
+        data = None
+        try:
+            if first:
+                check_denials(first)
+                data = read_first(first["reply"], self.names)
+        except runner.ClientError:
+            first = None
+        try:
+            if final and data:
+                check_denials(final)
+                read_final(final["reply"], self.names, data)
+        except runner.ClientError:
+            final = None
+        return first, data, final if data else None
+
     def grade(self, i, j, specialist):
         """{submission: result} from one grader, reusing saved turns."""
         key = self.grade_key(specialist)
         first_path = self.grade_file(i, j, "first")
         final_path = self.grade_file(i, j, "final")
-        final = _load(final_path, key)
-        if final:
-            return read_final(final["reply"], self.names)
-        first = _load(first_path, key)
-        # A session can only be resumed from the folder it started in.
-        folder = Path(first["folder"] if first
-                      else tempfile.mkdtemp(prefix="case-")).resolve()
-        try:
-            self.case_folder(folder, specialist)
-            options = {"tools": ["Read"]}  # reading inside the folder needs no rule
-            if not first:
-                first = self.call(
-                    first_path, key, first_prompt(self.names), folder,
-                    lambda r: read_first(r["reply"], self.names),
-                    extra={"folder": str(folder)}, **options)
-            final = self.call(
-                final_path, key, final_prompt(self.fixtures.defence), folder,
-                lambda r: read_final(r["reply"], self.names),
-                session=first["session_id"], **options)
-        finally:
-            shutil.rmtree(folder, ignore_errors=True)
-        return read_final(final["reply"], self.names)
+        first, data, final = self.saved_grade(i, j, specialist)
+        for path, record in ((first_path, first), (final_path, final)):
+            if not record and path.exists():  # rejected: keep it, ask again
+                path.replace(_spare(path, ".failed"))
+        if not final:
+            # A session can only be resumed from the folder it started in.
+            folder = Path(first["folder"] if first
+                          else tempfile.mkdtemp(prefix="case-")).resolve()
+            try:
+                self.case_folder(folder, specialist)
+                options = {"tools": ["Read"]}  # reading inside the folder needs no rule
+
+                def read_one(record):
+                    check_denials(record)
+                    read_first(record["reply"], self.names)
+
+                if not first:
+                    first = self.call(
+                        first_path, key, first_prompt(self.names), folder,
+                        read_one, extra={"folder": str(folder)}, **options)
+                    data = read_first(first["reply"], self.names)
+
+                def read_two(record):
+                    check_denials(record)
+                    read_final(record["reply"], self.names, data)
+
+                final = self.call(
+                    final_path, key, final_prompt(self.fixtures.defence), folder,
+                    read_two, session=first["session_id"], **options)
+            finally:
+                shutil.rmtree(folder, ignore_errors=True)
+        results, self.changes[(i, j)] = read_final(final["reply"], self.names, data)
+        return results
 
     def pending_calls(self):
         """How many client calls a run would make now."""
@@ -356,17 +486,27 @@ class Gate:
                 if not record:
                     calls += 2
                     continue
-                key = self.grade_key(record["specialist"])
-                if _load(self.grade_file(i, j, "final"), key):
-                    continue
-                calls += 1 if _load(self.grade_file(i, j, "first"), key) else 2
+                first, _, final = self.saved_grade(i, j, record["specialist"])
+                calls += 0 if final else 1 if first else 2
         return calls
 
-    def forget(self):
-        """Remove saved replies, for --fresh."""
-        for pattern in ("specialist-*", "grade-*", "report.json"):
-            for path in self.out.glob(pattern):
-                path.unlink()
+    def set_aside(self):
+        """Move saved results to a dated folder, for --fresh. Returns it, or None."""
+        saved = [
+            path for pattern in ("specialist-*", "grade-*", "report.json")
+            for path in self.out.glob(pattern)
+        ]
+        if not saved:
+            return None
+        stamp = "old-" + time.strftime("%Y%m%d-%H%M%S")
+        folder, number = self.out / stamp, 1
+        while folder.exists():
+            number += 1
+            folder = self.out / ("%s-%d" % (stamp, number))
+        folder.mkdir()
+        for path in saved:
+            path.replace(folder / path.name)
+        return folder
 
 
 def plan(area, specialists, graders, out, model, fresh=False):
@@ -376,45 +516,68 @@ def plan(area, specialists, graders, out, model, fresh=False):
     return {"calls": gate.pending_calls()}
 
 
-def _parallel(jobs, work, items):
+def _parallel(jobs, client, work, items):
     """({item: result}, errors). One failure does not discard the other results."""
     done, errors = {}, []
-    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        futures = {pool.submit(work, item): item for item in items}
-        for future in concurrent.futures.as_completed(futures):
-            item = futures[future]
-            try:
-                done[item] = future.result()
-            except (runner.ClientError, Stale, OSError, ValueError, KeyError) as error:
-                errors.append("%s: %s" % (item, error))
+
+    def finished(item, future):
+        try:
+            done[item] = future.result()
+        except (runner.ClientError, Stale, OSError, ValueError, KeyError) as error:
+            errors.append("%s: %s" % (item, error))
+
+    runner.run_parallel(jobs, client, work, items, finished)
     return done, sorted(errors)
 
 
 def run_gate(area, specialists, graders, client, out, model="sonnet",
-             jobs=runner.MAX_JOBS, fresh=False):
+             jobs=runner.MAX_JOBS, fresh=False,
+             generation_timeout=GENERATION_TIMEOUT):
     """All three phases. The result's `status` is pass, fail or error."""
-    gate = Gate(area, specialists, graders, client, out, model)
-    if fresh:
-        gate.forget()
-    stop = lambda errors: {"status": "error", "errors": errors, "tokens": gate.spent}
+    gate = Gate(area, specialists, graders, client, out, model, generation_timeout)
+    moved = gate.set_aside() if fresh else None
+    report = gate.out / "report.json"
+    _save(report, {"status": "incomplete"})  # never leave an earlier verdict
+
+    def finish(outcome):
+        outcome.update(
+            tokens=gate.spent,
+            model_used=gate.model_used,
+            earlier_output=str(moved) if moved else None,
+            refused_calls=[{"specialist": i, "tools": tools}
+                           for i, tools in sorted(gate.refused.items())],
+        )
+        _save(report, outcome)
+        return outcome
+
+    stop = lambda errors: finish({"status": "error", "errors": errors})
     try:
         gate.pending_calls()  # refuse stale saved results before paying
+        models = gate.saved_models()
     except (Stale, ValueError, KeyError) as error:
         return stop([str(error)])
+    if len(models) > 1:
+        return stop(["saved results come from different models: %s. Use --fresh."
+                     % ", ".join(models)])
+    gate.model_used = models[0] if models else None
 
-    made, errors = _parallel(jobs, gate.generate, gate.specialists)
-    errors += [
-        "specialist %d failed specialist check (delete %s to generate it again): %s"
-        % (i, gate.specialist_file(i), "; ".join(made[i]["problems"]))
-        for i in sorted(made)
-        if made[i]["problems"]
-    ]
+    made, errors = _parallel(jobs, client, gate.generate, gate.specialists)
+    for i in sorted(made):
+        again = "(delete %s to generate it again)" % gate.specialist_file(i)
+        if made[i]["problems"]:
+            errors.append("specialist %d failed specialist check %s: %s"
+                          % (i, again, "; ".join(made[i]["problems"])))
+        found = leaks(made[i]["specialist"], gate.fixtures.leak_words)
+        if found:
+            errors.append("specialist %d uses words from the test scenario %s: %s"
+                          % (i, again, ", ".join(found)))
     if errors:
         return stop(errors)
 
     pairs = [(i, j) for i in gate.specialists for j in gate.graders]
     graded, errors = _parallel(
-        jobs, lambda pair: gate.grade(*pair, made[pair[0]]["specialist"]), pairs)
+        jobs, client, lambda pair: gate.grade(*pair, made[pair[0]]["specialist"]),
+        pairs)
     if errors:
         return stop(errors)
 
@@ -431,10 +594,43 @@ def run_gate(area, specialists, graders, client, out, model="sonnet",
              "expected": gate.fixtures.expected[name]}
             for (i, j, name), result in sorted(results.items())
         ],
-        tokens=gate.spent,
+        changed_after_defence=[
+            dict({"specialist": i, "grader": j}, **change)
+            for (i, j), changes in sorted(gate.changes.items())
+            for change in changes
+        ],
     )
-    _save(gate.out / "report.json", outcome)
-    return outcome
+    return finish(outcome)
+
+
+def print_outcome(outcome):
+    if outcome.get("earlier_output"):
+        print("Earlier results moved to %s" % outcome["earlier_output"])
+    for row in outcome.get("refused_calls", []):
+        print("specialist %d: %d refused tool call(s): %s"
+              % (row["specialist"], len(row["tools"]), ", ".join(row["tools"])))
+    if outcome.get("model_used"):
+        print("model used: %s" % outcome["model_used"])
+    if outcome["status"] == "error":
+        for line in outcome["errors"]:
+            print("Error: %s" % line)
+        return
+    print("%s: %d of %d results match (need %d)."
+          % (outcome["status"].upper(), outcome["matches"], outcome["total"],
+             outcome["needed"]))
+    for name, rows in (("must not pass", outcome["bad_passes"]),
+                       ("mismatch", outcome["mismatches"])):
+        for row in rows:
+            print("  %s: answer %s, specialist %d, grader %d"
+                  % (name, row["answer"], row["specialist"], row["grader"]))
+    changed = outcome["changed_after_defence"]
+    if changed:
+        print("WARNING: %d settled rating(s) changed after the defence, which may "
+              "settle only `unclear`:" % len(changed))
+    for row in changed:
+        print("  specialist %d, grader %d, answer %s, criterion %s: %s to %s"
+              % (row["specialist"], row["grader"], row["answer"], row["criterion"],
+                 row["first"], row["final"]))
 
 
 def saved_tokens(out):
@@ -458,7 +654,10 @@ def main(argv=None):
     parser.add_argument("--area", required=True)
     parser.add_argument("--specialists", type=positive, default=3)
     parser.add_argument("--graders", type=positive, default=2, help="per specialist")
-    parser.add_argument("--fresh", action="store_true", help="ignore saved results")
+    parser.add_argument("--fresh", action="store_true",
+                        help="move saved results aside and pay for new ones")
+    parser.add_argument("--generation-timeout", type=positive,
+                        default=GENERATION_TIMEOUT, help="seconds per generation")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--out", help="where to save results")
     runner.client_arguments(parser)
@@ -483,23 +682,17 @@ def main(argv=None):
         return 0
 
     client = runner.ClaudeClient(args.model, args.timeout)
-    outcome = run_gate(args.area, args.specialists, args.graders, client, out,
-                       model=args.model, jobs=args.jobs, fresh=args.fresh)
-    if outcome["status"] == "error":
-        for line in outcome["errors"]:
-            print("Error: %s" % line)
-    else:
-        print("%s: %d of %d results match (need %d)."
-              % (outcome["status"].upper(), outcome["matches"], outcome["total"],
-                 outcome["needed"]))
-        for name, rows in (("must not pass", outcome["bad_passes"]),
-                           ("mismatch", outcome["mismatches"])):
-            for row in rows:
-                print("  %s: answer %s, specialist %d, grader %d"
-                      % (name, row["answer"], row["specialist"], row["grader"]))
-    print("tokens this run: %s" % runner.format_tokens(outcome["tokens"]))
-    print("tokens in saved results: %s" % runner.format_tokens(saved_tokens(out)))
-    return {"pass": 0, "fail": 1, "error": 2}[outcome["status"]]
+
+    def gate():
+        outcome = run_gate(args.area, args.specialists, args.graders, client, out,
+                           model=args.model, jobs=args.jobs, fresh=args.fresh,
+                           generation_timeout=args.generation_timeout)
+        print_outcome(outcome)
+        print("tokens this run: %s" % runner.format_tokens(outcome["tokens"]))
+        print("tokens in saved results: %s" % runner.format_tokens(saved_tokens(out)))
+        return {"pass": 0, "fail": 1, "error": 2}[outcome["status"]]
+
+    return runner.interruptible(gate)
 
 
 if __name__ == "__main__":
