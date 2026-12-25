@@ -467,9 +467,9 @@ def evidence_name(position: int, record) -> str:
     return "Evidence number %d" % (position + 1)
 
 
-def _loops(requires: dict) -> list:
+def loops(requires: dict) -> list:
     """Each prerequisite loop once, as a path that returns to its start."""
-    loops, done = [], set()
+    found, done = [], set()
     for start in requires:
         if start in done:
             continue
@@ -481,11 +481,11 @@ def _loops(requires: dict) -> list:
                 pending.pop()
                 done.add(path.pop())
             elif following in path:
-                loops.append(path[path.index(following):] + [following])
+                found.append(path[path.index(following):] + [following])
             elif following in requires and following not in done:
                 path.append(following)
                 pending.append(iter(requires[following]))
-    return loops
+    return found
 
 
 def validate(state) -> list:
@@ -523,7 +523,7 @@ def validate(state) -> list:
             problems.append("Concept %r has level 0 but a review date." % id)
     problems.extend(
         "The prerequisites form a loop: %s." % " -> ".join(loop)
-        for loop in _loops(requires)
+        for loop in loops(requires)
     )
 
     ids = set()
@@ -579,9 +579,9 @@ def status(state, today) -> dict:
         started = concept["level"] > 0 or id in with_evidence
         if concept["level"] < concept["target"] and (started or not unmet):
             available.append(id)
-        if started and unmet:
+        if started and unmet and concept["level"] < concept["target"]:
             warnings.append(
-                "%r stays open, but its prerequisites are no longer met: %s."
+                "%r stays open, but its prerequisites are not met: %s."
                 % (id, ", ".join(repr(required) for required in unmet))
             )
         if (

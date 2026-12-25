@@ -316,6 +316,32 @@ def check_source(folder: Path, source: str) -> Path:
     return target
 
 
+def specialist_path(folder: Path, area: str) -> Path:
+    """The file of one area. It must be a real file inside specialists/."""
+    try:
+        plain = slugify(area) == area
+    except TutorError:
+        plain = False
+    if not plain:
+        raise TutorError(
+            "%r is not an area name. Give one plain name, such as system-design: "
+            "lower-case words joined by hyphens, with no folder or `.md`." % area
+        )
+    name = "specialists/%s.md" % area
+    try:
+        # Not resolved, so a specialists/ symlink that leads elsewhere is refused.
+        specialists = Path(folder).resolve() / "specialists"
+        target = (specialists / (area + ".md")).resolve()
+        target.relative_to(specialists)
+        if not target.exists():
+            raise TutorError("%s does not exist in %s." % (name, folder))
+        if target.is_file():
+            return target
+    except (OSError, ValueError, RuntimeError):
+        pass
+    raise TutorError("%s must be a file inside the specialists folder." % name)
+
+
 # --- subject folders and the remembered root ------------------------------
 
 

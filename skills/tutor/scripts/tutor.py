@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # write nothing inside the installed plugin
 
-from ai_tutor import rules, store  # noqa: E402
+from ai_tutor import rules, specialist, store  # noqa: E402
 
 VERSION = "0.1.0"
 
@@ -155,6 +155,16 @@ def validate(args):
     return {"valid": not problems, "problems": problems}
 
 
+def specialist_check(args):
+    path = store.specialist_path(Path(args.folder), args.area)
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeError:
+        raise store.TutorError("%s is not UTF-8 text." % path)
+    problems = specialist.check(text, args.area)
+    return {"area": args.area, "valid": not problems, "problems": problems}
+
+
 def build_parser():
     in_subject = argparse.ArgumentParser(add_help=False)
     in_subject.add_argument("--folder", default=".", help="the subject folder")
@@ -250,6 +260,14 @@ def build_parser():
         command.add_argument("text")
         command.set_defaults(run=misconception)
 
+    specialists = commands.add_parser("specialist", help="manage specialists")
+    actions = specialists.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "check", parents=[in_subject], help="check that a specialist is complete"
+    )
+    command.add_argument("area", help="the file name in specialists/, without .md")
+    command.set_defaults(run=specialist_check)
+
     command = commands.add_parser(
         "validate", parents=[in_subject], help="check the saved state and sources"
     )
@@ -265,6 +283,13 @@ def main(argv=None):
         result = args.run(args)
     except (store.TutorError, OSError) as error:
         print("Error: %s" % error, file=sys.stderr)
+        return 1
+    except Exception as error:  # usually a hand-edited state.json
+        print(
+            "Error: unexpected %s: %s. If state.json was edited by hand, run "
+            "`validate` to find the problem." % (type(error).__name__, error),
+            file=sys.stderr,
+        )
         return 1
     print(json.dumps(result))
     return 0

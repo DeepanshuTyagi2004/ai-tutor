@@ -377,3 +377,14 @@ def test_assisted_variant_and_repeated_requires_flags(subject):
     assert (result["assisted"], result["variant"]) == (True, True)
     stored = store.load(subject)["evidence"][0]
     assert (stored["assisted"], stored["variant"]) == (True, True)
+
+
+@pytest.mark.parametrize("level,warned", [(1, True), (3, False), (4, False)])
+def test_prerequisite_warning_only_below_target_and_true_if_never_met(level, warned):
+    state = new_state()
+    need(state, "base")  # never met
+    need(state, "top", requires=["base"], level=level)
+    warnings = rules.status(state, TODAY)["warnings"]
+    assert bool(warnings) == warned
+    for warning in warnings:
+        assert "not met" in warning and "no longer" not in warning
