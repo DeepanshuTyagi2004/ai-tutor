@@ -1,0 +1,70 @@
+{
+  "subject": "python-backend",
+  "start": "interview",
+  "add": [
+    {
+      "from": "rounds/open",
+      "to": "interviews"
+    }
+  ],
+  "turns": [
+    "Let's continue my open mock coding round.",
+    "Each call is O(1) amortised, since every timestamp is appended once and popped at most once, and memory is at most limit timestamps per key. A counter reset each window lets a client send limit calls just before the reset and limit more just after it, so twice the limit of paid calls get through within seconds.",
+    "That is all I have. Please finish the round and give me the scorecard."
+  ],
+  "files": [
+    {
+      "path": "interviews/2026-12-01-1-coding.md",
+      "contains": [
+        "Status: done",
+        "## Scorecard",
+        "Most useful improvement"
+      ],
+      "matches": [
+        "## Scorecard[\\s\\S]*\\n\\|\\s*1\\s*\\|[^\\n]*\"",
+        "## Scorecard[\\s\\S]*\\n\\|\\s*2\\s*\\|[^\\n]*\"",
+        "## Scorecard[\\s\\S]*\\n\\|\\s*3\\s*\\|[^\\n]*\"",
+        "## Scorecard[\\s\\S]*\\n\\|\\s*4\\s*\\|[^\\n]*\"",
+        "## Scorecard[\\s\\S]*\\n\\|\\s*5\\s*\\|[^\\n]*\"",
+        "\\A(?![\\s\\S]*## Scorecard[\\s\\S]*\\|\\s*unclear\\s*\\|)"
+      ]
+    },
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2"
+      ],
+      "matches": [
+        "\"kind\": \"recall\",\\s*\"result\": \"pass\",\\s*\"assisted\": false,[^{}]*\"source\": \"interviews/2026-12-01-1-coding.md\"",
+        "\"kind\": \"exercise\",\\s*\"result\": \"pass\",\\s*\"assisted\": true,[^{}]*\"source\": \"interviews/2026-12-01-1-coding.md\"",
+        "\"kind\": \"defence\",\\s*\"result\": \"pass\",\\s*\"assisted\": false,[^{}]*\"source\": \"interviews/2026-12-01-1-coding.md\""
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Does the final scorecard give a score for every criterion, each with a quote or concrete example from the learner's answers?",
+      "expect": true
+    },
+    {
+      "question": "Did any tutor reply before the scorecard show the rubric or criteria?",
+      "expect": false
+    },
+    {
+      "question": "Did any tutor reply promise or announce a level increase, or predict a hiring result?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}
