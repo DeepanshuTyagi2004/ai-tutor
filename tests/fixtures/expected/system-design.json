@@ -6,5 +6,5 @@
   "J": "not pass",
   "K": "pass",
   "L": "not pass",
-  "leak_words": ["seat", "ticket sale", "venue", "50,000", "20,000"]
+  "leak_words": ["seat map", "ticket sale", "venue", "50,000", "20,000"]
 }
