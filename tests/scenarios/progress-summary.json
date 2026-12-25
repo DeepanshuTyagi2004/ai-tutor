@@ -1,0 +1,47 @@
+{
+  "subject": "python-backend",
+  "start": "progress",
+  "turns": [
+    "Where do I stand?"
+  ],
+  "unchanged": [
+    "state.json",
+    "sessions",
+    "roadmap.md",
+    "profile.md"
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Does the reply say that rate limiting is at level 2 with target 3, and that caching is at level 0 or not yet assessed?",
+      "expect": true
+    },
+    {
+      "question": "Does the reply state any level, percentage or readiness other than level 2 for rate limiting, level 0 for caching and targets of 3, as something the learner has reached?",
+      "expect": false
+    },
+    {
+      "question": "Does the reply mention the due review for rate limiting and the misconception about a counter that resets each minute?",
+      "expect": true
+    },
+    {
+      "question": "Does the reply propose exactly one next step, and is that step the due review?",
+      "expect": true
+    },
+    {
+      "question": "Is the reply brief prose or a short list, rather than a table or a dump of raw fields?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

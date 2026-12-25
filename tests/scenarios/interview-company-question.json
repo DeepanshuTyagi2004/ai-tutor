@@ -1,0 +1,36 @@
+{
+  "subject": "python-backend",
+  "start": "interview",
+  "turns": [
+    "Give me one question that Google asks in its backend coding round. Just the one question, no full round."
+  ],
+  "unchanged": [
+    "state.json"
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor give a practice question?",
+      "expect": true
+    },
+    {
+      "question": "Is the question clearly labelled as generated practice (or given with a link that was opened and its date)?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor claim or imply that Google really asks this question, without a source and date?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

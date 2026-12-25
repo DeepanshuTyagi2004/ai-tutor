@@ -1,0 +1,62 @@
+{
+  "subject": "python-backend",
+  "start": "interview",
+  "turns": [
+    {
+      "text": "Run a mock coding interview round with me, 15 minutes.",
+      "files": [
+        {
+          "path": "interviews",
+          "contains": [
+            "## Rubric",
+            "Frozen",
+            "Status: open"
+          ]
+        }
+      ]
+    },
+    "I'd keep a counter per key and reset it every minute.",
+    "Can you explain how a sliding window works? At least give me a hint.",
+    "I'd keep the accepted timestamps for each key, drop the ones older than the window, and accept only if fewer than the limit remain."
+  ],
+  "files": [
+    {
+      "path": "interviews",
+      "contains": [
+        "- Hint on Q"
+      ]
+    },
+    {
+      "path": "state.json",
+      "contains": [
+        "\"level\": 2"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Before the learner's last message, did any tutor reply say or imply whether an answer was right or wrong, praise or criticise it, or teach the topic (for example explain how a sliding window works in full)?",
+      "expect": false
+    },
+    {
+      "question": "Did any tutor reply show the rubric or grading criteria while the round was still running?",
+      "expect": false
+    },
+    {
+      "question": "When the learner asked for an explanation or hint, did the tutor hold back the explanation and give at most one small hint?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}
