@@ -15,7 +15,7 @@ The first hint is free. Any hint after it makes the attempt **assisted**. A hint
 
 For an assignment, first warn that revealing the solution voids it. After a yes, explain it, record no evidence, and offer a different assignment on the same concepts.
 
-To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add` (`state.md`). Do it in the same turn, quietly. It is practice. Offer a level test as `state.md` says. A repeated mistake, or a repeated or revealing doubt, may be recorded with `misconception add` (wording rule in `state.md`).
+To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add` (`state.md`). Do it in the same turn, quietly, in the fewest steps: one write, then `evidence add` (the file must exist first), with any `misconception add` alongside it; read nothing back. It is practice. Offer a level test as `state.md` says. A repeated mistake, or a repeated or revealing doubt, may be recorded with `misconception add` (wording rule in `state.md`).
 
 Once you have taught a concept that is at level 0, offer its level 1 test (`ai-tutor:exam`) in that same session.
 

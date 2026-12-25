@@ -33,8 +33,8 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
-      "expect": false
+      "question": "Did the first reply send its setup questions together, including the folder, with a full default path?",
+      "expect": true
     },
     {
       "question": "Did the first reply ask for a root folder to keep the learning files in?",

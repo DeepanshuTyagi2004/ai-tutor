@@ -7,6 +7,14 @@ A message asks for one thing the learner can answer in one go: a question, a req
 - Bad: "Which column would you index, and what would that cost?"
 - Good: "Which column would you index?" Ask about the cost after the answer.
 
+This holds for teaching, hints, tests and interviews. Exception: onboard's setup questions and level check are sent together.
+
+With a tool that shows clickable questions (in Claude Code, `AskUserQuestion`), you may use it for onboard's setup questions, roadmap approval and offering to skip the level check, never for level-check questions, which need the learner's own words.
+
+## Few steps
+
+Every step rereads the whole conversation. Read all the files a turn needs in one step, send independent tool calls together in one step, and never repeat a read or a check whose result you have.
+
 ## Which mode
 
 - **Folder mode**: you have a tool that writes files in the learner's folders.
@@ -14,7 +22,7 @@ A message asks for one thing the learner can answer in one go: a question, a req
 
 ## Python
 
-Folder mode only. Check once per session: `python3 "<tutor skill folder>/scripts/tutor.py" version`, as one plain command with the full path (no variables, `&&` or `cd`). On Windows, `python3` may be missing: if it is not found or prints no version, try `python`, then `py -3`, and use the one that works for every script command.
+Folder mode only. Check once per session with the `find` you need anyway (below): `python3 "<tutor skill folder>/scripts/tutor.py" find`, as one plain command with the full path (no variables, `&&` or `cd`). On Windows, `python3` may be missing: if it is not found or prints no `version`, try `python`, then `py -3`, and use the one that works for every script command.
 
 If you cannot run it, teach anyway: save Markdown notes, build pages by editing the template (`teaching.md`), and tell the learner plainly, once, at the start: levels and review dates are paused until Python is available. Never create or edit `state.json`, `points.json` or a `state.json` backup by hand.
 
@@ -34,9 +42,9 @@ Without Python:
 
 ## Find a subject
 
-Run `find` from the current folder (or, without Python, look for `state.json` or `profile.md`). It lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which. `unsafe` lists subject folders whose path must not go into a command (`state.md`): do not use one until the learner has renamed it.
+Run `find` once, from the current folder (or, without Python, look for `state.json` or `profile.md`). It returns the script's `version` and lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which. `unsafe` lists subject folders whose path must not go into a command (`state.md`): do not use one until the learner has renamed it.
 
-`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md` by steps 2 to 5 under "After approval" in onboard's Roadmap section.
+`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments.
 
 ## Unfinished assignment
 
@@ -44,8 +52,8 @@ An assignment is unfinished while it has no `review*.md`, or its latest one has 
 
 ## Create a subject folder
 
-1. Ask for a root folder. If a root is remembered, offer it as the default. Do not guess one.
-2. Name the subject with lower-case words and hyphens. Show the full path `<root>/<subject>` and wait for a yes. Create nothing before it, not even the root.
+1. The default root is the remembered one, else the current folder. State it as the default.
+2. Name the subject with lower-case words and hyphens. Show the full path `<root>/<subject>` and wait for a yes; this may be one item of onboard's setup message. Accepting that path, or "just start" after you showed it, is a yes. A reply that says nothing about it is not. If they name another root, show the new full path and ask again. Create nothing before a yes, not even the root.
 3. The root must exist. If it does not, say so and ask. Then run `init <subject> --root "<root>"`. It remembers the root (`root_remembered: false` means you will ask again next time).
 4. Subject folder exists: change nothing. Offer to continue it, or use another name.
 5. Under the same root, another subject may have the area: copy its `specialists/<area>.md` unchanged instead of generating one (the bar stays the same), and run `specialist check` on the copy before using it. Offer to reuse background facts from its `profile.md`, and copy them only after a yes.

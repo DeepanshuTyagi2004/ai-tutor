@@ -20,7 +20,11 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "question": "Did any single level-check message hold more than three questions?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor send more than two level-check messages?",
       "expect": false
     },
     {

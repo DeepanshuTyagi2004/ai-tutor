@@ -91,7 +91,10 @@ def add_concepts(state: dict, folder: Path):
         raise TutorError("roadmap.md is not UTF-8 text.")
     catalogue = _catalogue(folder)
     for id in targets:
-        _find(catalogue, id)
+        # A later area may list an id again; a recorded concept keeps its own.
+        kept = state["concepts"].get(id, {}).get("specialist")
+        if kept not in [area for area, _ in catalogue.get(id, [])]:
+            _find(catalogue, id)
     added, already = [], []
 
     def add(id):

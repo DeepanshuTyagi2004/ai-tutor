@@ -52,12 +52,11 @@ Then say something like:
 
 What should happen:
 
-1. **Folder.** The tutor asks for a root folder, shows the full path of the subject folder, and creates nothing until you say yes. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
-2. **Goal.** It asks about your goal and background, one question at a time, at most eight. You can skip any, or say "just start".
-3. **Specialist.** It writes a file that says how to teach and check your area, using web pages it opens if it has web access. This is slow and uses your AI plan: one such run used about 350,000 tokens.
-4. **Level check.** Three to six questions. You can skip it. This check can place you at level 0, 1 or 2.
-5. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it.
-6. **First lesson.** It asks what you would try before it explains.
+1. **Setup questions.** A few questions asked together, as clickable choices where your client has them: the folder (a full path you can accept), your goal, what you already know and the like. Answer in one go, skip any, or say "just start". Nothing is created until you say yes to a folder. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
+2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This is slow and uses your AI plan: one such run used about 350,000 tokens.
+3. **Level check.** Three questions at once, then at most two more. You can skip it. This check can place you at level 0, 1 or 2.
+4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it.
+5. **First lesson.** It starts in the same reply that saves the roadmap, and asks what you would try before it explains.
 
 Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
 

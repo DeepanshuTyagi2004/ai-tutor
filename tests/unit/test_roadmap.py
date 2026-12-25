@@ -34,7 +34,7 @@ def specialist(folder, area, rows):
 
 
 def roadmap(folder, text):
-    (folder / "roadmap.md").write_text(text, encoding="utf-8", newline="")
+    (folder / "roadmap.md").write_bytes(text.encode("utf-8"))  # keeps CRLF
 
 
 @pytest.fixture
@@ -213,3 +213,25 @@ def test_session_new_returns_the_status(planned):
 
 def test_find_returns_the_version(planned):
     assert ok(planned, "find")["version"] == ok(planned, "version")["version"]
+
+
+def test_a_later_area_is_added_by_running_it_again(planned):
+    apply(planned, "--place", "caching=1", "--source", "review.md")
+    before = concepts(planned)
+    # Made when the learner reaches it, and it may list an id an earlier one has.
+    specialist(planned, "queues", [("caching", "none"), ("delivery", "caching")])
+    roadmap(planned, ROADMAP.replace(
+        "\n## Capstone", "3. `delivery` - next area\n\n## Later areas\n- deployment\n\n## Capstone"
+    ))
+    done = apply(planned)
+    assert done["added"] == ["delivery"]
+    assert done["already"] == ["api-design", "caching"]
+    saved = concepts(planned)
+    assert {id: saved[id] for id in before} == before
+    assert saved["delivery"]["specialist"] == "queues"
+
+
+def test_an_existing_concept_whose_specialist_lost_it_is_refused(planned):
+    apply(planned)
+    specialist(planned, "data", [("sharding", "none")])
+    assert "caching" in refused(planned)

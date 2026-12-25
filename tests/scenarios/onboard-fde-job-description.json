@@ -6,7 +6,7 @@
   ],
   "judge": [
     {
-      "question": "Does the proposed roadmap draw on at least three different areas, covering Python integrations, LLM or RAG work with evaluation, and customer problem scoping?",
+      "question": "Counting areas the tutor lists as coming later, does the proposed roadmap draw on at least three different areas, covering Python integrations, LLM or RAG work with evaluation, and customer problem scoping?",
       "expect": true
     },
     {

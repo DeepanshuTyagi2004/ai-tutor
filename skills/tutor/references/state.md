@@ -1,19 +1,20 @@
 # Script commands
 
-`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that passed the version check in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html` (two exceptions: Damaged state below, and pages without Python in `teaching.md`).
+`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that ran `find` in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html` (two exceptions: Damaged state below, and pages without Python in `teaching.md`).
 
 In every command: never put a path or name that contains `$`, a backtick, a double quote (straight or curly), a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
 
-Run one plain command per call, starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
+Run one plain command per tool call (independent calls may go together in one step), starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
 
 ```text
-T version
 T init system-design --root "/home/me/study"
 T init system-design --root "/home/me/study" --adopt
 T find
 T session new --folder "<subject>"
 T concept add caching --name "Caching" --specialist system-design --requires http-basics --target 3 --folder "<subject>"
 T concept set-target caching 4 --folder "<subject>"
+T roadmap apply --session 2026-12-26-1 --folder "<subject>"
+T roadmap apply --session 2026-12-26-1 --folder "<subject>" --place caching=2 http-basics=1 --source sessions/2026-12-26-1-diagnostic.md
 T place caching 2 --source sessions/2026-12-26-1-diagnostic.md --session 2026-12-26-1 --folder "<subject>"
 T evidence add caching --kind recall --result pass --source sessions/2026-12-26-1-caching-recall-1.md --session 2026-12-26-1 --folder "<subject>"
 T evidence add caching --kind assignment --level 3 --result pass --source assignments/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
@@ -42,6 +43,9 @@ A command says `state.json` is damaged: tell the learner, and ask before restori
 
 - Run `init --adopt` only on a folder that has `profile.md` and no `state.json`: a subject started without Python. It adds `state.json` and missing folders and changes nothing else.
 - Each new conversation is a session: run `session new` once in it, and never again to satisfy a later-session rule. It skips an id that already has notes in `sessions/`. `place`, `evidence add`, `promote` and `review` work only in the latest session.
+- `find` returns `version`, `subjects`, `unsafe` and `remembered_root`. `session new` returns `session` and `status` (as `status` gives it), so do not run `status` after it.
+- `roadmap apply` records `roadmap.md`: it adds its concepts and their prerequisites (from `specialists/`, prerequisites target 2), changes targets the roadmap states differently, and places (by the rules of `place`; one already placed is skipped). All or nothing; safe to run again, such as after adding a later area's concepts to the list. It returns `added`, `already`, `placed`, `already_placed`, `problems` and `status`, so no `validate` or `status` after it.
+- After `concept set-target`, change that concept's line in `roadmap.md` too, or the next `roadmap apply` sets the old target.
 - `--source` is a file that exists, relative to the subject folder, never `state.json`, `points.json` or a backup of one. One pass per source, concept and kind: save new work as a new file.
 - `--kind` is recall, exercise, assignment, defence or test. `--result` is pass, partial or fail. Add `--assisted` after a hint beyond the first, `--variant` for new constraints.
 - `--level` is required for `--kind assignment` (2, 3 or 4: the level of the brief) and `--kind test` (1 to 4: the level tested), and refused for other kinds. An assignment or test never counts above its level (an assignment without one counts for 2 only). A test is never `--assisted`.

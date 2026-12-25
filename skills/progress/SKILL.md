@@ -12,7 +12,7 @@ Report only what the records show. This is read-only: write nothing, and do not 
 ## Gather (folder mode)
 
 1. Find the subject (`modes.md`). None: say so and offer to start one with `ai-tutor:tutor`.
-2. Run `status`.
+2. Run `status`, unless you have one from this conversation and nothing was recorded since.
 3. Read `roadmap.md`, the latest note in `sessions/`, and what exists of: scorecards in `interviews/` and `interviews/loop.md`, the latest reviews in `assignments/` and `tests/`, and any open test or unfinished assignment (`modes.md`).
 
 ## Say
