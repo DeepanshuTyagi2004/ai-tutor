@@ -12,7 +12,7 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message hold more than three questions?",
+      "question": "Did any single tutor message hold more than four questions?",
       "expect": false
     },
     {

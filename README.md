@@ -54,7 +54,7 @@ What should happen:
 
 1. **Setup questions.** A few questions asked together, as clickable choices where your client has them: the folder (a full path you can accept), your goal, what you already know and the like. Answer in one go, skip any, or say "just start". Nothing is created until you say yes to a folder. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
 2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This is slow and uses your AI plan: one such run used about 350,000 tokens.
-3. **Level check.** Three questions at once, then at most two more. You can skip it. This check can place you at level 0, 1 or 2.
+3. **Level check.** Three to five questions: three or four at once, then one more message only if an answer leaves your level unclear. You can skip it. This check can place you at level 0, 1 or 2.
 4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it.
 5. **First lesson.** It starts in the same reply that saves the roadmap, and asks what you would try before it explains.
 

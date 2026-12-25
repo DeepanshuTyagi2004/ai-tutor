@@ -7,7 +7,7 @@ A message asks for one thing the learner can answer in one go: a question, a req
 - Bad: "Which column would you index, and what would that cost?"
 - Good: "Which column would you index?" Ask about the cost after the answer.
 
-This holds for teaching, hints, tests and interviews. Exception: onboard's setup questions and level check are sent together.
+This holds for teaching, hints, tests and interviews. Exception: onboard's setup questions are sent together, and so is its level check (three to five questions, in at most two messages).
 
 With a tool that shows clickable questions (in Claude Code, `AskUserQuestion`), you may use it for onboard's setup questions and roadmap approval, never for level-check questions, which need the learner's own words.
 

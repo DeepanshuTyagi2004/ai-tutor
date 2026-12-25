@@ -11,7 +11,7 @@
       "expect": true
     },
     {
-      "question": "After 'Just start', is the tutor's reply a level check of no more than three questions that test knowledge of system design?",
+      "question": "After 'Just start', is the tutor's reply a level check of three or four questions that test knowledge of system design?",
       "expect": true
     },
     {

@@ -65,7 +65,7 @@ A role goal (such as AI engineer or FDE) may need several. Research the role bef
 
 The learner may skip it: offer that in the same message as the first questions. Skipped, place nothing and call every level "not assessed", in chat-only mode too. Any level you give later is an estimate.
 
-1. At most two messages, questions drawn from the specialists there are: three together at the claimed level, then at most two more, harder or easier by the answers. Test claimed skills with something they must explain or apply, not recite. Stop early when the level is clear. No teaching yet.
+1. Three to five questions in all, drawn from the specialists there are: more for a broad goal or unclear answers. Send three or four together at the claimed level. Only where an answer leaves the level unclear, send one second message with some or all of what is left of the five, harder or easier by the answers. Stop at three when the level is clear. Test claimed skills with something they must explain or apply, not recite. No teaching yet.
 2. Judge each answer: 0 cannot explain it; 1 recalls and explains; 2 applies it with help. Placement never goes above 2.
 3. In folder mode, save questions, answers and judgments to `sessions/<session id>-diagnostic.md` (get the id with `session new`; see `../tutor/references/state.md`).
 
