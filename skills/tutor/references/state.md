@@ -1,6 +1,6 @@
 # Script commands
 
-`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that ran `find` in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json`, `points.json` and `index.html` (two exceptions: Damaged state below, and pages without Python in `teaching.md`).
+`T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that ran `find` in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json` (one exception: Damaged state below), and `points.json` and `index.html` of a lesson that has `content.html` (`old-pages.md`; the three `points` and `page` commands below are only for those). You write all other pages yourself (`pages.md`).
 
 In every command: never put a path or name that contains `$`, a backtick, a double quote (straight or curly), a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
 
@@ -64,4 +64,5 @@ A command says `state.json` is damaged: tell the learner, and ask before restori
 - `review` only for a concept that is due.
 - `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
 - `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0 or you have taught it. Otherwise wait until the learner asks.
+- If the course has pages, then after a change of level, target, review date, open work or next step, update `course/data.js` from the returned status, once per turn (`pages.md`).
 - `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.

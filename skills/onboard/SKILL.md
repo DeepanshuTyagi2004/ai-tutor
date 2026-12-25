@@ -94,4 +94,4 @@ In the same reply as the saving:
 
 If they first asked for a test, an assignment or interview practice, go back to that skill now (`ai-tutor:exam`, `ai-tutor:assign` or `ai-tutor:interview`), not to the first lesson.
 
-Otherwise, start the first lesson: teach the first roadmap concept that the returned status lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md`. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.
+Otherwise, start the first lesson: teach the first roadmap concept that the returned status lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md` and `../tutor/references/pages.md`. With files, that builds their course home and first lesson page. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.

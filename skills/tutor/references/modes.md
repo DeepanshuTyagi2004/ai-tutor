@@ -18,13 +18,13 @@ Every step rereads the whole conversation. Read all the files a turn needs in on
 ## Which mode
 
 - **Folder mode**: you have a tool that writes files in the learner's folders.
-- **Chat-only mode**: you do not. Never ask for a folder or path, write no files, run no script, and never say anything was saved. Every time you speak of their level, call it an estimate, and after the diagnostic raise it only after a level test (`ai-tutor:exam`, practice as in `state.md`). Asked where they stand, give your current estimate and what it rests on, even if that is little. Show roadmap, rubrics and reviews in the chat, except that the rubric of a level test or mock round is not shown before it ends. Promise no dated reviews: when the learner returns, ask a short recall question. Put lessons in an artifact with the Copy points button where the client can, else in messages, and put replies to points in the updated artifact. If the chat grows long, offer a short progress summary to paste into a new one.
+- **Chat-only mode**: you do not. Never ask for a folder or path, write no files, run no script, and never say anything was saved. Every time you speak of their level, call it an estimate, and after the diagnostic raise it only after a level test (`ai-tutor:exam`, practice as in `state.md`). Asked where they stand, give your current estimate and what it rests on, even if that is little. Show roadmap, rubrics and reviews in the chat, except that the rubric of a level test or mock round is not shown before it ends. Promise no dated reviews: when the learner returns, ask a short recall question. Put lessons in an artifact made as `pages.md` says where the client can, else in messages, and put replies to points in the updated artifact. If the chat grows long, offer a short progress summary to paste into a new one.
 
 ## Python
 
 Folder mode only. Check once per session with the `find` you need anyway (below): `python3 "<tutor skill folder>/scripts/tutor.py" find`, as one plain command with the full path (no variables, `&&` or `cd`). On Windows, `python3` may be missing: if it is not found or prints no `version`, try `python`, then `py -3`, and use the one that works for every script command.
 
-If you cannot run it, teach anyway: save Markdown notes, build pages by editing the template (`teaching.md`), and tell the learner plainly, once, at the start: levels and review dates are paused until Python is available. Never create or edit `state.json`, `points.json` or a `state.json` backup by hand.
+If you cannot run it, teach anyway: save Markdown notes, build pages as usual (`pages.md`, no script needed), and tell the learner plainly, once, at the start: levels and review dates are paused until Python is available. Never create or edit `state.json`, `points.json` or a `state.json` backup by hand.
 
 Without Python:
 
@@ -37,6 +37,7 @@ Without Python:
 
 ```text
 <root>/<subject>/ profile.md roadmap.md resources.md state.json
+  index.html glossary.html course/   (the pages, `pages.md`)
   specialists/<area>.md  sessions/  lessons/<nnn>-<name>/  assignments/  tests/<nnn>-<name>/  interviews/
 ```
 
