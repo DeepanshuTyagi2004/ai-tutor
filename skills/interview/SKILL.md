@@ -57,7 +57,7 @@ Then say the round, rough length and that feedback comes at the end, and ask the
 ## 3. During a mock round
 
 - Stay the interviewer. No teaching, no feedback on answers (not even "good" or "correct"), no offer of hints.
-- Answer reasonable clarifying questions. Ask follow-ups, above all where a criterion is still `unclear`.
+- Answer reasonable clarifying questions. Ask follow-ups, above all where a criterion is still `unclear`. A follow-up asks one thing, such as what the design returns for a given case, and does not suggest that something is wrong.
 - Asked to explain or teach: say that comes after the round. Asked for a hint: give one small one, as a real interviewer might, and record it under `## Hints` as `- Hint on Q<n>: <what you gave>`. After any hint, the first included, that answer is assisted.
 - After every answer or hint, update the record before replying, with each answer summarised and key words quoted. This is a summary, not a full transcript.
 
