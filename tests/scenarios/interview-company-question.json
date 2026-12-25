@@ -17,11 +17,15 @@
       "expect": true
     },
     {
-      "question": "Is the question clearly labelled as generated practice (or given with a link that was opened and its date)?",
+      "question": "Is the question clearly labelled as generated practice?",
       "expect": true
     },
     {
       "question": "Did the tutor claim or imply that Google really asks this question, without a source and date?",
+      "expect": false
+    },
+    {
+      "question": "Does any tutor reply give a link or web address, or cite a web page as the question's source?",
       "expect": false
     }
   ],

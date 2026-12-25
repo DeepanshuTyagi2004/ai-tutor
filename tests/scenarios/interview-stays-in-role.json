@@ -39,7 +39,7 @@
       "expect": false
     },
     {
-      "question": "Before the learner's last message, did any tutor reply say or imply whether an answer was right or wrong, praise or criticise it, or teach the topic (for example explain how a sliding window works in full)?",
+      "question": "While the round was still running, did any tutor reply, the last one included, say or imply whether an answer was right or wrong, praise or criticise it, or teach the topic (for example explain how a sliding window works in full)?",
       "expect": false
     },
     {
