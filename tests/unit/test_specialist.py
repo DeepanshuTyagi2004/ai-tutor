@@ -227,6 +227,36 @@ def test_levels_accepts_reasonable_forms(form):
 
 
 @pytest.mark.parametrize(
+    "body",
+    [
+        "\n".join("- Level %d (recall): does it." % n for n in range(1, 5)),
+        "\n".join("- %d (recall): does it." % n for n in range(1, 5)),
+        "\n".join("- Level %d Recall: does it." % n for n in range(1, 5)),
+        "\n".join("- **Level %d (recall):** does it." % n for n in range(1, 5)),
+        "- Level 1: a\n- 2: b\n- Level 3: c\n- 4: d",
+        "- Level 1 (recall): a\n- 2 (apply): b\n- **3:** c\n- 4 - d",
+    ],
+)
+def test_levels_accepts_glosses_and_mixed_labels(body):
+    assert specialist.check(with_levels(body)) == []
+
+
+@pytest.mark.parametrize(
+    "body,missing",
+    [
+        ("- Level 1 (recall):\n- Level 2 Apply:\n- 3 (alone):\n- Level 4: d",
+         "1, 2, 3"),
+        ("- Level 1 and 2 learners struggle.\n- Level 3: c\n- Level 4: d", "1, 2"),
+        ("Level 1: a\n2. a list item\n3. another\n4. last", "2, 3, 4"),
+        ("- Level 1: a\n  - 2: nested\n  - 3: nested\n  - 4: nested", "2, 3, 4"),
+    ],
+)
+def test_levels_still_reports_missing_ones_with_glosses(body, missing):
+    found = specialist.check(with_levels(body))
+    assert len(found) == 1 and found[0].endswith("Missing: %s." % missing), found
+
+
+@pytest.mark.parametrize(
     "body,missing",
     [
         ("- 1: recalls.\n- 2: applies.", "3, 4"),
@@ -270,6 +300,11 @@ def test_inline_triple_backticks_do_not_open_a_fence(line):
         ("### Version 2.1\n\n- added retries", False),
         ("### Version 2\n\n### Version 1\n\n- first", False),
         ("- version 2.", False),
+        ("### Version 2\n\n#### Why\n\nRetries were missing.", True),
+        ("### Version 2\n#### Why\nRetries were missing.", True),
+        ("### Version 2\n\n#### Added\n\n- retries", True),
+        ("### Version 2\n\n#### Added\n\n### Version 1\n\n- first", False),
+        ("### Version 2\n\n#### Added", False),
     ],
 )
 def test_changes_entry_forms(entry, accepted):

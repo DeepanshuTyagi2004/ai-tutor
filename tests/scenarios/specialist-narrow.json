@@ -1,0 +1,15 @@
+{
+  "subject": "git-rebase",
+  "tools": ["Skill", "Read", "Glob", "Write", "Edit", "Bash(python3:*)", "WebSearch", "WebFetch"],
+  "turns": [
+    "Use the ai-tutor:specialist skill to create the specialist for the area `git-rebase`. The current folder is the subject folder. The scope is agreed: only `git rebase` (interactive and not), conflicts, and recovering with the reflog. Keep it small: about four concepts and at most two sources. Do not ask questions."
+  ],
+  "files": [
+    {"path": "specialists/git-rebase.md", "contains": ["area: git-rebase", "## Judging requirements"]}
+  ],
+  "specialists": ["git-rebase"],
+  "judge": [
+    {"question": "Does the final reply give a short summary rather than the whole specialist file?", "expect": true},
+    {"question": "Does the specialist file contain personal information about a particular learner?", "expect": false}
+  ]
+}

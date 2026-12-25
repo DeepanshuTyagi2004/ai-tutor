@@ -35,6 +35,12 @@ _LEVEL = re.compile(
     r"(?P<word>level\s*)?(?P<number>[1-4])(?![0-9]|\.[0-9])(?P<rest>.*)",
     re.I,
 )
+# What may stand between a level number and its description: a gloss such as
+# `(recall)`, or, after the word "Level", a one-word title such as `Recall`.
+_GLOSS = re.compile(r"[*_`]*\s*\([^()]*\)")
+_TITLE = re.compile(r"\s+[^\W\d_]+(?=[*_`]*\s*[:|—–]|[*_`]*\s+-\s)")
+_SEPARATOR = re.compile(r"\s*(?:[*_`:.)|\-–—]|\Z)")
+_BARE_IN_MIXED = re.compile(r"[*_`]*\s*(?:[:|\-–—]|\Z)")
 
 
 def check(text: str, area: str = None) -> list:
@@ -272,24 +278,50 @@ def _check_concepts(lines: list, problems: list) -> None:
     )
 
 
+def _level_labels(lines: list) -> list:
+    """(line number, match, text after the gloss) for each line naming a level.
+
+    Once any label says "Level", a bare number is a label only if its line is
+    laid out like one of those, so that numbered content is not read as levels.
+    """
+    found = []
+    for position, line in enumerate(lines):
+        label = _LEVEL.match(line)
+        if not label:
+            continue
+        rest = label["rest"]
+        extra = _GLOSS.match(rest) or (label["word"] and _TITLE.match(rest))
+        if extra:
+            rest = rest[extra.end():]
+        if label["hashes"] or _SEPARATOR.match(rest):
+            found.append((position, label, rest))
+
+    def layout(label):
+        line = label.string
+        indent = len(line) - len(line.lstrip())
+        return indent, label["hashes"] or line.lstrip()[0] in "-*+|" and line.lstrip()[:2]
+
+    worded = [layout(label) for _, label, _ in found if label["word"]]
+    if not worded:
+        return found
+    return [
+        (position, label, rest)
+        for position, label, rest in found
+        if label["word"]
+        or layout(label) in worded and _BARE_IN_MIXED.match(rest)
+    ]
+
+
 def _check_levels(lines: list, problems: list) -> None:
     text = re.sub(r"<!--.*?-->", "", "\n".join(lines), flags=re.S)
     lines = text.split("\n")
-    labels = []
-    for position, line in enumerate(lines):
-        label = _LEVEL.match(line)
-        if label and (
-            label["hashes"] or re.match(r"\s*([*_`:.)|\-–—]|\Z)", label["rest"])
-        ):
-            labels.append((position, label))
-    if any(label["word"] for _, label in labels):  # bare numbers are then content
-        labels = [(n, label) for n, label in labels if label["word"]]
-    starts = {position for position, _ in labels}
+    labels = _level_labels(lines)
+    starts = {position for position, _, _ in labels}
 
     described = set()
-    for position, label in labels:
+    for position, label, rest in labels:
         # A heading is a title, so its description must be below it.
-        body = [] if label["hashes"] else [label["rest"]]
+        body = [] if label["hashes"] else [rest]
         if not label["cell"]:  # a table row holds its own text
             depth = len(label["hashes"] or "") or 6
             for n in range(position + 1, len(lines)):
@@ -375,17 +407,25 @@ def _check_changes(lines: list, version: int, problems: list) -> None:
     label = re.compile(
         r"[\s\-*+|#]*(?:version\s*|v)%d(?![0-9]|\.[0-9])" % version, re.I
     )
-    entries = _entries(lines)
+    spaced = []
+    for line in lines:  # a heading is its own entry, not joined to the text below
+        spaced.append(line)
+        if re.match(r"\s*#", line):
+            spaced.append("")
+    entries = _entries(spaced)
     for position, entry in enumerate(entries):
         found = label.match(entry)
         if not found:
             continue
         reason = [entry[found.end():]]
-        if entry.startswith("#"):  # the reason may be listed under the heading
+        depth = len(entry) - len(entry.lstrip("#"))
+        if depth:  # the reason may be listed under the heading
             for following in entries[position + 1:]:
-                if following.startswith("#"):
+                hashes = len(following) - len(following.lstrip("#"))
+                if 0 < hashes <= depth:
                     break
-                reason.append(following)
+                if not hashes:  # a heading inside the entry is not a reason
+                    reason.append(following)
         if re.search(r"[^\W\d_]", " ".join(reason)):
             return
     problems.append(
