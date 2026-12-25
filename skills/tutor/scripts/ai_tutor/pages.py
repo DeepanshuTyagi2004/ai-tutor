@@ -32,11 +32,16 @@ _POINT = re.compile(
 )
 _BOUNDARY = re.compile(r"\d+\.(\s|\Z)|\[end of")  # also a damaged heading
 _END = re.compile(r"\[end of points: (\d+)\]\s*\Z")
-_QUOTE = re.compile(r'Quote: "(.*)"\Z')
+_QUOTE = re.compile(r'Quote: "(.*)"\s*\Z')
 
 
 def _lines(text: str) -> list:
     return re.split(r"\r\n|\r|\n", text)
+
+
+def _without_mark(text: str) -> str:
+    """Drop a leading byte order mark. One inside the text is the writer's own."""
+    return text[1:] if text.startswith("\ufeff") else text
 
 
 def _clean(lines: list) -> str:
@@ -50,7 +55,7 @@ def parse_points(text: str) -> tuple:
     Only complete points are returned: every line of a point is indented, and
     the next point or the end line follows it. Text around the block is ignored.
     """
-    lines = _lines(text.replace("\ufeff", ""))
+    lines = _lines(_without_mark(text))
     for start, line in enumerate(lines):
         found = _HEADER.match(line)
         if found:
@@ -256,7 +261,7 @@ def add_points(folder: Path, text: str) -> dict:
 
 def answer(folder: Path, lesson: str, point_id: str, reply: str) -> int:
     """Set the reply to a point. Returns the page version that shows it as new."""
-    reply = _clean(_lines(reply.replace("\ufeff", "")))
+    reply = _clean(_lines(_without_mark(reply)))
     if not reply:
         raise TutorError("The reply is empty.")
     store.load(folder)
@@ -277,11 +282,19 @@ def answer(folder: Path, lesson: str, point_id: str, reply: str) -> int:
 _SPACE = r"[ \t\n\f\r]"
 _NAME = r"[^ \t\n\f\r\"'<>/=`]+"
 _VALUE = r"\"[^\"]*\"|'[^']*'|[^ \t\n\f\r\"'=<>`]+"
-_START = re.compile(
-    r"<([A-Za-z][A-Za-z0-9-]*)((?:(?:%s|/)+%s(?:%s*=%s*(?:%s))?)*)(?:%s)*(/?)>"
-    % (_SPACE, _NAME, _SPACE, _SPACE, _VALUE, _SPACE)
-)
+
+
+def _start_pattern(value: str) -> str:
+    """A whole start tag, given what an attribute value may look like."""
+    return r"<([A-Za-z][A-Za-z0-9-]*)((?:(?:%s|/)+%s(?:%s*=%s*(?:%s))?)*)(?:%s)*(/?)>" % (
+        _SPACE, _NAME, _SPACE, _SPACE, value, _SPACE
+    )
+
+
+_START = re.compile(_start_pattern(_VALUE))
 _ATTRIBUTE = re.compile(r"(%s)(?:%s*=%s*(%s))?" % (_NAME, _SPACE, _SPACE, _VALUE))
+# A tag that fails only because an unquoted value holds '='.
+_START_UNQUOTED_EQUALS = re.compile(_start_pattern(_VALUE.replace("=<", "<")))
 _CLOSE = re.compile(r"</([A-Za-z][A-Za-z0-9-]*)%s*>" % _SPACE)
 
 _VOID = frozenset("br hr img wbr col".split())
@@ -289,7 +302,7 @@ _HTML_TAGS = _VOID | frozenset(
     "h1 h2 h3 h4 h5 h6 p section div span article aside header footer nav ul ol li "
     "dl dt dd table thead tbody tfoot tr th td caption colgroup pre code kbd samp var "
     "em strong b i u s small sub sup mark del ins blockquote q cite abbr dfn time "
-    "figure figcaption details summary a style svg".split()
+    "figure figcaption details summary a style svg main address".split()
 )
 _SVG_TAGS = frozenset(
     "svg g path rect circle ellipse line polyline polygon text tspan title desc defs "
@@ -363,13 +376,16 @@ def _check_content(content: str) -> None:
     order, and anything a browser might read differently is refused. So it does
     not depend on guessing how a browser repairs broken markup.
     """
-    problems = []
+    problems = {}  # what is wrong -> the lines it is on
     stack = []  # open elements as (name, line)
     boxes = set()
     position = 0
 
     def problem(at, what):
-        problems.append("line %d: %s" % (content.count("\n", 0, at) + 1, what))
+        lines = problems.setdefault(what, [])
+        line = content.count("\n", 0, at) + 1
+        if line not in lines:
+            lines.append(line)
 
     if "\x00" in content:
         problem(content.index("\x00"), "a NUL character")
@@ -404,11 +420,18 @@ def _check_content(content: str) -> None:
             break
         found = _START.match(content, at)
         if not found:
-            problem(at, "the broken tag or declaration (write &lt; to show a '<')")
+            if _START_UNQUOTED_EQUALS.match(content, at):
+                problem(at, "the unquoted value that contains '=' (put it in quotes)")
+            else:
+                problem(at, "the broken tag or declaration (write &lt; to show a '<')")
             break
         position = found.end()
         tag = found.group(1).lower()
         in_svg = tag == "svg" or any(name == "svg" for name, _ in stack)
+        # A browser reads an element here as HTML, and <title> then eats the page.
+        if in_svg and stack and stack[-1][0] in ("desc", "title"):
+            problem(at, "the <%s> element inside <%s> (use text only)" % (tag, stack[-1][0]))
+            break
         if tag not in (_SVG_TAGS if in_svg else _HTML_TAGS):
             problem(at, "the <%s> element%s" % (tag, " inside <svg>" if in_svg else ""))
             break
@@ -423,6 +446,8 @@ def _check_content(content: str) -> None:
                 problem(at, wrong)
             elif name == "id" and value.startswith("tutor-"):
                 problem(at, "the id %r (ids starting 'tutor-' are reserved)" % value)
+            elif name == "class" and re.search(r"(?:\A|%s)tutor-" % _SPACE, value):
+                problem(at, "the class %r (classes starting 'tutor-' are reserved)" % value)
             elif name in ("data-section", "data-question"):
                 if not value.strip() or value != value.strip() or "\n" in value:
                     problem(at, "the empty or padded %s" % name)
@@ -445,8 +470,13 @@ def _check_content(content: str) -> None:
         for tag, at in stack:
             problem(at, "the unclosed <%s> (add </%s>)" % (tag, tag))
     if problems:
+        listed = [
+            "line%s %s: %s"
+            % ("s" if len(lines) > 1 else "", ", ".join(map(str, lines)), what)
+            for what, lines in list(problems.items())[:10]
+        ]
         raise TutorError(
-            "content.html cannot be used. Remove or fix: %s." % "; ".join(problems[:10])
+            "content.html cannot be used. Remove or fix: %s." % "; ".join(listed)
         )
 
 

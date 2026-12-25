@@ -41,6 +41,28 @@ Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
   writeText: () => Promise.reject(new Error('blocked'))
 }});
 """
+# A tab that has not heard about changes made in other tabs.
+DEAF = "window.addEventListener('storage', e => e.stopImmediatePropagation(), true);"
+# The copy finishes only when the test says so.
+SLOW_CLIPBOARD = """
+window.copied = [];
+Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+  writeText: text => new Promise(done => { window.finishCopy = () => { window.copied.push(text); done(); }; })
+}});
+"""
+# Storage has room to change or remove entries, but not to add one.
+FULL_STORAGE = """
+const real = Storage.prototype.setItem;
+Storage.prototype.setItem = function (key, value) {
+  if (key.startsWith('ai-tutor:') && !key.endsWith(':test')) {
+    const old = Object.keys(JSON.parse(this.getItem(key) || '{}'));
+    if (Object.keys(JSON.parse(value)).some(id => !old.includes(id))) {
+      throw new DOMException('full', 'QuotaExceededError');
+    }
+  }
+  return real.call(this, key, value);
+};
+"""
 NO_STORAGE = """
 Object.defineProperty(window, 'localStorage', {get: () => { throw new Error('no storage'); }});
 """
@@ -86,18 +108,22 @@ def open_page(browser, subject):
         contexts.append(context)
         for script in scripts or (CLIPBOARD,):
             context.add_init_script(script)
+
+        def watch(page):
+            page.on("pageerror", lambda error: problems.append(str(error)))
+            page.on(
+                "console",
+                lambda message: problems.append(message.text) if message.type == "error" else None,
+            )
+            page.on(
+                "request",
+                lambda request: problems.append("network: " + request.url)
+                if not request.url.startswith(("file:", "data:"))
+                else None,
+            )
+
+        context.on("page", watch)
         page = context.new_page()
-        page.on("pageerror", lambda error: problems.append(str(error)))
-        page.on(
-            "console",
-            lambda message: problems.append(message.text) if message.type == "error" else None,
-        )
-        page.on(
-            "request",
-            lambda request: problems.append("network: " + request.url)
-            if not request.url.startswith(("file:", "data:"))
-            else None,
-        )
         page.goto((subject / "lessons" / LESSON / "index.html").resolve().as_uri())
         return page
 
@@ -272,6 +298,141 @@ def test_two_open_tabs_do_not_lose_text(open_page):
     add_doubt(second, "From the second tab", "ttl")
     first.reload()
     expect(button(first)).to_have_text("Copy points (2)")
+
+
+def second_tab(first, *scripts):
+    tab = first.context.new_page()
+    for script in scripts:
+        tab.add_init_script(script)
+    tab.goto(first.url)
+    return tab
+
+
+def boxes(page, section="write-through"):
+    return page.locator('[data-section="%s"] textarea' % section)
+
+
+def values(page):
+    """The doubts a fresh load of the page shows."""
+    page.reload()
+    return sorted(box.input_value() for box in boxes(page).all())
+
+
+LONG = "short plus much more work"
+
+
+def stale_pair(open_page, quote=""):
+    first = open_page()
+    if quote:
+        select_text(first, "#first", quote)
+    add_doubt(first, "short")
+    stale = second_tab(first, DEAF)
+    expect(boxes(stale)).to_have_value("short")
+    boxes(first).fill(LONG)
+    return first, stale
+
+
+def test_copy_in_a_stale_tab_keeps_newer_text(open_page):
+    first, stale = stale_pair(open_page)
+    assert pages.parse_points(copy(stale))[1][0]["text"] == LONG
+    expect(boxes(stale)).to_have_value(LONG)
+    assert values(first) == [LONG]
+
+
+def test_text_typed_while_the_copy_runs_is_not_replaced(open_page):
+    first = open_page(SLOW_CLIPBOARD)
+    add_doubt(first, "short")
+    other = second_tab(first)
+    button(first).click()
+    boxes(other).fill(LONG)
+    expect(boxes(first)).to_have_value(LONG)
+    first.evaluate("window.finishCopy()")
+    expect(first.locator("#tutor-status")).to_contain_text("changed")
+    expect(first.locator(".tutor-note:visible")).to_have_count(0)
+    assert values(first) == [LONG]
+
+
+def test_typing_in_a_stale_tab_keeps_both_texts(open_page):
+    first, stale = stale_pair(open_page)
+    boxes(stale).focus()
+    stale.keyboard.press("End")
+    stale.keyboard.type(" B")
+    expect(boxes(stale).first).to_be_focused()
+    expect(boxes(stale).first).to_have_value("short B")
+    expect(boxes(stale)).to_have_count(2)
+    assert values(first) == ["short B", LONG]
+
+
+def test_removing_a_quote_in_a_stale_tab_keeps_newer_text(open_page):
+    first, stale = stale_pair(open_page, quote="database")
+    stale.get_by_role("button", name="Remove quote").click()
+    expect(boxes(stale)).to_have_value(LONG)
+    assert values(first) == [LONG]
+    expect(first.locator(".tutor-quote")).to_have_count(0)
+
+
+def test_removing_a_draft_in_a_stale_tab_keeps_newer_text(open_page):
+    first, stale = stale_pair(open_page)
+    stale.on("dialog", lambda dialog: dialog.accept())
+    stale.get_by_role("button", name="Remove", exact=True).click()
+    expect(boxes(stale)).to_have_value(LONG)
+    expect(stale.locator("#tutor-status")).to_contain_text("another tab")
+    assert values(first) == [LONG]
+
+
+def test_open_tabs_follow_each_other(open_page):
+    first = open_page()
+    other = second_tab(first)
+    add_doubt(first, "short")
+    expect(boxes(other)).to_have_value("short")
+    answer_box(first).fill("thirty seconds")
+    expect(answer_box(other)).to_have_value("thirty seconds")
+    expect(answer_box(other)).to_have_count(1)
+    expect(button(other)).to_have_text("Copy points (2)")
+    first.once("dialog", lambda dialog: dialog.accept())
+    first.get_by_role("button", name="Remove", exact=True).click()
+    expect(boxes(other)).to_have_count(0)
+    answer_box(first).fill("")
+    expect(answer_box(other)).to_have_value("")
+    expect(button(other)).to_have_text("Copy points (0)")
+
+
+def test_box_being_typed_in_is_left_alone(open_page):
+    first = open_page()
+    add_doubt(first, "short")
+    other = second_tab(first)
+    boxes(other).focus()
+    boxes(other).evaluate("b => b.setSelectionRange(2, 2)")
+    boxes(first).fill(LONG)
+    other.wait_for_timeout(200)
+    expect(boxes(other)).to_have_value("short")
+    assert boxes(other).evaluate("b => [b.selectionStart, b.selectionEnd]") == [2, 2]
+    # Leaving the box brings it up to date.
+    boxes(other).blur()
+    expect(boxes(other)).to_have_value(LONG)
+
+
+def test_full_storage_does_not_lose_changed_text(open_page, subject):
+    first = open_page()
+    box = add_doubt(first, "First wording")
+    block = copy(first)
+    box.fill("Better wording")
+    pages.add_points(subject, block)
+    pages.build(subject, LESSON)
+    full = second_tab(first, FULL_STORAGE)
+    expect(boxes(full)).to_have_value("Better wording")
+    expect(full.get_by_role("alert")).to_contain_text("will not save")
+    assert values(first) == ["Better wording"]
+
+
+def test_byte_order_mark_inside_text_survives(open_page, subject):
+    written = "\ufeffa\ufeff b\ufeff"
+    page = open_page()
+    add_doubt(page, written)
+    block = copy(page)
+    assert pages.parse_points(block)[1][0]["text"] == written
+    rebuild(page, subject, block)
+    expect(button(page)).to_have_text("Copy points (0)")
 
 
 def test_reply_appears_under_its_point_marked_new(open_page, subject):

@@ -162,6 +162,44 @@ def test_non_breaking_spaces_as_indentation_only():
     assert problems == [] and points[0]["text"] == "\xa0kept"
 
 
+def test_only_a_leading_byte_order_mark_is_dropped(subject):
+    written = "\ufeffa\ufeffb\ufeff"
+    text = "\ufeff" + block(doubt(1, "p-11111111", written))
+    _, points, problems = pages.parse_points(text)
+    assert problems == [] and points[0]["text"] == written
+    pages.add_points(subject, text)
+    pages.answer(subject, LESSON, "p-11111111", "\ufeffx\ufeffy")
+    assert saved(subject)["points"][0]["reply"] == "x\ufeffy"
+
+
+@pytest.mark.parametrize("space", [" ", "  \t", "\xa0"])
+def test_space_after_the_quote_line_is_ignored(space):
+    spoiled = BLOCK.replace('is updated first"', 'is updated first"' + space)
+    assert pages.parse_points(spoiled) == pages.parse_points(BLOCK)
+
+
+def refusal(subject, content):
+    lesson(subject, LESSON, content)
+    with pytest.raises(TutorError) as caught:
+        pages.build(subject, LESSON)
+    return str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "tag",
+    ["<a href=/q?x=1>y</a>", "<p data-x=a=b>y</p>", "<a title=t href=/q?x=1>y</a>"],
+)
+def test_unquoted_value_with_equals_is_explained(subject, tag):
+    message = refusal(subject, tag)
+    assert "quotes" in message and "&lt;" not in message
+
+
+def test_each_problem_is_listed_once(subject):
+    message = refusal(subject, "<p onclick=a onclick=b>x</p>\n<p onclick=c>y</p>\n")
+    assert message.count("the onclick event handler on <p>") == 1
+    assert "lines 1, 2:" in message
+
+
 @pytest.mark.parametrize(
     "tail",
     [
@@ -345,6 +383,11 @@ def test_answer_refuses_unknown_point_and_empty_reply(subject):
         "</main><p>x</p>",
         "<div><p>x</p>",
         '<p id="tutor-points">x</p>',
+        '<p class="tutor-draft">x</p>',
+        '<div class="note\ttutor-card">x</div>',
+        "<svg><desc><title/></desc></svg>",
+        "<svg><title><title/></title></svg>",
+        "<svg><desc><g></g></desc></svg>",
         '<section data-section="a"></section><section data-section="a"></section>',
         '<section data-section=""></section>',
     ],
@@ -371,6 +414,9 @@ and <a href="../002/index.html" rel="noopener" target="_blank">before</a>. 1 < 2
 <table><thead><tr><th scope="col">a</th></tr></thead><tbody><tr><td colspan="2">b</td></tr></tbody></table>
 <details><summary>Hint</summary><ul><li>one</li></ul></details>
 <p class="updated">Updated: clearer wording.</p>
+<main><address>Room 1</address></main>
+<p class="my-tutor-note">x</p>
+<a href="/q?x=1">query</a>
 """
     lesson(subject, LESSON, good)
     page = pages.build(subject, LESSON).read_text(encoding="utf-8")
