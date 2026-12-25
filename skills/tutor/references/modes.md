@@ -7,7 +7,7 @@
 
 ## Python
 
-Folder mode only. Check once per session: `python3 "<tutor skill folder>/scripts/tutor.py" version`, as one plain command with the full path (no variables, `&&` or `cd`).
+Folder mode only. Check once per session: `python3 "<tutor skill folder>/scripts/tutor.py" version`, as one plain command with the full path (no variables, `&&` or `cd`). On Windows, `python3` may be missing: if it is not found or prints no version, try `python`, then `py -3`, and use the one that works for every script command.
 
 If you cannot run it, teach anyway: save Markdown notes, build pages by editing the template (`teaching.md`), and tell the learner plainly, once, at the start: levels and review dates are paused until Python is available. Never create or edit `state.json`, `points.json` or a `state.json` backup by hand.
 

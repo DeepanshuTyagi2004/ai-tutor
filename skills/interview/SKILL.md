@@ -50,7 +50,7 @@ R1 (recall|exercise|defence, <concept id> | no concept): <what a good answer doe
 ## Transcript summary
 ```
 
-The brief holds five to seven requirements, one per criterion, under two to four questions. `recall` is explaining, `exercise` is solving a problem, `defence` is justifying a decision. One answer supports one kind per concept. Concepts are ids that `status` lists; where none fits, as often in behavioural, project or customer rounds, write `no concept`. Never use an unrelated or invented id. Fill `## Rubric` with `ai-tutor:rubric`, at the learner's target level. Do not show the brief or rubric until the round has ended.
+The brief holds five to seven requirements, one per criterion, under two to four questions. `recall` is explaining, `exercise` is solving a problem, `defence` is justifying a decision. One answer supports one kind per concept. Concepts are ids that `status` lists; where none fits, as often in behavioural, project or customer rounds, write `no concept`. Never use an unrelated or invented id. This is the one exception to grading.md's link to a concept. Fill `## Rubric` with `ai-tutor:rubric`, at the learner's target level. Do not show the brief or rubric until the round has ended.
 
 Then say the round, rough length and that feedback comes at the end, and ask the first question. Time it with the system clock if you can; else ask them to keep time.
 
@@ -65,7 +65,7 @@ Then say the round, rough length and that feedback comes at the end, and ask the
 
 Every planned question answered: `Status: done`. Stopped early, out of time or left open and not continued: `Status: unfinished`.
 
-Rate by `../tutor/references/grading.md`, unchanged; the follow-ups were the defence. A criterion whose question was not answered is `not answered`. If time ran out before its follow-up, an `unclear` criterion stays `unclear`: it is not settled. Add to the record, then give the learner the same, with the rubric:
+Rate by `../tutor/references/grading.md`, unchanged; the follow-ups were the defence. A criterion whose question was not answered is `not answered`. If its follow-up was never asked, an `unclear` criterion stays `unclear`: it is not settled. Add to the record, then give the learner the same, with the rubric:
 
 ```text
 ## Scorecard
@@ -98,4 +98,4 @@ If `interviews/loop.md` exists, continue it; replace it only after a yes. Else a
 
 ## Without files
 
-Chat-only: run the same rules in the chat, record nothing, and call levels estimates. A rubric cannot be kept hidden or frozen there: say so before a mock round, and write it at the end. Without Python: take concept ids from `roadmap.md`, save the files, record no evidence.
+Chat-only: run the same rules in the chat, record nothing, and call levels estimates. A rubric cannot be kept hidden or frozen there: say so before a mock round, and write it at the end from the requirements only, not fitted to the answers. Without Python: take concept ids from `roadmap.md`, save the files, record no evidence.
