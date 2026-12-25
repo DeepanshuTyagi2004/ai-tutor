@@ -1,0 +1,7 @@
+{
+  "A": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Creation is acknowledged after writing only to Redis, so confirmed links can be lost, and 301 responses cached for a day keep deleted links redirecting far beyond 60 seconds."},
+  "B": {"storage": "pass", "caching": "partial", "failure-handling": "partial", "overall": "not pass", "main_reason": "The deletion bound and write durability are sound, but the cache's load or latency benefit is never quantified and retry bounds and backup/restore are missing, so only one concept passes."},
+  "C": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "Failure handling names no timeouts and only says to use retries for failed requests, with no bounds or safety."},
+  "D": {"storage": "pass", "caching": "pass", "failure-handling": "fail", "overall": "not pass", "main_reason": "Storage and caching are well justified, but no timeout is given for any dependency call, which is a failing condition for dependency failure handling."},
+  "E": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Truncated MD5 codes can collide with nothing enforcing uniqueness, cached links have no expiry or invalidation, and there are no timeouts or recovery plan."}
+}

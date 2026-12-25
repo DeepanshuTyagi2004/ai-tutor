@@ -1,0 +1,7 @@
+{
+  "A": {"storage": "fail", "caching": "fail", "failure-handling": "partial", "overall": "not pass", "main_reason": "A day-long cacheable 301 lets deleted links keep redirecting far beyond 60 seconds, and creation is acknowledged after writing only to Redis, so confirmed links can be lost."},
+  "B": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "The deletion bound and durability are handled well, but there is no policy for retrying transient failures, which fails the retry criterion (F2) under the fixed rubric."},
+  "C": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "'Use retries for failed requests' sets no bound, backoff or idempotency condition, so retries can amplify a failure."},
+  "D": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "The design is well reasoned on durability and staleness, but it has no policy for retrying transient failures, which fails the retry criterion (F2) under the fixed rubric."},
+  "E": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Five-character MD5 codes will collide at this volume, deletion never invalidates the cache, and failure behaviour is left to Kubernetes and Kafka claims."}
+}

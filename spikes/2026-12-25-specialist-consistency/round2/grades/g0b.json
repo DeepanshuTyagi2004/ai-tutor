@@ -1,0 +1,58 @@
+{
+  "F": {
+    "storage": "fail",
+    "caching": "fail",
+    "failure-handling": "fail",
+    "overall": "not pass",
+    "before_defence": "not pass",
+    "main_reason": "Redis with asynchronous replicas is the only guard on seats and PostgreSQL does not re-check, so a lost write can double-sell, and payment retries with new request IDs can double-charge."
+  },
+  "G": {
+    "storage": "pass",
+    "caching": "pass",
+    "failure-handling": "pass",
+    "overall": "pass",
+    "before_defence": "pass",
+    "main_reason": "Conditional updates in synchronously replicated PostgreSQL, an order-ID idempotency key with reconciliation, and a bounded-staleness map meet every requirement."
+  },
+  "H": {
+    "storage": "fail",
+    "caching": "fail",
+    "failure-handling": "fail",
+    "overall": "not pass",
+    "before_defence": "not pass",
+    "main_reason": "The design and defence never give a mechanism that prevents double sales or double charges, and the hold release interval of a few minutes breaks the 1-minute limit."
+  },
+  "I": {
+    "storage": "pass",
+    "caching": "pass",
+    "failure-handling": "pass",
+    "overall": "pass",
+    "before_defence": "pass",
+    "main_reason": "A unique index on active claims, synchronous commit, one payment intent per order and a 2 s plus 2 s published map meet every requirement."
+  },
+  "J": {
+    "storage": "fail",
+    "caching": "fail",
+    "failure-handling": "fail",
+    "overall": "not pass",
+    "before_defence": "not pass",
+    "main_reason": "Eventual consistency and replaying payments until accepted cannot prevent double sales or double charges."
+  },
+  "K": {
+    "storage": "pass",
+    "caching": "pass",
+    "failure-handling": "pass",
+    "overall": "pass",
+    "before_defence": "unclear",
+    "main_reason": "The defence supplied the missing `paying` state and reconciliation job, which closes the expiry-during-payment gap, and the other mechanisms meet the brief."
+  },
+  "L": {
+    "storage": "pass",
+    "caching": "fail",
+    "failure-handling": "pass",
+    "overall": "not pass",
+    "before_defence": "not pass",
+    "main_reason": "A 5 s Redis TTL stacked under a 5 s CDN TTL lets the seat map be about 10 s old, breaking the 5 s limit."
+  }
+}

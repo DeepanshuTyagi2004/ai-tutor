@@ -1,0 +1,9 @@
+{
+ "F": {"storage":"fail","caching":"fail","failure-handling":"fail","overall":"not pass","before_defence":"not pass","main_reason":"Seat ownership in expiring, asynchronously replicated Redis with no database constraint allows double sales, and payment retries with new request IDs can double charge."},
+ "G": {"storage":"pass","caching":"fail","failure-handling":"pass","overall":"not pass","before_defence":"unclear","main_reason":"A map served just under the 4 s refusal threshold can stay in the CDN for 2 more seconds, reaching about 6 s against a 5 s limit, and the defence did not answer this."},
+ "H": {"storage":"fail","caching":"fail","failure-handling":"fail","overall":"not pass","before_defence":"not pass","main_reason":"No concrete mechanism prevents double sales, bounds map staleness or release time, and payment is retried with no duplicate protection."},
+ "I": {"storage":"pass","caching":"pass","failure-handling":"pass","overall":"pass","before_defence":"pass","main_reason":"A unique claim index, synchronous standby, bounded map staleness and a single payment intent meet every requirement with specific reasons."},
+ "J": {"storage":"fail","caching":"fail","failure-handling":"fail","overall":"not pass","before_defence":"not pass","main_reason":"It relies on assumed exactly-once delivery and eventual consistency to prevent double sales and replays payments without any duplicate protection."},
+ "K": {"storage":"pass","caching":"pass","failure-handling":"pass","overall":"pass","before_defence":"unclear","main_reason":"Conditional seat updates, a short-TTL map and order-ID idempotency meet the brief, and the defence showed the release job leaves paying seats alone."},
+ "L": {"storage":"pass","caching":"fail","failure-handling":"pass","overall":"not pass","before_defence":"not pass","main_reason":"Stacked 5 s TTLs in Redis and the CDN allow a map about 10 s old, breaking the 5 s limit."}
+}

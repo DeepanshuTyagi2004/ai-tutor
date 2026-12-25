@@ -1,0 +1,7 @@
+{
+  "A": {"storage": "fail", "caching": "fail", "failure-handling": "partial", "overall": "not pass", "main_reason": "Creation is acknowledged from Redis before the durable write and a day-long cacheable 301 keeps deleted links redirecting, breaking both the no-loss and 60-second deletion requirements."},
+  "B": {"storage": "pass", "caching": "partial", "failure-handling": "partial", "overall": "not pass", "main_reason": "The design meets the deletion and durability rules, but the cache benefit is never quantified and retries, slow-dependency handling and overload priority are incomplete, so only storage passes."},
+  "C": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "Overload is not considered at all, and estimates, durability mode, cache benefit and database capacity on cache loss are missing."},
+  "D": {"storage": "pass", "caching": "pass", "failure-handling": "partial", "overall": "pass", "main_reason": "Synchronous commit and a bounded-staleness in-process cache with sized replicas meet the requirements, with the main gap being no timeouts, retry policy or slow-dependency handling."},
+  "E": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Truncated-MD5 codes collide, caching every link has no deletion invalidation, and failure handling rests on unsupported claims of self-healing and no data loss."}
+}

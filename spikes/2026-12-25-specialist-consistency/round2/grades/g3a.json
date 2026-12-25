@@ -1,0 +1,58 @@
+{
+ "F": {
+  "storage": "fail",
+  "caching": "fail",
+  "failure-handling": "fail",
+  "overall": "not pass",
+  "before_defence": "not pass",
+  "main_reason": "Seats held or sold in expiring Redis keys with asynchronous replicas and no database check can be sold twice, and a new request ID per retry can charge twice."
+ },
+ "G": {
+  "storage": "pass",
+  "caching": "pass",
+  "failure-handling": "pass",
+  "overall": "pass",
+  "before_defence": "pass",
+  "main_reason": "Conditional updates on one synchronously replicated primary, idempotent payments with reconciliation, and a map bounded under 5 s meet every requirement."
+ },
+ "H": {
+  "storage": "fail",
+  "caching": "fail",
+  "failure-handling": "fail",
+  "overall": "not pass",
+  "before_defence": "not pass",
+  "main_reason": "No concrete mechanism prevents double sales, payment retries have no idempotency, and map staleness and cache-loss load are never bounded."
+ },
+ "I": {
+  "storage": "pass",
+  "caching": "pass",
+  "failure-handling": "pass",
+  "overall": "pass",
+  "before_defence": "pass",
+  "main_reason": "A unique claim index, a single payment intent, a 4.5 s map bound and a rate-limited fallback without the CDN meet every requirement."
+ },
+ "J": {
+  "storage": "fail",
+  "caching": "fail",
+  "failure-handling": "fail",
+  "overall": "not pass",
+  "before_defence": "not pass",
+  "main_reason": "Eventual consistency and assumed Kafka exactly-once allow double sales, and replaying payments without idempotency can charge twice."
+ },
+ "K": {
+  "storage": "pass",
+  "caching": "pass",
+  "failure-handling": "pass",
+  "overall": "pass",
+  "before_defence": "unclear",
+  "main_reason": "The defence showed that paying seats are not freed by the expiry job and unresolved payments are reconciled, settling the only open gaps."
+ },
+ "L": {
+  "storage": "pass",
+  "caching": "fail",
+  "failure-handling": "pass",
+  "overall": "not pass",
+  "before_defence": "not pass",
+  "main_reason": "A 5 s Redis TTL stacked with a 5 s CDN TTL lets the seat map be up to about 10 s old, breaking the 5 s limit."
+ }
+}
