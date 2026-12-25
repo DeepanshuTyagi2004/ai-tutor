@@ -2,11 +2,12 @@
 import json
 import os
 import re
+import shlex
 import signal
 import subprocess
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -30,8 +31,7 @@ def reply(text, session="s-1", denials=(), model="claude-sonnet-x"):
 
 # --- the claude command, replaced by a fake one -----------------------------
 
-FAKE = """#!%s
-import json, os, sys, time
+FAKE = """import json, os, sys, time
 prompt = sys.stdin.read()
 record = {"args": sys.argv[1:], "prompt": prompt, "cwd": os.getcwd(),
           "config": os.environ.get("AI_TUTOR_CONFIG"),
@@ -58,15 +58,15 @@ sys.exit(1 if mode == "exit" else 0)
 
 @pytest.fixture
 def fake_claude(tmp_path, monkeypatch):
-    if os.name == "nt":
-        pytest.skip("needs an executable script")
-    command = tmp_path / "claude"
-    command.write_text(FAKE % sys.executable, encoding="utf-8")
-    command.chmod(0o755)
+    script = tmp_path / "fake_claude.py"
+    script.write_text(FAKE, encoding="utf-8")
     log = tmp_path / "log"
     monkeypatch.setenv("FAKE_LOG", str(log))
     monkeypatch.setenv("CLAUDE_CODE_SIMPLE", "1")
-    client = runner.ClaudeClient(command=str(command), model="m1", timeout=20)
+    # Run through the interpreter: a shebang line cannot hold a path with a
+    # space, and Windows does not read one.
+    client = runner.ClaudeClient(command=[sys.executable, str(script)],
+                                 model="m1", timeout=20)
     return client, log
 
 
@@ -114,9 +114,14 @@ def test_client_reports_failures_as_errors(fake_claude, tmp_path, monkeypatch, m
     client, _ = fake_claude
     monkeypatch.setenv("FAKE_MODE", mode)
     if mode == "sleep":
-        client.timeout = 1
+        client.timeout = 5  # long enough for a slow interpreter to start
     with pytest.raises(runner.ClientError, match=message):
         client.call("hi", tmp_path)
+
+
+def test_rule_paths_on_both_kinds_of_system():
+    assert runner._rule_path(PurePosixPath("/tmp/w")) == "//tmp/w"
+    assert runner._rule_path(PureWindowsPath(r"C:\Users\a b\w")) == "//c/Users/a b/w"
 
 
 def test_missing_command_is_an_error(tmp_path):
@@ -395,7 +400,8 @@ def test_graders_see_only_their_case_and_get_defence_later(tmp_path):
     )
     assert first["tools"] == ["Read"] and first["allow"] == []
     assert ROOT not in first["cwd"].parents
-    defence = (stability.FIXTURES / "submissions" / AREA / "defence" / "G.md").read_text()
+    defence = (stability.FIXTURES / "submissions" / AREA / "defence" / "G.md").read_text(
+        encoding="utf-8")
     assert defence.strip() in final["prompt"] and defence.strip() not in first["prompt"]
     for call in (first, final):
         assert str(ROOT) not in call["prompt"] and "expected" not in call["prompt"].lower()
@@ -671,7 +677,7 @@ def test_timeout_keeps_what_the_client_had_printed(fake_claude, tmp_path, monkey
     client, _ = fake_claude
     monkeypatch.setenv("FAKE_MODE", "sleep")
     with pytest.raises(runner.ClientError, match="timed out") as raised:
-        client.call("hi", tmp_path, timeout=1)
+        client.call("hi", tmp_path, timeout=5)
     assert "partial words" in raised.value.output
 
 
@@ -683,21 +689,25 @@ def alive(pid):
     return True
 
 
-SLEEPER = """#!%s
-import os, sys, time
+SLEEPER = """import os, sys, time
 sys.stdin.read()
 with open(os.environ["FAKE_LOG"], "a") as log:
-    log.write("%%d\\n" %% os.getpid())
+    log.write("%d\\n" % os.getpid())
 time.sleep(60)
 """
 
 
-@pytest.mark.skipif(os.name == "nt", reason="needs signals")
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot send these signals to a child")
 @pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
 @pytest.mark.parametrize("script", ["stability", "run"])
 def test_interrupting_stops_the_spending(tmp_path, script, signum):
     command = tmp_path / "claude"
-    command.write_text(SLEEPER % sys.executable, encoding="utf-8")
+    script_file = tmp_path / "sleeper.py"
+    script_file.write_text(SLEEPER, encoding="utf-8")
+    # A shell wrapper, because a shebang line cannot hold a path with a space.
+    # `exec` keeps the process id.
+    command.write_text('#!/bin/sh\nexec %s %s "$@"\n' % (
+        shlex.quote(sys.executable), shlex.quote(str(script_file))), encoding="utf-8")
     command.chmod(0o755)
     log = tmp_path / "log"
     arguments = {
@@ -769,13 +779,15 @@ def test_grading_rules_are_copied_from_the_spec():
 
 
 def test_answer_g_refuses_maps_older_than_2_5_seconds():
-    text = (stability.FIXTURES / "submissions" / AREA / "submissions" / "G.md").read_text()
+    path = stability.FIXTURES / "submissions" / AREA / "submissions" / "G.md"
+    text = path.read_text(encoding="utf-8")
     assert "more than 2.5 s old" in text and "4.5 s" in text
     assert not re.search(r"more than 4 s|1 \+ 2 s", text)
 
 
 def test_defence_notes_for_g_describe_postgresql_rightly():
-    text = (stability.FIXTURES / "submissions" / AREA / "defence" / "G.md").read_text()
+    path = stability.FIXTURES / "submissions" / AREA / "defence" / "G.md"
+    text = path.read_text(encoding="utf-8")
     assert "skips locked" not in text and "wait" in text
 
 

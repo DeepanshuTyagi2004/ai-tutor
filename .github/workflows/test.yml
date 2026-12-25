@@ -1,0 +1,36 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Unit and page tests only. Scenario and stability tests call a paid AI account,
+# so people run them by hand (see CONTRIBUTING.md).
+jobs:
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Ubuntu is pinned: newer images have no Python 3.9 build.
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python: ["3.9", "3.x"]  # the oldest supported and the latest stable
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest tests/unit -v -rs
+      - if: ${{ !cancelled() }}
+        run: python -m playwright install --with-deps chromium
+      - if: ${{ !cancelled() }}
+        run: python -m pytest tests/page -v -rs

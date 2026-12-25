@@ -120,7 +120,9 @@ class ClaudeClient:
     """One `claude -p` process per message, isolated from the user's settings."""
 
     def __init__(self, model="sonnet", timeout=900, command="claude"):
-        self.model, self.timeout, self.command = model, timeout, command
+        self.model, self.timeout = model, timeout
+        # A list is a command with arguments of its own, as the tests' fake is.
+        self.command = [command] if isinstance(command, str) else list(command)
         self._lock = threading.Lock()
         self._running = set()
         self._stopped = False
@@ -136,8 +138,8 @@ class ClaudeClient:
              config=None, timeout=None):
         """Send `prompt`. With no `plugin`, no skills are loaded either."""
         timeout = timeout or self.timeout
-        args = [
-            self.command, "-p",
+        args = self.command + [
+            "-p",
             "--setting-sources", "project",
             "--strict-mcp-config",
             "--model", self.model,
@@ -168,7 +170,7 @@ class ClaudeClient:
                     start_new_session=os.name != "nt",
                 )
             except OSError as error:
-                raise ClientError("cannot run %s: %s" % (self.command, error))
+                raise ClientError("cannot run %s: %s" % (self.command[0], error))
             self._running.add(process)
         try:
             out, err = process.communicate(prompt, timeout=timeout)
@@ -297,14 +299,23 @@ def parse_json(text):
     raise ClientError("unreadable answer, no JSON object: %r" % text[:300])
 
 
+def _rule_path(path):
+    """A path as permission rules spell it. Windows `C:\\x` is `/c/x` there."""
+    text = path.as_posix()
+    if path.drive.endswith(":"):
+        text = "/" + path.drive[0].lower() + text[2:]
+    return "/" + text  # an absolute path in a rule starts with `//`
+
+
 def permissions(tools, work):
     """(tools to offer, allow rules). File access is limited to `work`; reading
     the plugin's own skills is also allowed."""
     offered, allow = [], []
     scoped = {
-        "Read": ["Read(/%s/**)" % work, "Read(/%s/**)" % (ROOT / "skills")],
-        "Write": ["Edit(/%s/**)" % work],  # Edit rules cover every file change
-        "Edit": ["Edit(/%s/**)" % work],
+        "Read": ["Read(%s/**)" % _rule_path(work),
+                 "Read(%s/**)" % _rule_path(ROOT / "skills")],
+        "Write": ["Edit(%s/**)" % _rule_path(work)],  # Edit rules cover every file change
+        "Edit": ["Edit(%s/**)" % _rule_path(work)],
     }
     for tool in tools:
         name = tool.split("(")[0]
@@ -318,7 +329,7 @@ def new_subject(root, name, config):
     """Create a subject folder with the plugin's own script."""
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "init", name, "--root", str(root)],
-        capture_output=True, text=True,
+        capture_output=True, encoding="utf-8",
         env=dict(os.environ, AI_TUTOR_CONFIG=str(config)),
     )
     if result.returncode != 0:
@@ -341,7 +352,8 @@ def specialist_problems(folder, area):
 
 def _inside(path):
     path = Path(path)
-    if path.is_absolute() or ".." in path.parts:
+    # `anchor`, because on Windows `/x` is not absolute but still leaves the folder.
+    if path.anchor or ".." in path.parts:
         raise ValueError("scenario paths stay in their folder: %s" % path)
 
 
@@ -474,6 +486,8 @@ def _set_up(spec, work, config):
     if "remember" in spec:
         config.write_text(json.dumps({"root": str(work / spec["remember"])}),
                           encoding="utf-8")
+    if spec.get("readonly") and os.name == "nt":
+        raise ValueError("`readonly` cannot be set up on Windows")
     for name in spec.get("readonly", []):
         (work / name).chmod(0o500)
 

@@ -1,11 +1,17 @@
 """Study pages in a real browser, opened from disk. Needs Playwright."""
+import os
 import re
 import sys
 from pathlib import Path
 
 import pytest
 
-sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
+# In CI a skip would look like a pass, so a missing browser fails there.
+CI = os.environ.get("CI") == "true"
+if CI:
+    from playwright import sync_api
+else:
+    sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 expect = sync_api.expect
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "skills" / "tutor" / "scripts"
@@ -72,14 +78,16 @@ Object.defineProperty(window, 'localStorage', {get: () => { throw new Error('no 
 def browser():
     with sync_api.sync_playwright() as playwright:
         errors = []
-        for options in ({"channel": "chrome"}, {}):
+        # CI uses the Chromium it installed, the same build on every system.
+        for options in ({},) if CI else ({"channel": "chrome"}, {}):
             try:
                 launched = playwright.chromium.launch(**options)
                 break
             except sync_api.Error as error:
                 errors.append(str(error).splitlines()[0])
         else:
-            pytest.skip("no browser starts: %s" % "; ".join(errors))
+            give_up = pytest.fail if CI else pytest.skip
+            give_up("no browser starts: %s" % "; ".join(errors))
         yield launched
         launched.close()
 
