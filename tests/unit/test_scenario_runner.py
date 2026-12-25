@@ -772,7 +772,7 @@ def test_grading_rules_are_copied_from_the_spec():
     spec = (ROOT / "docs/superpowers/specs/2026-12-25-ai-tutor-design.md").read_text(
         encoding="utf-8"
     )
-    start = spec.index("Each rubric has five to seven criteria.")
+    start = spec.index("Each rubric has as many criteria as the work needs")
     end = spec.index("These rules come from a two-round test")
     rules = (ROOT / "skills/tutor/references/grading.md").read_text(encoding="utf-8")
     assert spec[start:end].strip() in rules

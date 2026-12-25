@@ -108,8 +108,8 @@ Apart from the first level check, a level rises only when you pass a test for it
 
 | Test for level | Practice needed first | When | The test |
 |---|---|---|---|
-| 1 | none | any session | two or three recall questions |
-| 2 | a passed exercise or assignment, help allowed | any session | one small task |
+| 1 | none | any session | recall questions |
+| 2 | a passed exercise or assignment, help allowed | any session | a task that applies it |
 | 3 | a passed assignment at level 3 or above, without help | a later session than the assignment | a new problem alone, then defence questions |
 | 4 | a passed variant assignment at level 4, without help, done after you reached level 3 | a later session than the variant | a new problem with a new constraint, then defence questions |
 

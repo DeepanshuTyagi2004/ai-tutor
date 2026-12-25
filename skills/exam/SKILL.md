@@ -27,12 +27,14 @@ A `tests/*/test.md` with `Status: open` comes first: go on with its questions an
 
 Asking to take the test is a yes. Otherwise offer it first: what it covers, roughly how long it takes, and that there is no help until it ends. Write `test.md` and `rubric.md` only after a yes. After a no, go on with the session and do not offer it again in it.
 
-| Level tested | The test |
+| Level | A pass proves they |
 |---|---|
-| 1 | Two or three recall questions |
-| 2 | One small task that applies the concept |
-| 3 | One new problem solved alone, then defence questions |
-| 4 | One new problem with a constraint they have not faced, then defence questions |
+| 1 | recall and explain it (recall questions only) |
+| 2 | apply it to a task |
+| 3 | solve a new problem alone, then defend the choices |
+| 4 | handle a new problem with a new constraint, then defend the trade-offs |
+
+Number and form of questions are your choice: enough to prove this.
 
 The problem is new: read the lessons, session notes, assignment briefs, interview records and earlier tests, and take nothing from them or from their feedback. Save `tests/<nnn>-<name>/test.md`, numbered like assignments:
 
@@ -48,7 +50,7 @@ Status: open
 1. <a topic to cover or a thing to deliver> [<concept id>]
 ```
 
-Write five to seven requirements. A requirement names a topic or a deliverable, never the expected answer: what a good answer says goes only in `rubric.md`, saved with `ai-tutor:rubric`.
+Write as many requirements as the work needs, usually five to seven. A requirement names a topic or a deliverable, never the expected answer: what a good answer says goes only in `rubric.md`, saved with `ai-tutor:rubric`.
 
 The learner sees the questions, one per message. At levels 2 to 4 they also see the requirements that state the task; at level 1, no requirement until the test ends. The rubric is shown only after the test.
 

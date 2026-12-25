@@ -292,6 +292,6 @@ def test_init_creates_the_tests_folder_and_works_without_it(subject):
 def test_a_concept_added_before_any_session_has_a_gap():
     state = new_state(sessions=0)
     assert rules.promotion_gap(state, "caching") == [
-        "a passed level 1 test (two or three recall questions)"
+        "a passed level 1 test (recall questions)"
     ]
     assert ready(state)

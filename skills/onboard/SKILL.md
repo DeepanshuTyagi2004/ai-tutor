@@ -23,9 +23,9 @@ What to ask:
 1. Folder: the full path as a default to accept (`modes.md`). Omit if the folder exists, or in chat-only mode.
 2. Goal, unless already given.
 3. How much they already know.
-4. The two or three follow-ups that matter most.
+4. The follow-ups that would change this plan.
 
-If the first message gives the goal, take the follow-ups from its row below; otherwise ask the goal and only general ones (deadline, weekly time, preferred way of learning). Say they can answer in one reply, briefly, and skip any, or say "just start", which also accepts the folder shown. Then at most one follow-up message, only if an answer is missing that would change the plan (or the folder has no yes). Create the folder once it has one.
+The table and interview lists below are starting points, not a form: ask what would change this learner's plan. With no goal yet, ask it and only general follow-ups. Say they can answer in one reply, briefly, and skip any, or say "just start", which also accepts the folder shown. Then at most one follow-up message, only if an answer is missing that would change the plan (or the folder has no yes). Create the folder once it has one.
 
 | Goal | Follow-up questions |
 |---|---|
@@ -35,8 +35,6 @@ If the first message gives the goal, take the follow-ups from its row below; oth
 | Learn from scratch | Related experience; why now; what they want to be able to do first |
 | Build something | What it is; what exists already; technology choices; deadline |
 | Exam or certification | Exact exam; date; syllabus; weak areas |
-
-Another goal: ask only what would change the plan.
 
 For interview practice:
 
@@ -71,7 +69,7 @@ The learner may skip it: offer that in the same message as the first questions. 
 
 ## 5. Roadmap
 
-Propose a short ordered list: per concept its id, target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. Use the answers:
+Propose a short ordered list: per concept its id, target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. Let the answers shape it, for example:
 
 - Goal and target role: areas, target levels, mock interview rounds, capstone.
 - Fresher: fundamentals and projects. Experienced: ownership, scale and trade-offs.

@@ -19,7 +19,7 @@ Follow `../tutor/references/modes.md` first, and `state.md` before a script comm
 - A record with `Status: open` in `interviews/`: offer to continue it or close it as unfinished.
 - Read role, level and expected rounds from `profile.md`, `## Interview rounds` in `roadmap.md`, and `interviews/loop.md`. Ask only for what is missing.
 - Unless they already gave the mode, round and duration, propose them in one question to confirm.
-- Rounds come from the role and the subject's specialists, such as coding, debugging, HLD, LLD, ML design, project deep dive, customer case or behavioural.
+- Use whatever rounds this role really has, judged from the job description, the learner and the specialists.
 
 | Mode | Behaviour |
 |---|---|
@@ -52,7 +52,7 @@ R1 (recall|exercise|defence, <concept id> | no concept): <what a good answer doe
 ## Transcript summary
 ```
 
-The brief holds five to seven requirements, one per criterion, under two to four questions. `recall` is explaining, `exercise` is solving a problem, `defence` is justifying a decision. One answer supports one kind per concept. Concepts are ids that `status` lists; where none fits, as often in behavioural, project or customer rounds, write `no concept`. Never use an unrelated or invented id. This is the one exception to grading.md's link to a concept. Fill `## Rubric` with `ai-tutor:rubric`, at the learner's target level. Do not show the brief or rubric until the round has ended.
+The brief holds as many requirements as the work needs, usually five to seven, one per criterion, under questions that fit the duration. `recall` is explaining, `exercise` is solving a problem, `defence` is justifying a decision. One answer supports one kind per concept. Concepts are ids that `status` lists; where none fits, as often in behavioural, project or customer rounds, write `no concept`. Never use an unrelated or invented id. This is the one exception to grading.md's link to a concept. Fill `## Rubric` with `ai-tutor:rubric`, at the learner's target level. Do not show the brief or rubric until the round has ended.
 
 Then say the round, rough length and that feedback comes at the end, and ask the first question. Time it with the system clock if you can; else ask them to keep time.
 

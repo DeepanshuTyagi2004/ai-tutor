@@ -240,12 +240,12 @@ One submission, defence or interview may cover several concepts. It creates one 
 - The owner decided that exercises and assignments are practice, and that a level rises only after a test. Every promotion needs a passed, unassisted `test` for that concept, at that level or higher.
 - The practice needed before each test:
 
-| Level | Practice first | Test |
+| Level | Practice first | The test must prove |
 |---|---|---|
-| 1 | None | Two or three recall questions |
-| 2 | One passed exercise or assignment, help allowed | One small task that applies the concept |
-| 3 | One unassisted assignment pass | One new problem solved alone, with defence questions, in a later session than the assignment |
-| 4 | One unassisted pass on a **variant** assignment, from a session after the one that reached level 3 | One new problem with a constraint not faced before, with defence questions, in a later session than the variant |
+| 1 | None | Recall and explanation, by recall questions |
+| 2 | One passed exercise or assignment, help allowed | The concept applied to a task |
+| 3 | One unassisted assignment pass | A new problem solved alone and defended, in a later session than the assignment |
+| 4 | One unassisted pass on a **variant** assignment, from a session after the one that reached level 3 | A new problem with a constraint not faced before, defended, in a later session than the variant |
 
 - A promotion to level N uses only assignment evidence whose brief was set at level N or higher. Where several records could serve, the one with the lowest sufficient level is used first.
 - Recall and defence records are practice history. They do not raise a level.
@@ -322,7 +322,7 @@ The roadmap is saved as `roadmap.md`. It changes later when evidence, reviews or
 
 The owner decided that the questions depend on the learner's goal, and that the answers shape the roadmap, exercises and questions. The details are **(proposed)**.
 
-The tutor always starts with two questions: what the learner wants to achieve, and how much they already know. The goal then decides what to ask next.
+The tutor always starts with two questions: what the learner wants to achieve, and how much they already know. The goal then decides what to ask next. The table and lists below are starting points: the agent asks what would change this learner's plan.
 
 | Goal | Follow-up questions |
 |---|---|
@@ -347,7 +347,7 @@ Rules:
 - Show a short summary of the answers for correction, then save it to `profile.md`.
 - Treat stated experience and resume claims as a starting point for the diagnostic, not as proof of a level.
 
-How the answers are used:
+Examples of how the answers are used:
 
 | Answer | What it changes |
 |---|---|
@@ -499,7 +499,7 @@ The owner asked for this. The details are **(proposed)**. The designer creates a
 
 **What it may not change:** the rating rules, the meaning of each level, and the pass rule. Requirements must still fit the level being tested. A beginner gets a smaller problem at a lower level, not an easier pass at the same level. This keeps level 3 meaning the same for everyone.
 
-Each rubric has five to seven criteria. Every criterion:
+Each rubric has as many criteria as the work needs, usually five to seven. Every criterion:
 
 - makes one check and is linked to one concept;
 - comes from a requirement stated in the brief;
@@ -540,7 +540,7 @@ The rubric records the specialist version it came from.
 | Full loop | Several rounds for one role, across sessions |
 | One question | A single question with feedback. Nothing is saved, and no subject folder is needed |
 
-Rounds are chosen from the role and the specialists involved. Examples are algorithms, practical coding, debugging, HLD, LLD, ML design, AI system design, domain deep dive, project deep dive, customer case and behavioural.
+Rounds are whatever rounds the role really has, judged from the job description, the learner and the specialists. The agent also chooses the number and form of test questions.
 
 1. Read the role, level and expected rounds from `profile.md`, or ask if they are missing. Confirm the round and duration.
 2. Stay in the interviewer role. Ask follow-ups, and answer reasonable clarifying questions.

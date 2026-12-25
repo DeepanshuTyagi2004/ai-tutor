@@ -170,8 +170,14 @@ def test_format_file_examples_make_a_valid_specialist():
     text = FORMAT.read_text(encoding="utf-8")
     examples = re.findall(r"^```markdown\n(.*?)^```$", text, re.M | re.S)
     built = "\n".join(examples)
+    filled = {
+        "area": "sample", "yes or no": "yes", "first-concept": "basics",
+        "next-concept": "practice", "1 to 4": "1",
+        "https link": "https://example.com/page", "YYYY-MM-DD": "2026-12-25",
+    }
+    built = re.sub(r"<([^<>\n]+)>", lambda m: filled.get(m[1], "filled text"), built)
     assert re.findall(r"^## (.+)$", built, re.M) == list(specialist.SECTIONS)
-    assert specialist.check(built) == []
+    assert specialist.check(built, area="sample") == []
     assert "nothing personal" in text
 
 

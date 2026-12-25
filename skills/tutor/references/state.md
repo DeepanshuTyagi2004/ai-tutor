@@ -7,27 +7,27 @@ In every command: never put a path or name that contains `$`, a backtick, a doub
 Run one plain command per tool call (independent calls may go together in one step), starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
 
 ```text
-T init system-design --root "/home/me/study"
-T init system-design --root "/home/me/study" --adopt
+T init <name> --root "/home/me/study"
+T init <name> --root "/home/me/study" --adopt
 T find
 T session new --folder "<subject>"
-T concept add caching --name "Caching" --specialist system-design --requires http-basics --target 3 --folder "<subject>"
-T concept set-target caching 4 --folder "<subject>"
+T concept add <concept> --name "<name>" --specialist <area> --requires <prerequisite> --target 3 --folder "<subject>"
+T concept set-target <concept> 4 --folder "<subject>"
 T roadmap apply --session 2026-12-26-1 --folder "<subject>"
-T roadmap apply --session 2026-12-26-1 --folder "<subject>" --place caching=2 http-basics=1 --source sessions/2026-12-26-1-diagnostic.md
-T place caching 2 --source sessions/2026-12-26-1-diagnostic.md --session 2026-12-26-1 --folder "<subject>"
-T evidence add caching --kind recall --result pass --source sessions/2026-12-26-1-caching-recall-1.md --session 2026-12-26-1 --folder "<subject>"
-T evidence add caching --kind assignment --level 3 --result pass --source assignments/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
-T evidence add caching --kind test --level 2 --result pass --source tests/001-cache/review.md --session 2026-12-26-1 --folder "<subject>"
-T promote caching --session 2026-12-26-1 --folder "<subject>"
-T review caching --result pass --source sessions/2026-12-28-1-caching-review-1.md --session 2026-12-28-1 --folder "<subject>"
+T roadmap apply --session 2026-12-26-1 --folder "<subject>" --place <concept>=2 <prerequisite>=1 --source sessions/2026-12-26-1-diagnostic.md
+T place <concept> 2 --source sessions/2026-12-26-1-diagnostic.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add <concept> --kind recall --result pass --source sessions/2026-12-26-1-<concept>-recall-1.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add <concept> --kind assignment --level 3 --result pass --source assignments/<nnn>-<name>/review.md --session 2026-12-26-1 --folder "<subject>"
+T evidence add <concept> --kind test --level 2 --result pass --source tests/<nnn>-<name>/review.md --session 2026-12-26-1 --folder "<subject>"
+T promote <concept> --session 2026-12-26-1 --folder "<subject>"
+T review <concept> --result pass --source sessions/2026-12-28-1-<concept>-review-1.md --session 2026-12-28-1 --folder "<subject>"
 T status --folder "<subject>"
-T misconception add caching "Treats cache as durable storage" --folder "<subject>"
-T misconception resolve caching "Treats cache as durable storage" --folder "<subject>"
-T specialist check system-design --folder "<subject>"
-T points add --folder "<subject>" --file "<subject>/lessons/001-caching/pasted-1.txt"
-T points answer 001-caching p-1a2b3c4d --folder "<subject>" --file "<subject>/lessons/001-caching/reply-p-1a2b3c4d.txt"
-T page build 001-caching --folder "<subject>"
+T misconception add <concept> "<what they get wrong>" --folder "<subject>"
+T misconception resolve <concept> "<what they get wrong>" --folder "<subject>"
+T specialist check <area> --folder "<subject>"
+T points add --folder "<subject>" --file "<subject>/lessons/<nnn>-<name>/pasted-1.txt"
+T points answer <nnn>-<name> <point id> --folder "<subject>" --file "<subject>/lessons/<nnn>-<name>/reply-<point id>.txt"
+T page build <nnn>-<name> --folder "<subject>"
 T validate --folder "<subject>"
 ```
 

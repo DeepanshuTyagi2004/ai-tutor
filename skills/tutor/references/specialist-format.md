@@ -16,19 +16,19 @@ A specialist says how to teach and check one area. It is saved as `specialists/<
 
 Level meanings, fixed: 1 recalls and explains; 2 applies with help; 3 applies independently; 4 handles new constraints and defends trade-offs.
 
-The blocks below form one complete example file. Copy the shape, not the content.
+The blocks below form one file. Replace every `<...>` and keep the rest as shown.
 
 ```markdown
 ---
-area: http-apis
+area: <area>
 version: 1
-sourced: yes
+sourced: <yes or no>
 ---
 ```
 
 ```markdown
 ## Scope
-In: requests, responses, status codes and retries. Out: frontend code.
+In: <what this area teaches and checks>. Out: <what it leaves to other areas>.
 ```
 
 Use one table, with at least one row. Each id is unique. `requires` lists ids from this table, separated by commas, or `none`. No loops.
@@ -37,71 +37,71 @@ Use one table, with at least one row. Each id is unique. `requires` lists ids fr
 ## Concepts
 | id | meaning | requires |
 |----|---------|----------|
-| http-basics | Methods, status codes and headers | none |
-| api-design | Inputs, outputs and errors of each operation | http-basics |
+| <first-concept> | <what it covers> | none |
+| <next-concept> | <what it covers> | <first-concept> |
 ```
 
 Say what a learner visibly does in this area, with one entry for each of levels 1 to 4.
 
 ```markdown
 ## Levels
-- 1: explains what a status code tells the caller.
-- 2: designs one endpoint when prompted.
-- 3: designs an API from a short brief without help.
-- 4: changes the design for a new constraint and defends the cost.
+- 1: <what the learner does to recall and explain>
+- 2: <what they apply with help>
+- 3: <what they apply alone>
+- 4: <what new constraint they handle and defend>
 ```
 
 For common requirements, say what in a submission shows each is met or broken.
 
 ```markdown
 ## Judging requirements
-- "A retry creates no duplicate": met when a key or constraint stops the second write.
+- "<a common requirement>": met when <what in a submission shows it>; broken when <what shows that>.
 ```
 
 ```markdown
 ## Assignment types
-- Design the API for a short brief.
+- <a kind of task this area sets>
 ```
 
 ```markdown
 ## Accepted submissions
-- Markdown, OpenAPI files or code.
+- <the forms of work you accept>
 ```
 
 Include what cannot be checked.
 
 ```markdown
 ## Ways to check work
-- Read the contract against the brief. Behaviour under load cannot be checked.
+- <how you check the work>. Cannot be checked: <what you cannot verify>.
 ```
 
 ```markdown
 ## Defence prompts
-- The client times out and sends the request again. What happens?
+- <a question that makes them justify a decision>
 ```
 
 Group by level.
 
 ```markdown
 ## Interview questions
-- Level 1: How do PUT and POST differ?
+- Level <1 to 4>: <a question asked at that level>
 ```
 
 ```markdown
 ## Common misconceptions
-- "A timeout means the request failed."
+- "<a wrong belief learners often hold>"
 ```
 
 ```markdown
 ## Safety notes
-- Use no real credentials in examples.
+- <a safety rule for work in this area, or that `safety.md` is enough>
 ```
 
 With `sourced: yes`, each link needs the date you opened it (YYYY-MM-DD) in the same list item.
 
 ```markdown
 ## Sources
-- https://www.rfc-editor.org/rfc/rfc9110 - method and status code meanings. Opened 2026-12-25.
+- <https link> - <what it supports>. Opened <YYYY-MM-DD>.
 ```
 
 ```markdown
