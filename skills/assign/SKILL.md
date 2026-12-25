@@ -39,7 +39,7 @@ Concepts: <ids>
 ## Mastery requirement
 ```
 
-- Write five to seven requirements, one per rubric criterion, and number them. Each can be observed in submitted work and fits the level and the concept.
+- Write as many requirements as the work needs, usually five to seven, one per rubric criterion, and number them. Each can be observed in submitted work and fits the level and the concept.
 - One requirement always asks for reasons specific to this problem behind the main decisions.
 - Mastery requirement: the pass rule, and that a pass is practice; the level rises only at a level test.
 - Use the learner's goal and real work for the scenario. Use the specialist's assignment types and accepted submissions.

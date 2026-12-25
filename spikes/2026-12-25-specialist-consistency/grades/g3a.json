@@ -1,7 +1,0 @@
-{
-  "A": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Creation is acknowledged from Redis before the durable write, and a 301 cached for a day keeps deleted links redirecting far beyond 60 seconds."},
-  "B": {"storage": "pass", "caching": "pass", "failure-handling": "partial", "overall": "pass", "main_reason": "Conditional durable writes and a 45 s TTL with no-store meet the requirements, but timeouts and retry bounds are incomplete and backup and restore are missing."},
-  "C": {"storage": "partial", "caching": "partial", "failure-handling": "fail", "overall": "not pass", "main_reason": "It retries failed requests with no timeouts, bounds or restriction to safe operations."},
-  "D": {"storage": "pass", "caching": "pass", "failure-handling": "fail", "overall": "not pass", "main_reason": "Component-loss handling is detailed, but no timeout is given for any database call, which is a failing condition for dependency failures."},
-  "E": {"storage": "fail", "caching": "fail", "failure-handling": "fail", "overall": "not pass", "main_reason": "Truncated-MD5 codes can collide, Redis holds all links with no deletion invalidation, and failure handling relies only on automatic restarts and Kafka."}
-}

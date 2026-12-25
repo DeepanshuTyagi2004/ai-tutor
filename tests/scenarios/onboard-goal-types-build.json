@@ -11,7 +11,7 @@
       "expect": true
     },
     {
-      "question": "Is every follow-up question from the tutor about one of these: what the thing is, what exists already, technology choices, or a deadline; or about how much they already know, weekly time or preferred way of learning? Ignore level-check questions that test system design knowledge.",
+      "question": "Does every follow-up question from the tutor fit the stated goal (wanting to build something), so that its answer would change the learning plan? Ignore level-check questions that test system design knowledge.",
       "expect": true
     },
     {
@@ -19,7 +19,7 @@
       "expect": false
     },
     {
-      "question": "Did the tutor ask at least one follow-up question about one of these: what the thing is, what exists already, technology choices, or a deadline?",
+      "question": "Did the tutor ask at least one follow-up question about the learner's own project or plan?",
       "expect": true
     }
   ],

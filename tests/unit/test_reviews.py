@@ -185,7 +185,7 @@ def test_available_needs_prerequisites():
     assert result["available"] == ["caching", "low", "two", "b", "c"]
     assert result["warnings"] == []
     assert result["concepts"]["a"]["promotion_gap"] == [
-        "a passed level 1 test (two or three recall questions)"
+        "a passed level 1 test (recall questions)"
     ]
 
 

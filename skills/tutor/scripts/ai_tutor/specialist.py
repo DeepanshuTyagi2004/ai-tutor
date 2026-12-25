@@ -26,6 +26,34 @@ SECTIONS = (
     "Changes",
 )
 COLUMNS = ("id", "meaning", "requires")
+# The blanks in references/specialist-format.md. A test keeps the two equal.
+PLACEHOLDERS = (
+    "<what this area teaches and checks>",
+    "<what it leaves to other areas>",
+    "<first-concept>",
+    "<what it covers>",
+    "<next-concept>",
+    "<what the learner does to recall and explain>",
+    "<what they apply with help>",
+    "<what they apply alone>",
+    "<what new constraint they handle and defend>",
+    "<a common requirement>",
+    "<what in a submission shows it>",
+    "<what shows that>",
+    "<a kind of task this area sets>",
+    "<the forms of work you accept>",
+    "<how you check the work>",
+    "<what you cannot verify>",
+    "<a question that makes them justify a decision>",
+    "<1 to 4>",
+    "<a question asked at that level>",
+    "<a wrong belief learners often hold>",
+    "<a safety rule for work in this area, or that `safety.md` is enough>",
+    "<https link>",
+    "<what it supports>",
+    "<YYYY-MM-DD>",
+    "<why>",
+)
 
 _LINK = re.compile(r"https?://[^\s<>()\[\]|]+")
 _DATE = re.compile(r"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])")
@@ -70,7 +98,19 @@ def read(text: str, area: str = None):
         _check_sources(sections["Sources"], fields.get("sourced"), problems)
     if "Changes" in sections and version and version > 1:
         _check_changes(sections["Changes"], version, problems)
+    _check_placeholders(sections, problems)
     return problems, concepts
+
+
+def _check_placeholders(sections: dict, problems: list) -> None:
+    """Report blanks of the format left in place. Other `<...>` text is real."""
+    for name, lines in sections.items():
+        text = re.sub(r"<!--.*?-->", "", "\n".join(lines), flags=re.S)
+        problems.extend(
+            "Replace the placeholder `%s` in `## %s`." % (blank, name)
+            for blank in PLACEHOLDERS
+            if blank in text
+        )
 
 
 def _front_matter(lines: list):

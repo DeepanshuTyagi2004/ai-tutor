@@ -170,9 +170,53 @@ def test_format_file_examples_make_a_valid_specialist():
     text = FORMAT.read_text(encoding="utf-8")
     examples = re.findall(r"^```markdown\n(.*?)^```$", text, re.M | re.S)
     built = "\n".join(examples)
+    filled = {
+        "area": "sample", "yes or no": "yes", "first-concept": "basics",
+        "next-concept": "practice", "1 to 4": "1",
+        "https link": "https://example.com/page", "YYYY-MM-DD": "2026-12-25",
+    }
+    built = re.sub(r"<([^<>\n]+)>", lambda m: filled.get(m[1], "filled text"), built)
     assert re.findall(r"^## (.+)$", built, re.M) == list(specialist.SECTIONS)
-    assert specialist.check(built) == []
+    assert specialist.check(built, area="sample") == []
     assert "nothing personal" in text
+
+
+def format_blocks():
+    text = FORMAT.read_text(encoding="utf-8")
+    return re.findall(r"^```markdown\n(.*?)^```$", text, re.M | re.S)
+
+
+def test_placeholders_equal_those_of_the_format_file():
+    found = re.findall(r"<[^<>\n]+>", "".join(format_blocks()[1:]))
+    assert set(specialist.PLACEHOLDERS) == set(found) | {"<why>"}
+    assert "`- Unsourced: <why>`" in FORMAT.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name", specialist.SECTIONS)
+def test_a_placeholder_left_in_a_section_is_reported(name):
+    example = "".join(format_blocks()[1:])
+    own = re.findall(r"<[^<>\n]+>", section(name, example))
+    blank = (own or specialist.PLACEHOLDERS)[0]
+    old = section(name)
+    text = change(old, old.rstrip() + "\n\n- %s\n\n" % blank)
+    assert "Replace the placeholder `%s` in `## %s`." % (blank, name) in problems(text)
+
+
+def test_unfilled_format_is_refused():
+    assert "Replace the placeholder" in problems("".join(format_blocks()))
+
+
+def test_real_text_with_angle_brackets_is_accepted():
+    real = 'Use `List<T>`, `<div class="a">`, <br/>, `<area>` and 1 < n > 0.\n'
+    assert specialist.check(change("Use no real", real + "Use no real")) == []
+
+
+def test_unsourced_line_of_the_format_is_accepted():
+    text = change(section("Sources"), "## Sources\n\n- Unsourced: no web access.\n\n",
+                  change("sourced: yes", "sourced: no"))
+    assert specialist.check(text) == []
+    left = change("no web access.", "<why>", text)
+    assert "`<why>`" in problems(left)
 
 
 # --- review fixes ---------------------------------------------------------

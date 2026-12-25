@@ -23,9 +23,9 @@ What to ask:
 1. Folder: the full path as a default to accept (`modes.md`). Omit if the folder exists, or in chat-only mode.
 2. Goal, unless already given.
 3. How much they already know.
-4. The two or three follow-ups that matter most.
+4. The follow-ups that would change this plan.
 
-If the first message gives the goal, take the follow-ups from its row below; otherwise ask the goal and only general ones (deadline, weekly time, preferred way of learning). Say they can answer in one reply, briefly, and skip any, or say "just start", which also accepts the folder shown. Then at most one follow-up message, only if an answer is missing that would change the plan (or the folder has no yes). Create the folder once it has one.
+The table and interview lists below are starting points, not a form: ask what would change this learner's plan. With no goal yet, ask it and only general follow-ups (for example deadline, weekly time, preferred way of learning). Say they can answer in one reply, briefly, and skip any, or say "just start", which also accepts the folder shown. Then at most one follow-up message, only if an answer is missing that would change the plan (or the folder has no yes). Create the folder once it has one.
 
 | Goal | Follow-up questions |
 |---|---|
@@ -36,8 +36,6 @@ If the first message gives the goal, take the follow-ups from its row below; oth
 | Build something | What it is; what exists already; technology choices; deadline |
 | Exam or certification | Exact exam; date; syllabus; weak areas |
 
-Another goal: ask only what would change the plan.
-
 For interview practice:
 
 - **Fresher:** education, projects, internships, languages known, campus or off-campus. A resume is optional; projects and coursework replace it.
@@ -45,7 +43,7 @@ For interview practice:
 
 Rules:
 
-- On "just start", stop asking and go on. It is a yes to a folder only if you had shown its path.
+- On "just start", stop asking and go on. It is a yes to a folder only if you had shown its path. The roadmap still needs its own yes.
 - Never ask what an earlier answer, the resume or the job description already shows. Confirm it instead.
 - Stated experience and resume claims set where the level check starts. They never set a level.
 
@@ -71,7 +69,7 @@ The learner may skip it: offer that in the same message as the first questions. 
 
 ## 5. Roadmap
 
-Propose a short ordered list: per concept its id, target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. Use the answers:
+Propose a short ordered list: per concept its id, target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. Let the answers shape it, for example:
 
 - Goal and target role: areas, target levels, mock interview rounds, capstone.
 - Fresher: fundamentals and projects. Experienced: ownership, scale and trade-offs.
@@ -85,7 +83,7 @@ Say that from here a level rises only by a passed level test, and that they can 
 
 After approval, in folder mode:
 
-1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas`, `## Interview rounds` and `## Capstone`.
+1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas` (any further area a specialist named included), `## Interview rounds` and `## Capstone`.
 2. Run `session new`, unless this conversation has a session, then one `roadmap apply` (`state.md`), with `--place <concept>=<level> ...` and `--source` the diagnostic file if tested. It adds prerequisites too, even ones removed from the list, and any tested concept the list leaves out, and validates.
 
 In chat-only mode, keep the roadmap in the chat and call every judged level "estimated". Without Python, save `roadmap.md` but skip step 2 and say levels are paused.
@@ -96,4 +94,4 @@ In the same reply as the saving:
 
 If they first asked for a test, an assignment or interview practice, go back to that skill now (`ai-tutor:exam`, `ai-tutor:assign` or `ai-tutor:interview`), not to the first lesson.
 
-Otherwise, start the first lesson: teach the first roadmap concept that the returned status lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md`. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.
+Otherwise, start the first lesson: teach the first roadmap concept that the returned status lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md` and `../tutor/references/pages.md`. With files, that builds their course home and first lesson page. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.

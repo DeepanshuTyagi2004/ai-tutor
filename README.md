@@ -2,9 +2,9 @@
 
 AI Tutor is a plugin that turns an AI coding client into a tutor that remembers your subject. It teaches, sets exercises and assignments, tests you for each level, and runs interview practice. It is made of nine skills and one Python script, and your notes and levels are saved in a folder you choose.
 
-> **Preview.** The script and the study pages have automated tests. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
+> **Preview.** The script has automated tests. The pages the AI writes for you have none: they were tried in seven live courses. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
 
-It is built and tested for engineering subjects. It may work for other subjects, but nothing here shows how well.
+It works from general rules, so the subject can be anything. Most testing so far was on engineering subjects.
 
 ## Install
 
@@ -80,13 +80,19 @@ claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bas
 
 This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed.
 
-One live setup started this way, from the first message to the first lesson question, processed about 350,000 tokens in 14 calls. Nearly all of them were rereads of the conversation. It skipped the level check and opened no web page. An earlier version, run on Opus with many plugins on, took about 2.7 million in 34 calls. The instructions have changed a little since, and that was not measured again.
+Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. The first lesson costs the most, because it also builds the look and the course home.
 
 ## How it works
 
 ### Lessons and study pages
 
-Short topics stay in the chat. A longer topic becomes an HTML page in your folder. Open it in a browser, write your doubts and answers on it, press **Copy points**, and paste the block into the chat. The tutor adds its replies to the same page. Reload to see them.
+Each concept is taught on an HTML page in your folder, made by the AI for you and your topic. Nothing ready-made ships with the plugin, only the rules the AI follows.
+
+- A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try.
+- A course home page lists your lessons and levels, and a glossary keeps every new word.
+- Write a doubt anywhere on the page, press the copy button, and paste the block into the chat. The tutor answers on the page. Reload to see it.
+
+Pages differ between learners, and one can have a mistake: tell the tutor and it fixes the page. Prefer to learn in the chat, or want shorter pages to save usage? Say so.
 
 ### Practice
 
@@ -108,8 +114,8 @@ Apart from the first level check, a level rises only when you pass a test for it
 
 | Test for level | Practice needed first | When | The test |
 |---|---|---|---|
-| 1 | none | any session | two or three recall questions |
-| 2 | a passed exercise or assignment, help allowed | any session | one small task |
+| 1 | none | any session | recall questions |
+| 2 | a passed exercise or assignment, help allowed | any session | a task that applies it |
 | 3 | a passed assignment at level 3 or above, without help | a later session than the assignment | a new problem alone, then defence questions |
 | 4 | a passed variant assignment at level 4, without help, done after you reached level 3 | a later session than the variant | a new problem with a new constraint, then defence questions |
 
@@ -129,11 +135,12 @@ Drills, mock rounds with a scorecard at the end, and multi-round loops across se
 
 ```text
 <root>/<subject>/
+  index.html  glossary.html  course/
   profile.md  roadmap.md  resources.md  state.json
   specialists/  sessions/  lessons/  assignments/  tests/  interviews/
 ```
 
-Only the script writes `state.json` and `points.json`, and, when Python is available, the study page `index.html`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The rest is Markdown and your own work.
+Only the script writes `state.json`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The rest is Markdown, the web pages the AI writes, and your own work.
 
 ## Without Python or files
 
@@ -148,7 +155,7 @@ Only the script writes `state.json` and `points.json`, and, when Python is avail
 - **What you share goes to your AI provider.** That includes your answers, your code and your resume. The provider's terms apply.
 - A resume is optional. The skills tell the AI not to copy it into the folder unless you ask, and not to save your name or contact details. This is an instruction to the AI, not something the script can enforce. Remove contact details before you share it.
 - The script writes one small file outside your folders, `~/.ai-tutor/config.json`. It holds the path of your root folder.
-- The AI may open web pages to research a role or find sources. A study page is published online only if you say yes.
+- The AI may open web pages to research a role or find sources. A study page is published online only if you say yes. The AI writes the code in your pages. The rules tell it to block the page from loading anything from the internet, but the script does not check this.
 
 ## Known limits
 
@@ -188,25 +195,28 @@ Checked on 2026-12-25, plugin version 0.1.0, on macOS. Details are in [docs/clie
 | The file is there in a new session | pass, after access is granted | not checked | not checked |
 | HTML file opens, copies text with a button, and reloads | pending | not checked | not checked |
 
-### Script and study pages
+### Script
 
-Unit and page tests pass on macOS. The page tests use headless Google Chrome with a stand-in for the clipboard. A real copy and paste by hand, and Safari, Firefox and Edge, are not checked. The same tests run on GitHub for Linux, macOS and Windows, with Python 3.9 and the newest version.
+Unit and page tests pass on macOS. The page tests cover only the page template for lessons made by version 0.1. The page tests use headless Google Chrome with a stand-in for the clipboard. A real copy and paste by hand, and Safari, Firefox and Edge, are not checked. The same tests run on GitHub for Linux, macOS and Windows, with Python 3.9 and the newest version.
 
 ### Grading consistency
 
-With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. See [the results](spikes/2026-12-25-specialist-consistency/RESULTS.md).
+With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
+
+### Pages made by the AI
+
+Tried on 2026-12-26 with claude-sonnet-5-6 on macOS: sourdough for a beginner, database indexes for a developer, Spanish past tenses for a nurse, probability for an adult returning to maths, camera exposure for a hobby photographer, database indexes again after the instructions had improved, and the history of printing without Python. In Chrome, by script, every question of each first lesson was answered, a doubt was written, copied and kept after a reload, and no page had an error or scrolled sideways at 390 px. A pasted doubt was answered on the page in two of them, and saved answers stayed in place when that added a question. The instructions were improved between and after these courses. Safari, Firefox and real phones are not checked, and nobody has finished a whole course.
 
 ### Conversation tests
 
 These are scripted conversations in [tests/scenarios/](tests/scenarios/), run live with claude-sonnet-5-6. Each result is for the instructions as they were at the time.
 
-**Passed on the current wording:** none.
+**Passed on 2026-12-26, before the last small wording changes:** `tutor-one-off-question`, `tutor-resume`, `tutor-points`.
 
 **Passed on earlier wording that has since changed:**
 
-- `tutor-new-folder`, `tutor-existing-folder` (2 of 2), `tutor-no-python` (2 of 2), `tutor-one-off-question`
+- `tutor-new-folder`, `tutor-existing-folder` (2 of 2), `tutor-no-python` (2 of 2)
 - `tutor-chat-only` (failed once, then passed after a fix)
-- `tutor-resume`, `tutor-points`
 - `onboard-resume-private`, `onboard-edit-roadmap`
 - `specialist-narrow`
 - `progress-summary`

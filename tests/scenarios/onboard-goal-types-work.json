@@ -11,7 +11,7 @@
       "expect": true
     },
     {
-      "question": "Is every follow-up question from the tutor about one of these: role, what they work on, where they get stuck, or a real task to practise on; or about how much they already know, weekly time or preferred way of learning? Ignore level-check questions that test system design knowledge.",
+      "question": "Does every follow-up question from the tutor fit the stated goal (getting better at the current job), so that its answer would change the learning plan? Ignore level-check questions that test system design knowledge.",
       "expect": true
     },
     {
