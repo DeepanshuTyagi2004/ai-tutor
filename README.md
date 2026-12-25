@@ -53,12 +53,34 @@ Then say something like:
 What should happen:
 
 1. **Setup questions.** A few questions asked together, as clickable choices where your client has them: the folder (a full path you can accept), your goal, what you already know and the like. Answer in one go, skip any, or say "just start". Nothing is created until you say yes to a folder. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
-2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This is slow and uses your AI plan: one such run used about 350,000 tokens.
+2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This takes a little time and uses your AI plan: see [Use less of your plan](#use-less-of-your-plan).
 3. **Level check.** Three to five questions: three or four at once, then one more message only if an answer leaves your level unclear. You can skip it. This check can place you at level 0, 1 or 2.
 4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it.
 5. **First lesson.** It starts in the same reply that saves the roadmap, and asks what you would try before it explains.
 
 Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
+
+### Use less of your plan
+
+Every message makes the AI read the conversation again, together with every plugin and tool you have on. In one check, Claude Code started with about 73,000 tokens with everything on, and about 13,000 with only the tutor and six tools.
+
+To study with only the tutor, install it for your study folder. The first line is not needed if you already added the marketplace.
+
+```bash
+claude plugin marketplace add DeepanshuTyagi2004/ai-tutor
+cd ai-study
+claude plugin install ai-tutor@ai-tutor --scope project
+```
+
+Then start Claude Code like this each time:
+
+```bash
+claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bash,Read,Write,Edit,WebFetch,Skill,AskUserQuestion"
+```
+
+This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed.
+
+One live setup started this way, from the first message to the first lesson question, processed about 350,000 tokens in 14 calls. Nearly all of them were rereads of the conversation. It skipped the level check and opened no web page. An earlier version, run on Opus with many plugins on, took about 2.7 million in 34 calls. The instructions have changed a little since, and that was not measured again.
 
 ## How it works
 
@@ -168,7 +190,7 @@ Checked on 2026-12-25, plugin version 0.1.0, on macOS. Details are in [docs/clie
 
 ### Script and study pages
 
-Unit and page tests pass on macOS. The page tests use headless Google Chrome with a stand-in for the clipboard. A real copy and paste by hand, and Safari, Firefox and Edge, are not checked. A CI workflow for Linux, macOS and Windows is written but has never run.
+Unit and page tests pass on macOS. The page tests use headless Google Chrome with a stand-in for the clipboard. A real copy and paste by hand, and Safari, Firefox and Edge, are not checked. The same tests run on GitHub for Linux, macOS and Windows, with Python 3.9 and the newest version.
 
 ### Grading consistency
 
@@ -217,4 +239,4 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 - A full loop by hand, from first question to level 3 ([docs/manual-checks.md](docs/manual-checks.md)).
 - Starting a subject in Claude Code and continuing it in Codex.
 - A chat-only client.
-- Windows and Linux.
+- Conversations on Windows and Linux. Only the script and page tests run there.
