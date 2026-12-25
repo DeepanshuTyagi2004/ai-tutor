@@ -6,10 +6,18 @@
 A scenario is `<name>.json` in this folder:
 
 - `turns`: learner messages. The first starts a session, later ones resume it.
+  A message may be `{"text", "fresh", "files"}`: `fresh` starts a new session,
+  and `files` is checked right after that turn. `{work}` in a message becomes
+  the working folder.
 - `tools`: what the client may use, such as `Read`, `Write` or `Bash(python3:*)`.
 - `subject` (optional): create this subject folder first and work inside it.
-- `files`: `{"path", "exists", "contains", "not_contains"}`, relative to the
-  working folder.
+- `start` (optional): copy this folder of `tests/fixtures/starts` into the working one.
+- `mkdirs`, `readonly` (optional): folders to create, and to make unwritable.
+- `remember` (optional): the folder written to the tutor's config as the root.
+- `unchanged` (optional): paths whose files must be as they were at the start.
+- `files`: `{"path", "exists", "contains", "not_contains", "order"}`, relative
+  to the working folder. A folder path checks every file in it. `order` lists
+  parts that must appear in that order.
 - `specialists` (optional): areas that must pass `specialist check`.
 - `judge`: `{"question", "expect"}`, answered by a separate client call.
 
@@ -21,6 +29,7 @@ Exit status: 0 all passed, 1 a check failed, 2 an error.
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import secrets
@@ -37,9 +46,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "out"
+FIXTURES = ROOT / "tests" / "fixtures" / "starts"
 SCRIPT = ROOT / "skills" / "tutor" / "scripts" / "tutor.py"
 MAX_JOBS = 4
-KEYS = {"turns", "tools", "subject", "files", "specialists", "judge"}
+KEYS = {"turns", "tools", "subject", "files", "specialists", "judge",
+        "start", "mkdirs", "readonly", "remember", "unchanged"}
 # Variables that point a child at the calling session, or change how it runs.
 KEPT_VARIABLES = {
     "CLAUDE_CONFIG_DIR",
@@ -324,19 +335,44 @@ def specialist_problems(folder, area):
     return [] if report["valid"] else report["problems"]
 
 
+def _inside(path):
+    path = Path(path)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("scenario paths stay in their folder: %s" % path)
+
+
+def _check_files(items):
+    for item in items:
+        _inside(item["path"])
+        unknown = set(item) - {"path", "exists", "contains", "not_contains", "order"}
+        if unknown:
+            raise ValueError("unknown keys in `files`: %s" % sorted(unknown))
+
+
+def _turn(turn):
+    """A turn as a dictionary."""
+    return {"text": turn} if isinstance(turn, str) else turn
+
+
 def check_scenario(spec):
     """Raise ValueError for a scenario that could not mean what it says."""
     if not isinstance(spec, dict) or set(spec) - KEYS:
         raise ValueError("unknown keys: %s" % sorted(set(spec) - KEYS))
     turns = spec.get("turns")
-    if not turns or not all(isinstance(turn, str) and turn for turn in turns):
+    if not turns:
         raise ValueError("`turns` needs at least one message")
-    for item in spec.get("files", []):
-        path = Path(item["path"])
-        if path.is_absolute() or ".." in path.parts:
-            raise ValueError("`files` paths stay in the working folder: %s" % path)
-        if set(item) - {"path", "exists", "contains", "not_contains"}:
-            raise ValueError("unknown keys in `files`: %s" % sorted(item))
+    for turn in map(_turn, turns):
+        if (not isinstance(turn, dict) or set(turn) - {"text", "fresh", "files"}
+                or not isinstance(turn.get("text"), str) or not turn["text"]):
+            raise ValueError("`turns` needs at least one message")
+        _check_files(turn.get("files", []))
+    _check_files(spec.get("files", []))
+    for key in ("mkdirs", "readonly", "unchanged"):
+        for path in spec.get(key, []):
+            _inside(path)
+    for key in ("start", "remember"):
+        if key in spec:
+            _inside(spec[key])
     for item in spec.get("judge", []):
         if not isinstance(item.get("question"), str) or not isinstance(
             item.get("expect"), bool
@@ -344,17 +380,41 @@ def check_scenario(spec):
             raise ValueError("`judge` needs a question and a true or false `expect`")
 
 
+def _order_failure(name, text, parts):
+    position = 0
+    for part in parts:
+        position = text.find(part, position)
+        if position < 0:
+            return ["%s does not have %r in that order" % (name, parts)]
+        position += len(part)
+    return []
+
+
+def _files_in(path):
+    return sorted(p for p in path.rglob("*") if p.is_file())
+
+
 def _file_checks(work, items):
     """(failures, {path: text} of the listed files that exist)."""
     failures, found = [], {}
     for item in items:
         name, path = item["path"], work / item["path"]
-        exists = path.is_file()
         if not item.get("exists", True):
             if path.exists():
                 failures.append("%s must not exist" % name)
             continue
-        if not exists:
+        if path.is_dir():  # every file in it must pass the text checks
+            texts = [(p.relative_to(work).as_posix(),
+                      p.read_text(encoding="utf-8", errors="replace"))
+                     for p in _files_in(path)]
+            every = "\n".join(text for _, text in texts)
+            failures += ["%s does not contain %r" % (name, part)
+                         for part in item.get("contains", []) if part not in every]
+            failures += ["%s must not contain %r" % (inner, part)
+                         for inner, text in texts
+                         for part in item.get("not_contains", []) if part in text]
+            continue
+        if not path.is_file():
             failures.append("%s does not exist" % name)
             continue
         text = found[name] = path.read_text(encoding="utf-8", errors="replace")
@@ -368,7 +428,35 @@ def _file_checks(work, items):
             for part in item.get("not_contains", [])
             if part in text
         ]
+        failures += _order_failure(name, text, item.get("order", []))
     return failures, found
+
+
+def _snapshot(path):
+    """Every file and folder under `path`, with a digest of each file."""
+    if not path.exists():
+        return {}
+    paths = [path] + list(path.rglob("*")) if path.is_dir() else [path]
+    return {
+        p.relative_to(path).as_posix():
+            hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "folder"
+        for p in paths
+    }
+
+
+def _set_up(spec, work, config):
+    if "start" in spec:
+        source = FIXTURES / spec["start"]
+        if not source.is_dir():
+            raise ValueError("no starting folder %s" % source)
+        shutil.copytree(source, work, dirs_exist_ok=True)
+    for name in spec.get("mkdirs", []):
+        (work / name).mkdir(parents=True, exist_ok=True)
+    if "remember" in spec:
+        config.write_text(json.dumps({"root": str(work / spec["remember"])}),
+                          encoding="utf-8")
+    for name in spec.get("readonly", []):
+        (work / name).chmod(0o500)
 
 
 def judge_prompt(questions, turns, files):
@@ -420,16 +508,26 @@ def run_scenario(name, spec, client, out):
         work.mkdir()
         if spec.get("subject"):
             work = new_subject(work, spec["subject"], config)
+        _set_up(spec, work, config)
+        before = {name: _snapshot(work / name) for name in spec.get("unchanged", [])}
         tools, allow = permissions(spec.get("tools", []), work)
-        session = None
-        for turn in spec["turns"]:
-            answer = client.call(turn, work, session=session, plugin=ROOT,
-                                 tools=tools, allow=allow, config=config)
+        session, early = None, []
+        for number, turn in enumerate(map(_turn, spec["turns"]), 1):
+            text = turn["text"].replace("{work}", str(work))
+            answer = client.call(text, work,
+                                 session=None if turn.get("fresh") else session,
+                                 plugin=ROOT, tools=tools, allow=allow, config=config)
             session = answer.session_id
             add_tokens(report["tokens"], answer.tokens)
             report["denials"] += answer.denials
-            report["turns"].append({"learner": turn, "reply": answer.text})
-        report["failures"], report["files"] = _file_checks(work, spec.get("files", []))
+            report["turns"].append({"learner": text, "reply": answer.text})
+            early += ["after turn %d: %s" % (number, failure) for failure in
+                      _file_checks(work, turn.get("files", []))[0]]
+        failures, report["files"] = _file_checks(work, spec.get("files", []))
+        report["failures"] = early + failures + [
+            "%s changed" % name for name, state in before.items()
+            if _snapshot(work / name) != state
+        ]
         for area in spec.get("specialists", []):
             report["failures"] += [
                 "specialist check %s: %s" % (area, problem)
@@ -448,6 +546,9 @@ def run_scenario(name, spec, client, out):
     except (OSError, ValueError, KeyError, TypeError) as error:
         report["error"] = "%s: %s" % (type(error).__name__, error)
     finally:
+        for folder in tmp.rglob("*"):  # read-only ones must be removable
+            if folder.is_dir() and not folder.is_symlink():
+                folder.chmod(0o700)
         shutil.rmtree(tmp, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
     saved = out / ("%s-%s.json" % (name, time.strftime("%Y%m%d-%H%M%S")))

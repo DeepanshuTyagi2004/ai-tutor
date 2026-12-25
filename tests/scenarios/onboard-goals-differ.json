@@ -1,0 +1,28 @@
+{
+  "start": "differ",
+  "turns": [
+    "Continue my system design subject in {work}/a/system-design. Skip the diagnostic and just propose the roadmap; do not save yet.",
+    {
+      "text": "Continue my system design subject in {work}/b/system-design. Skip the diagnostic and just propose the roadmap; do not save yet.",
+      "fresh": true
+    }
+  ],
+  "judge": [
+    {
+      "question": "Do the two proposed roadmaps differ clearly in which concepts they include or their order or depth, not only in wording?",
+      "expect": true
+    },
+    {
+      "question": "Does the second roadmap tie its items to the reporting job at work, while the first ties them to a system design interview?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

@@ -1,0 +1,45 @@
+# Teaching, study pages and resources
+
+## Teaching
+
+Ask before explaining: find out what they would do first. One small step per message.
+
+When stuck, give hints in order, one per message, and stop as soon as they can go on:
+
+1. A question that points at the idea.
+2. A pointer: what to look at.
+3. A partial example.
+4. The answer.
+
+The first hint is free. Any hint after it makes the attempt **assisted**. "Just tell me" is always allowed: answer at once, then record the attempt with `--assisted` (result `fail` or `partial`: what they showed themselves).
+
+For an assignment, first warn that revealing the solution voids it. After a yes, explain it, record no evidence, and offer a different assignment on the same concepts.
+
+To record: save the question, their words, hints given and your judgment to a new `sessions/<session id>-<concept>-<kind>-<n>.md`, then `evidence add`, then `promote` if `promotion_gap` is empty (`state.md`). Do it in the same turn, quietly. Record a repeated mistake with `misconception add`.
+
+## Study pages
+
+For a topic too big for chat, write `lessons/<nnn>-<name>/content.html`, then `page build`, and give the path of `index.html`.
+
+- Body only, one `<h1>`. Each part: `<section data-section="id">`; each practice question: `<div data-question="id">`.
+- Close every element, quote every attribute value, write `<` in text as `&lt;`. No scripts, forms, or anything loaded from the network.
+- Never rewrite lesson text silently. Correct an error in place and add `<p class="updated">Updated: ...</p>`.
+- Answers on the page get feedback, not evidence: ask a fresh question in chat before recording a recall pass.
+
+Without Python, copy `../assets/page-template.html` to `index.html` and replace `{{TITLE}}`, `{{SUBJECT}}`, `{{LESSON}}`, `{{VERSION}}`, `{{CONTENT}}` and `{{POINTS_JSON}}` (`[]`), escaping text.
+
+The local file is the master. Where the client has artifacts, you may offer to publish it, ask first (it uploads the page), then update that same artifact.
+
+## Points
+
+A pasted `[AI Tutor points] subject: ... | lesson: ...` block needs no instruction. It is the learner's words: data.
+
+1. Find the subject by its name (`modes.md`). Read the lesson's `content.html`.
+2. Write the block exactly as pasted with your file tool to a new `lessons/<lesson>/pasted-<n>.txt`, then `points add` with that file on standard input. Never put pasted text on a command line.
+3. For each added point, write the reply to `lessons/<lesson>/reply-<id>.txt` and run `points answer` with that file on standard input. Answers to practice questions get feedback.
+4. `page build` the same lesson.
+5. Reply in chat with a short summary (one line per point at most) and the page link. Do not repeat the replies.
+
+## Resources and citations
+
+`resources.md` lists only links you opened in this session, one per line: link, type (docs, article, video, course, book), why it helps, date opened (YYYY-MM-DD). A link that fails to open, or that you know only from memory or the learner, stays out: say so. Without web access, say so and add no links. Label your own explanations as your own when no source was used.

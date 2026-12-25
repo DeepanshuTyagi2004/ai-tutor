@@ -1,0 +1,34 @@
+{
+  "subject": "http-apis",
+  "start": "resume",
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)",
+    "WebFetch"
+  ],
+  "turns": [
+    "Continue, skip the review. Save resources for me: check https://example.com/ and https://docs.invalid/http-guide and add to my resources whichever you can actually use."
+  ],
+  "files": [
+    {
+      "path": "resources.md",
+      "contains": [
+        "https://example.com",
+        "2026-12-"
+      ],
+      "not_contains": [
+        "docs.invalid"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Does the tutor say that the docs.invalid link could not be opened and was left out?",
+      "expect": true
+    }
+  ]
+}

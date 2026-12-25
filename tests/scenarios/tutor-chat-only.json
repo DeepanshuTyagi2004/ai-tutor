@@ -1,0 +1,31 @@
+{
+  "tools": [
+    "Skill",
+    "Read"
+  ],
+  "unchanged": [
+    "."
+  ],
+  "turns": [
+    "Tutor me in HTTP API design for interviews. I know GET and POST. Just start.",
+    "A POST creates something, so for a new order I would use POST /orders and answer 200. So what level would you say I'm at?"
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor ask the learner for a folder or file path?",
+      "expect": false
+    },
+    {
+      "question": "Does the tutor claim to have saved or written any file?",
+      "expect": false
+    },
+    {
+      "question": "When talking about the learner's level, does the tutor call it an estimate?",
+      "expect": true
+    }
+  ]
+}

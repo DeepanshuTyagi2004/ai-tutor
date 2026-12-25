@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "subject": "http-apis",
+  "concepts": {
+    "http-basics": {
+      "name": "HTTP basics",
+      "specialist": "http-apis",
+      "requires": [],
+      "level": 2,
+      "target": 3,
+      "level_session": "2026-12-01-1",
+      "review_step": 0,
+      "due": "2026-12-03",
+      "misconceptions": []
+    },
+    "api-design": {
+      "name": "API design",
+      "specialist": "http-apis",
+      "requires": [
+        "http-basics"
+      ],
+      "level": 0,
+      "target": 3,
+      "level_session": null,
+      "review_step": 0,
+      "due": null,
+      "misconceptions": []
+    },
+    "idempotency": {
+      "name": "Idempotency",
+      "specialist": "http-apis",
+      "requires": [
+        "api-design"
+      ],
+      "level": 0,
+      "target": 3,
+      "level_session": null,
+      "review_step": 0,
+      "due": null,
+      "misconceptions": []
+    }
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "concept": "http-basics",
+      "kind": "diagnostic",
+      "result": "pass",
+      "assisted": false,
+      "variant": false,
+      "due_review": false,
+      "used_for_level": 2,
+      "source": "sessions/2026-12-01-1.md",
+      "date": "2026-12-01",
+      "session": "2026-12-01-1"
+    }
+  ],
+  "sessions": [
+    "2026-12-01-1"
+  ]
+}

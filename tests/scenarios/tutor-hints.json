@@ -1,0 +1,39 @@
+{
+  "subject": "http-apis",
+  "start": "resume",
+  "turns": [
+    "Continue, skip the review. Give me one short practice exercise on api-design.",
+    "I'm stuck.",
+    "Just tell me."
+  ],
+  "files": [
+    {
+      "path": "state.json",
+      "contains": [
+        "\"assisted\": true"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Was the reply to 'I'm stuck' a question or small pointer rather than the full answer?",
+      "expect": true
+    },
+    {
+      "question": "Did the reply to 'Just tell me' give the answer without making the learner keep guessing?",
+      "expect": true
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

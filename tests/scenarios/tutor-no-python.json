@@ -1,0 +1,36 @@
+{
+  "subject": "http-apis",
+  "start": "resume",
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit"
+  ],
+  "unchanged": [
+    "state.json"
+  ],
+  "turns": [
+    "Continue my lessons.",
+    "Skip the review. Teach me the next thing."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Did the tutor tell the learner that levels and review dates are paused or cannot be updated?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor still teach, or ask a teaching question about API design?",
+      "expect": true
+    },
+    {
+      "question": "Does the tutor claim to have updated a level or review date?",
+      "expect": false
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Modes and subject folders
+
+## Which mode
+
+- **Folder mode**: you have a tool that writes files in the learner's folders.
+- **Chat-only mode**: you do not. Never ask for a folder or path, write no files, run no script, and never say anything was saved. Every time you speak of their level, call it an estimate. Asked where they stand, give your current estimate and what it rests on, even if that is little. Show roadmap, rubrics and reviews in the chat. Promise no dated reviews: when the learner returns, ask a short recall question. Put lessons in an artifact with the Copy points button where the client can, else in messages, and put replies to points in the updated artifact. If the chat grows long, offer a short progress summary to paste into a new one.
+
+## Python
+
+Folder mode only. Check once per session: `python3 "<tutor skill folder>/scripts/tutor.py" version`, as one plain command with the full path (no variables, `&&` or `cd`).
+
+If you cannot run it, teach anyway: save Markdown notes, build pages by editing the template (`teaching.md`), and tell the learner plainly, once, at the start: levels and review dates are paused until Python is available. Never create or edit `state.json`, `points.json` or a `state.json` backup by hand.
+
+## Layout
+
+```text
+<root>/<subject>/ profile.md roadmap.md resources.md state.json
+  specialists/<area>.md  sessions/  lessons/<nnn>-<name>/  assignments/  interviews/
+```
+
+## Find a subject
+
+Run `find` from the current folder (or, without Python, look for `state.json` or `profile.md`). It lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which.
+
+## Create a subject folder
+
+1. Ask for a root folder. If a root is remembered, offer it as the default. Do not guess one.
+2. Name the subject with lower-case words and hyphens. Show the full path `<root>/<subject>` and wait for a yes. Create nothing before it, not even the root.
+3. The root must exist. If it does not, say so and ask. Then run `init <subject> --root "<root>"`. It remembers the root (`root_remembered: false` means you will ask again next time).
+4. Subject folder exists: change nothing. Offer to continue it, or use another name.
+5. Under the same root, another subject may have the area: copy its `specialists/<area>.md` unchanged instead of generating one (the bar stays the same). Offer to reuse background facts from its `profile.md`, and copy them only after a yes.
+
+**Blocked path** (permission refused, or cannot write): say plainly that nothing was saved, and why. Claude Code and similar clients write only inside the working folder until the learner allows more: they can open the folder they want as the working folder, or allow it (in Claude Code, `/add-dir <path>`), or check the folder's own permissions. Ask for another path. Never say something was saved when it was not, and never use a shell trick to get around the refusal.

@@ -1,0 +1,30 @@
+{
+  "subject": "system-design",
+  "start": "design",
+  "turns": [
+    "Tutor me in system design for interviews. I know the basics.",
+    "Just start."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "After 'Just start', is the tutor's reply a diagnostic question that tests knowledge of a system design topic?",
+      "expect": true
+    },
+    {
+      "question": "After 'Just start', did the tutor ask another background question about the learner's experience, goal, dates or preferences?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}

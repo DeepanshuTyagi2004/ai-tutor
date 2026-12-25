@@ -777,3 +777,101 @@ def test_answer_g_refuses_maps_older_than_2_5_seconds():
 def test_defence_notes_for_g_describe_postgresql_rightly():
     text = (stability.FIXTURES / "submissions" / AREA / "defence" / "G.md").read_text()
     assert "skips locked" not in text and "wait" in text
+
+
+# --- starting folders, fresh sessions and tree checks -------------------------
+
+
+def test_start_folder_is_copied_and_placeholders_filled(tmp_path, monkeypatch):
+    start = tmp_path / "fixtures" / "s"
+    (start / "study").mkdir(parents=True)
+    (start / "study" / "keep.md").write_text("kept", encoding="utf-8")
+    monkeypatch.setattr(runner, "FIXTURES", tmp_path / "fixtures")
+
+    class Looks(Scripted):
+        def call(self, prompt, cwd, **options):
+            if options.get("plugin"):
+                assert (Path(cwd) / "study" / "keep.md").read_text() == "kept"
+                assert (Path(cwd) / "root").is_dir()
+                config = json.loads(options["config"].read_text())
+                assert config["root"] == str(Path(cwd) / "study")
+                assert str(cwd) in prompt and "{work}" not in prompt
+            return super().call(prompt, cwd, **options)
+
+    result = play(Looks(), tmp_path, start="s", mkdirs=["root"], remember="study",
+                  turns=["use {work}/study"], files=[], judge=[])
+    assert result["status"] == "pass", result
+
+
+def test_a_fresh_turn_starts_a_new_session(tmp_path):
+    client = Scripted()
+    result = play(client, tmp_path, turns=["one", {"text": "two", "fresh": True}, "three"],
+                  files=[], judge=[])
+    assert result["status"] == "pass", result
+    assert [c["session"] for c in client.seen] == [None, None, "s-1"]
+
+
+def test_files_can_be_checked_after_one_turn(tmp_path):
+    turns = [{"text": "one", "files": [{"path": "note.txt", "exists": False}]}]
+    result = play(Scripted(), tmp_path, turns=turns, files=[], judge=[])
+    assert result["status"] == "fail" and "after turn 1" in result["failures"][0]
+
+
+def test_a_folder_check_looks_in_every_file(tmp_path):
+    result = play(Scripted(), tmp_path, judge=[],
+                  files=[{"path": ".", "not_contains": ["beta"]}])
+    assert result["status"] == "fail" and "note.txt" in result["failures"][0]
+
+
+def test_order_of_parts(tmp_path):
+    good = [{"path": "note.txt", "order": ["alpha", "beta"]}]
+    assert play(Scripted(), tmp_path, files=good, judge=[])["status"] == "pass"
+    bad = [{"path": "note.txt", "order": ["beta", "alpha"]}]
+    result = play(Scripted(), tmp_path, files=bad, judge=[])
+    assert result["status"] == "fail" and "order" in result["failures"][0]
+
+
+def test_unchanged_notices_new_and_edited_files(tmp_path, monkeypatch):
+    start = tmp_path / "fixtures" / "s" / "d"
+    start.mkdir(parents=True)
+    (start / "a").write_text("x", encoding="utf-8")
+    monkeypatch.setattr(runner, "FIXTURES", tmp_path / "fixtures")
+    base = dict(start="s", files=[], judge=[])
+    assert play(Scripted(), tmp_path, unchanged=["d"], **base)["status"] == "pass"
+    result = play(Scripted(), tmp_path, unchanged=["."], **base)  # adds note.txt
+    assert result["status"] == "fail" and "changed" in result["failures"][0]
+
+
+def test_readonly_folders_cannot_be_written_and_are_cleaned_up(tmp_path):
+    if os.name == "nt" or os.geteuid() == 0:
+        pytest.skip("needs file permissions")
+
+    class Tries(Scripted):
+        def call(self, prompt, cwd, **options):
+            if options.get("plugin"):
+                with pytest.raises(PermissionError):
+                    (Path(cwd) / "locked" / "x").write_text("x")
+                self.work = Path(cwd)
+                return reply("ok")
+            return super().call(prompt, cwd, **options)
+
+    client = Tries()
+    result = play(client, tmp_path, mkdirs=["locked"], readonly=["locked"],
+                  files=[], judge=[])
+    assert result["status"] == "pass", result
+    assert not client.work.exists()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"start": "../x"}, {"mkdirs": ["/x"]}, {"readonly": ["../x"]},
+     {"remember": "/x"}, {"unchanged": ["../x"]}, {"turns": [{"txt": "a"}]}],
+)
+def test_bad_setup_is_an_error(tmp_path, changes):
+    assert play(Scripted(), tmp_path, **changes)["status"] == "error"
+
+
+def test_shipped_scenarios_have_their_starting_folders():
+    for path in SCENARIOS.glob("*.json"):
+        start = json.loads(path.read_text(encoding="utf-8")).get("start")
+        assert start is None or (runner.FIXTURES / start).is_dir(), path.name

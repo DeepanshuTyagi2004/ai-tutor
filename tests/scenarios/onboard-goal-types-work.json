@@ -1,0 +1,30 @@
+{
+  "subject": "system-design",
+  "start": "design",
+  "turns": [
+    "Tutor me in system design so I get better at my current job. I know the basics from my two years of web work.",
+    "I'm a backend developer on an internal billing tool."
+  ],
+  "judge": [
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    },
+    {
+      "question": "Is every follow-up question from the tutor about one of these: role, what they work on, where they get stuck, or a real task to practise on; or about weekly time or preferred way of learning?",
+      "expect": true
+    },
+    {
+      "question": "Did the tutor ask about any of these: interview date, company or interview rounds?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}
