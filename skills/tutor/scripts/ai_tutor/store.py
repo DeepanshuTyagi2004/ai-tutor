@@ -1,0 +1,413 @@
+"""Subject folders, the config file, locking, and safe JSON loading and saving.
+
+This is the only module that writes learner data, so every write goes through
+a temporary file and os.replace, and a file that cannot be read is never
+overwritten.
+"""
+import contextlib
+import json
+import os
+import re
+import tempfile
+import time
+import unicodedata
+import uuid
+from datetime import date
+from pathlib import Path
+
+SCHEMA = 1
+STATE_FILE = "state.json"
+MAX_SLUG = 80
+LOCK_WAIT = 5.0  # seconds to wait for another writer
+LOCK_STALE = 30.0  # a lock older than this was left behind by a dead process
+
+_WINDOWS_RESERVED = re.compile(r"\A(con|prn|aux|nul|com[0-9]|lpt[0-9])\Z")
+
+
+class TutorError(Exception):
+    """An error whose message is shown to the learner."""
+
+
+# --- names and dates ------------------------------------------------------
+
+
+def slugify(name: str) -> str:
+    """Turn a subject name into a folder name that is safe on every system."""
+    text = unicodedata.normalize("NFKC", name).lower()
+    text = text.replace("+", "plus").replace("#", "sharp")
+    kept = "".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in text)
+    slug = "-".join(kept.split())[:MAX_SLUG].rstrip("-")
+    if not any(unicodedata.category(c)[0] in "LN" for c in slug):
+        raise TutorError("The subject name %r has no letters or numbers." % name)
+    if _WINDOWS_RESERVED.match(slug):
+        raise TutorError("Windows reserves the folder name %r. Use another name." % slug)
+    return slug
+
+
+def today() -> date:
+    """Today's date. AI_TUTOR_TODAY overrides it for tests."""
+    value = os.environ.get("AI_TUTOR_TODAY")
+    if not value:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise TutorError("AI_TUTOR_TODAY must be YYYY-MM-DD, not %r." % value)
+
+
+# --- files ----------------------------------------------------------------
+
+
+def _retry(action):
+    """Windows refuses to replace or open a file another process holds briefly."""
+    for delay in (0.01, 0.05, 0.1, 0.2, 0.4):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(delay)
+    return action()
+
+
+def _atomic_write(path: Path, content: bytes) -> None:
+    handle, temporary = tempfile.mkstemp(
+        prefix="." + path.name + ".", suffix=".tmp", dir=str(path.parent)
+    )
+    try:
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        _retry(lambda: os.replace(temporary, str(path)))
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(temporary)
+
+
+def _encode(data) -> bytes:
+    try:
+        text = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)
+        return (text + "\n").encode("utf-8")
+    except (TypeError, ValueError, RecursionError) as error:
+        raise TutorError("Refusing to save data that is not valid JSON: %s" % error)
+
+
+def _save(path: Path, content: bytes) -> None:
+    """Replace `path`, keeping its previous content as `<name>.bak`."""
+    if path.exists():
+        _atomic_write(path.with_name(path.name + ".bak"), _retry(path.read_bytes))
+    _atomic_write(path, content)
+
+
+def _reject_constant(name):
+    raise ValueError("%s is not valid JSON" % name)
+
+
+def _parse(path: Path):
+    text = _retry(path.read_bytes).decode("utf-8-sig")
+    return json.loads(text, parse_constant=_reject_constant)
+
+
+def read_json(path: Path, check=None) -> dict:
+    """Read a JSON object. `check(data)` raises ValueError if it is damaged."""
+    path = Path(path)
+    try:
+        data = _parse(path)
+        if not isinstance(data, dict):
+            raise ValueError("it does not hold a JSON object")
+        if check:
+            check(data)
+    except FileNotFoundError:
+        raise TutorError("%s does not exist." % path)
+    except (ValueError, RecursionError) as error:
+        raise TutorError(
+            "%s is damaged (%s). Nothing was changed. The previous version is "
+            "in %s.bak." % (path, error, path.name)
+        )
+    return data
+
+
+# --- locking --------------------------------------------------------------
+
+
+def _is_stale(lock: Path) -> bool:
+    try:
+        return time.time() - lock.lstat().st_mtime > LOCK_STALE
+    except OSError:
+        return False
+
+
+def _create(path: Path, content: str) -> None:
+    handle = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        stream.write(content)
+
+
+def _break_stale_lock(lock: Path) -> None:
+    """Remove an abandoned lock.
+
+    A second lock guards the removal. Without it, two waiting processes could
+    both see the old lock, and the slower one would delete the new lock that
+    the faster one had just created.
+    """
+    if not _is_stale(lock):
+        return
+    breaker = lock.with_name(lock.name + ".break")
+    try:
+        _create(breaker, "")
+    except OSError:
+        if _is_stale(breaker):
+            with contextlib.suppress(OSError):
+                breaker.unlink()
+        return
+    try:
+        if _is_stale(lock):
+            with contextlib.suppress(OSError):
+                lock.unlink()
+    finally:
+        with contextlib.suppress(OSError):
+            breaker.unlink()
+
+
+@contextlib.contextmanager
+def locked(path: Path):
+    """Hold the lock for `path` (state.json uses state.lock).
+
+    Yields a function that says whether this process still holds the lock.
+    The lock is not reentrant.
+    """
+    lock = Path(path).with_suffix(".lock")
+    token = uuid.uuid4().hex
+    deadline = time.monotonic() + LOCK_WAIT
+    while True:
+        try:
+            _create(lock, token)
+            break
+        except (FileExistsError, PermissionError) as error:
+            _break_stale_lock(lock)
+            if time.monotonic() >= deadline:
+                raise TutorError(
+                    "Could not lock %s (%s). Another session may be saving. "
+                    "Try again." % (path, error)
+                )
+            time.sleep(0.02)
+
+    def owned() -> bool:
+        try:
+            return lock.read_text(encoding="utf-8") == token
+        except (OSError, UnicodeError):
+            return False
+
+    try:
+        yield owned
+    finally:
+        if owned():
+            with contextlib.suppress(OSError):
+                _retry(lock.unlink)
+
+
+def write_json(path: Path, data: dict) -> None:
+    """Create or replace a JSON file under its lock.
+
+    Do not call this inside edit_json for the same file.
+    """
+    path = Path(path)
+    content = _encode(data)
+    with locked(path):
+        if path.exists():
+            read_json(path)  # never overwrite a damaged file
+        _save(path, content)
+
+
+@contextlib.contextmanager
+def edit_json(path: Path, check=None):
+    """Lock a JSON file, yield its data, and save it if no exception occurs."""
+    path = Path(path)
+    if not path.is_file():  # before locking, so nothing is created
+        raise TutorError("%s does not exist." % path)
+    with locked(path) as owned:
+        data = read_json(path, check)
+        original = _encode(data)
+        yield data
+        if check:
+            try:
+                check(data)
+            except ValueError as error:
+                raise TutorError("Refusing to save %s: %s." % (path, error))
+        content = _encode(data)
+        if content == original:  # keep the backup of the last real change
+            return
+        if not owned():
+            raise TutorError(
+                "Another session took over %s. Nothing was saved. Try again." % path
+            )
+        _save(path, content)
+
+
+# --- subject state --------------------------------------------------------
+
+
+def _check_state(state: dict) -> None:
+    schema = state.get("schema")
+    if type(schema) is int and schema > SCHEMA:
+        raise TutorError(
+            "This subject was saved by a newer version of AI Tutor. Please "
+            "update the plugin."
+        )
+    if type(schema) is not int or schema != SCHEMA:
+        raise ValueError("unknown schema")
+    for key, kind in (
+        ("subject", str),
+        ("concepts", dict),
+        ("evidence", list),
+        ("sessions", list),
+    ):
+        if not isinstance(state.get(key), kind):
+            raise ValueError("%r is missing or has the wrong type" % key)
+
+
+def _state_path(folder: Path) -> Path:
+    path = Path(folder) / STATE_FILE
+    if not path.is_file():
+        raise TutorError("%s is not a subject folder: it has no state.json." % folder)
+    return path
+
+
+def load(folder: Path) -> dict:
+    return read_json(_state_path(folder), _check_state)
+
+
+@contextlib.contextmanager
+def edit(folder: Path):
+    """Lock the subject's state, yield it, and save it if no exception occurs."""
+    with edit_json(_state_path(folder), _check_state) as state:
+        yield state
+
+
+def new_session(state: dict, today: date) -> str:
+    """Append and return the next session id for `today`, such as 2026-12-26-1."""
+    prefix = today.isoformat() + "-"
+    numbers = [
+        int(session[len(prefix):])
+        for session in state["sessions"]
+        if session.startswith(prefix)
+    ]
+    session = prefix + str(max(numbers, default=0) + 1)
+    state["sessions"].append(session)
+    return session
+
+
+def check_source(folder: Path, source: str) -> Path:
+    """Resolve a path, relative to the subject folder, that must stay inside it."""
+    refused = TutorError(
+        "The source %r must be an existing file, given relative to %s and "
+        "inside it." % (source, folder)
+    )
+    relative = Path(source)
+    if relative.anchor:  # absolute, or a Windows drive or root
+        raise refused
+    try:
+        base = Path(folder).resolve()
+        target = (base / relative).resolve()
+        target.relative_to(base)
+        if target == base or not target.exists():
+            raise refused
+    except (OSError, ValueError, RuntimeError):
+        raise refused
+    return target
+
+
+# --- subject folders and the remembered root ------------------------------
+
+
+def init_subject(root: Path, name: str) -> Path:
+    """Create a new subject folder under an existing root. Never overwrites."""
+    slug = slugify(name)
+    root = Path(root).expanduser()
+    if not root.is_dir():
+        raise TutorError("The root folder %s does not exist." % root)
+    folder = root.resolve() / slug
+    try:
+        folder.mkdir()
+    except FileExistsError:
+        raise TutorError(
+            "%s already exists. Continue that subject or use another name." % folder
+        )
+    try:
+        write_json(
+            folder / STATE_FILE,
+            {
+                "schema": SCHEMA,
+                "subject": slug,
+                "concepts": {},
+                "evidence": [],
+                "sessions": [],
+            },
+        )
+    except BaseException:
+        with contextlib.suppress(OSError):
+            folder.rmdir()  # only succeeds while it is still empty
+        raise
+    return folder
+
+
+def _config_path() -> Path:
+    override = os.environ.get("AI_TUTOR_CONFIG")
+    if override:
+        return Path(override)
+    return Path.home() / ".ai-tutor" / "config.json"
+
+
+def remembered_root() -> "Path | None":
+    """The last root folder used, or None if unknown or gone."""
+    try:
+        root = read_json(_config_path()).get("root")
+        if isinstance(root, str) and Path(root).is_absolute() and Path(root).is_dir():
+            return Path(root)
+    except (TutorError, OSError, ValueError, RuntimeError):
+        pass
+    return None
+
+
+def remember_root(root: Path) -> bool:
+    """Save the root folder. Returns False if the config cannot be written."""
+    try:
+        config = _config_path()
+        config.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(config, _encode({"root": str(Path(root).resolve())}))
+    except (TutorError, OSError, RuntimeError):
+        return False
+    return True
+
+
+def _is_subject(folder: Path) -> bool:
+    """True for our subject folders, including damaged ones."""
+    path = folder / STATE_FILE
+    try:
+        if not path.is_file():
+            return False
+        if (folder / (STATE_FILE + ".bak")).is_file():
+            return True
+        data = _parse(path)
+    except (OSError, ValueError, RecursionError):
+        return path.exists()
+    # Other projects also keep a state.json.
+    return isinstance(data, dict) and "schema" in data and "subject" in data
+
+
+def _subjects_in(folder: Path) -> list:
+    try:
+        return sorted(child for child in folder.iterdir() if _is_subject(child))
+    except OSError:
+        return []
+
+
+def find_subjects(cwd: Path) -> list:
+    """The current folder, else its children, else those under the remembered root."""
+    cwd = Path(cwd).resolve()
+    if _is_subject(cwd):
+        return [cwd]
+    found = _subjects_in(cwd)
+    if found:
+        return found
+    root = remembered_root()
+    return _subjects_in(root) if root else []
