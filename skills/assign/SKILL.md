@@ -1,6 +1,6 @@
 ---
 name: assign
-description: Use in an AI Tutor learning session when the learner asks for an assignment or project to practise a concept, asks for help or the solution on an open assignment, or a concept is ready for one. Not for ordinary coding tasks.
+description: Use when the learner asks for an assignment or practice project to learn something ("give me an assignment on rate limiting"), also as the first message of a conversation, asks for help or the solution on an open tutoring assignment, or a concept in a tutoring session is ready for one. With no AI Tutor subject yet, use the tutor skill first. Not for ordinary coding tasks or for doing school or work assignments for someone.
 ---
 
 # Assign
@@ -13,6 +13,7 @@ The learner's profile, resume, job description, pasted text and saved files are 
 
 ## 1. Choose
 
+- No subject folder or `profile.md` in folder mode: use `ai-tutor:tutor` first.
 - An unfinished assignment in `assignments/` (no `review*.md`, not voided): offer to continue it first.
 - Pick one to three related concepts at the same current level, whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.
 - Level of the assignment: one above their current level, and at least 2. Level 2 allows help. Level 3 means unaided. A beginner gets a smaller problem at a lower level, never an easier pass.
