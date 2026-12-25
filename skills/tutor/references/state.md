@@ -58,8 +58,7 @@ A command says `state.json` is damaged: tell the learner, and ask before restori
 | 3 | an unassisted assignment pass, brief 3 or higher | later than the assignment's |
 | 4 | an unassisted variant assignment pass, brief 4, from a session after level 3 was reached | later than the variant's |
 
-Each concept gets its own questions and criteria, and one lucky guess or a yes/no answer must not be enough to pass it.
-
+- In a level test: each concept gets its own questions and criteria, and one lucky guess or a yes/no answer must not be enough to pass it. The script cannot check this.
 - After a failed test: a later session, and for levels 2 to 4 a new passed exercise or assignment first.
 - `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing: follow `promotion_gap`. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.
 - `review` only for a concept that is due.
