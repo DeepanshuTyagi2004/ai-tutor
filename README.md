@@ -12,14 +12,14 @@ You need an AI client and, for saved levels and review dates, Python 3.9 or late
 
 ### Claude Code
 
-Installing from GitHub has not been checked yet.
+This form was checked with temporary settings on macOS.
 
 ```bash
 claude plugin marketplace add DeepanshuTyagi2004/ai-tutor
 claude plugin install ai-tutor@ai-tutor
 ```
 
-With a copy of the repository on your computer, give its path instead. This form was checked. Keep the folder, because the plugin is read from it.
+With a copy of the repository on your computer, give its path instead. This form was checked too. Keep the folder, because the plugin is read from it.
 
 ```bash
 claude plugin marketplace add "<path to the repository>"
@@ -160,7 +160,7 @@ Checked on 2026-12-25, plugin version 0.1.0, on macOS. Details are in [docs/clie
 
 | Check | Claude Code 2.1.352 | Codex | Cowork |
 |---|---|---|---|
-| Installs | pass (local folder) | not checked | not checked |
+| Installs | pass (GitHub and local folder) | not checked | not checked |
 | Skills appear | pass | not checked | not checked |
 | Shared script runs from another skill's folder | pass (early two-skill version) | not checked | not checked |
 | Writes a file in a chosen root folder outside the working folder | pass, after access is granted | not checked | not checked |

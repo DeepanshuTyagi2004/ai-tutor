@@ -4,7 +4,7 @@ Checked on 2026-12-25 with plugin version 0.1.0 on macOS. Results are `pass`, `f
 
 | Check | Claude Code 2.1.352 | Codex | Cowork |
 |---|---|---|---|
-| Installs | pass (local folder, see note 1) | not checked | not checked |
+| Installs | pass (GitHub and local folder, see note 1) | not checked | not checked |
 | Skills appear (see note 3) | pass | not checked | not checked |
 | Shared script runs from `progress` (see note 3) | pass | not checked | not checked |
 | Writes a file in a chosen root folder outside the working folder | pass, after access is granted | not checked | not checked |
@@ -45,7 +45,7 @@ In an interactive session these appear as permission prompts. The prompts themse
 
 Finding for later skills: `cd` into a skill folder is refused when that folder is outside the allowed working folders. Skills must run the script by its full path and not change directory.
 
-Note 1: installation from a GitHub link is not checked, because the repository is not published yet.
+Note 1: installed from `DeepanshuTyagi2004/ai-tutor#build/v1` on GitHub with a temporary `CLAUDE_CONFIG_DIR`. Nine skills were listed and the installed script printed its version. No conversation was run from that install.
 
 Note 2: `tests/page` opens a built study page from disk in the installed Google Chrome (headless). The page loads with no script errors and no network requests, the button produces a block that the script reads, the box for blocked clipboards appears, and unsent text is still there after a reload. These tests replace the browser clipboard with a stand-in. Still to check by hand: open a page from the client, press **Copy points** in a normal browser window, paste into the chat, and reload. Safari, Firefox and Edge are not checked.
 
