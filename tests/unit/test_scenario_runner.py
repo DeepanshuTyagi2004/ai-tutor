@@ -631,11 +631,11 @@ def test_a_saved_specialist_is_checked_again(tmp_path):
     assert "specialist check" in outcome["errors"][0] and again.seen == []
 
 
-@pytest.mark.parametrize("word", ["seat", "Seats", "ticket sales", "venue", "20,000"])
+@pytest.mark.parametrize("word", ["seat map", "Seat maps", "ticket sales", "venue", "20,000"])
 def test_a_specialist_that_knows_the_test_stops_before_grading(tmp_path, word):
     client = FakeGrading(specialist=VALID.replace("Use no real", word + ". Use no real"))
     outcome = one(client, tmp_path)
-    found = {"Seats": "seat", "ticket sales": "ticket sale"}.get(word, word)
+    found = {"Seat maps": "seat map", "ticket sales": "ticket sale"}.get(word, word)
     assert outcome["status"] == "error"
     assert outcome["errors"][0].endswith(": " + found), outcome["errors"]
     assert kinds(client) == ["specialist"]
@@ -643,10 +643,11 @@ def test_a_specialist_that_knows_the_test_stops_before_grading(tmp_path, word):
 
 def test_leak_words_are_in_no_prompt_and_no_result():
     fixtures = stability.load_fixtures(AREA)
-    assert "seat" in fixtures.leak_words and "leak_words" not in fixtures.expected
+    assert "seat map" in fixtures.leak_words and "leak_words" not in fixtures.expected
     prompt = stability.generation_prompt(AREA)
     assert not stability.leaks(prompt, fixtures.leak_words)
     assert not stability.leaks("receipts and seating", ["seat"])
+    assert not stability.leaks("Do not sell a seat twice.", fixtures.leak_words)
 
 
 def test_generation_gets_longer(tmp_path):
