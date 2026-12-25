@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2I3IMWmpyBgFW02VD3mEAH9ye4vCuEpqXmj4WGUhDQs='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xHyuwxAmUmnrQgIaFSXAjN0QKpZ/01BfXDsYkrehE+k='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <style>
@@ -125,6 +125,7 @@ article > button { margin-top: .6rem; }
   var page = document.body.dataset;
   var version = Number(page.version);
   var key = "ai-tutor:" + page.subject + ":" + page.lesson;
+  var entryKey = key + ":p-"; // the start of every draft's own key
   var main = document.getElementById("tutor-lesson");
   var bar = document.getElementById("tutor-bar");
   var copyButton = document.getElementById("tutor-copy");
@@ -187,24 +188,30 @@ article > button { margin-top: .6rem; }
     warn("This browser will not save your text. Copy your points before you close this page.");
   }
 
+  // Each draft has its own entry. A tab can see an empty or old storage, so it
+  // must never write back, and so erase, text that is not its own.
   function readStore() {
-    var text = null;
-    try { text = window.localStorage.getItem(key); } catch (error) { storageFailed(); }
+    var data = {};
     try {
-      var data = JSON.parse(text);
-      return data && typeof data === "object" ? data : {};
+      var storage = window.localStorage;
+      for (var i = 0; i < storage.length; i += 1) {
+        var name = storage.key(i);
+        if (name === null || name.indexOf(entryKey) !== 0) continue;
+        try {
+          var entry = JSON.parse(storage.getItem(name));
+          if (entry && typeof entry === "object") data[name.slice(key.length + 1)] = entry;
+        } catch (error) { /* a damaged entry must not hide the others */ }
+      }
     } catch (error) {
-      return {};
+      storageFailed();
     }
+    return data;
   }
 
-  // One entry is changed at a time, so a second open tab does not lose text.
   function writeStore(id, entry) {
-    var data = readStore();
-    if (entry) data[id] = entry;
-    else delete data[id];
     try {
-      window.localStorage.setItem(key, JSON.stringify(data));
+      if (entry) window.localStorage.setItem(key + ":" + id, JSON.stringify(entry));
+      else window.localStorage.removeItem(key + ":" + id);
       return true;
     } catch (error) {
       storageFailed();
@@ -739,7 +746,7 @@ article > button { margin-top: .6rem; }
   main.querySelectorAll("textarea").forEach(grow);
 
   window.addEventListener("storage", function (event) {
-    if (event.key === key) sync();
+    if (event.key && event.key.indexOf(entryKey) === 0) sync();
   });
   // A box that was skipped while it had the focus is updated once it loses it.
   main.addEventListener("focusout", function () { window.setTimeout(sync, 0); });

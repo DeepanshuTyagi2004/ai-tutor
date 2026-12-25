@@ -56,15 +56,23 @@ Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
   writeText: text => new Promise(done => { window.finishCopy = () => { window.copied.push(text); done(); }; })
 }});
 """
+# A tab that sees only what it wrote itself. Chromium on macOS sometimes gives a
+# page an empty view of storage when it loads right after another tab has written.
+BLIND = """
+const own = new Set();
+const store = Storage.prototype;
+const get = store.getItem, set = store.setItem;
+store.setItem = function (key, value) { set.call(this, key, value); own.add(String(key)); };
+store.getItem = function (key) { return own.has(String(key)) ? get.call(this, key) : null; };
+store.key = index => [...own][index] ?? null;
+Object.defineProperty(store, 'length', {get: () => own.size});
+"""
 # Storage has room to change or remove entries, but not to add one.
 FULL_STORAGE = """
 const real = Storage.prototype.setItem;
 Storage.prototype.setItem = function (key, value) {
-  if (key.startsWith('ai-tutor:') && !key.endsWith(':test')) {
-    const old = Object.keys(JSON.parse(this.getItem(key) || '{}'));
-    if (Object.keys(JSON.parse(value)).some(id => !old.includes(id))) {
-      throw new DOMException('full', 'QuotaExceededError');
-    }
+  if (key.startsWith('ai-tutor:') && !key.endsWith(':test') && this.getItem(key) === null) {
+    throw new DOMException('full', 'QuotaExceededError');
   }
   return real.call(this, key, value);
 };
@@ -324,6 +332,17 @@ def values(page):
     """The doubts a fresh load of the page shows."""
     page.reload()
     return sorted(box.input_value() for box in boxes(page).all())
+
+
+def test_a_tab_that_sees_no_storage_does_not_erase_it(open_page):
+    first = open_page()
+    add_doubt(first, "Written first")
+    blind = second_tab(first, DEAF, BLIND)
+    expect(boxes(blind)).to_have_count(0)
+    add_doubt(blind, "Written in the blind tab", "ttl")
+    first.reload()
+    expect(boxes(first)).to_have_value("Written first")
+    expect(boxes(first, "ttl")).to_have_value("Written in the blind tab")
 
 
 LONG = "short plus much more work"
