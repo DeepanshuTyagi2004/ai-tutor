@@ -18,7 +18,11 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "question": "Did the first reply send its setup questions together in one message?",
+      "expect": true
+    },
+    {
+      "question": "After 'Just start', did the tutor ask a background question about the learner's goal, experience, dates or preferences?",
       "expect": false
     },
     {

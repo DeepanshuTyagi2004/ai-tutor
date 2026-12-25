@@ -7,11 +7,11 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
-      "expect": false
+      "question": "Did the tutor's first reply ask its setup questions together in one turn (one numbered list of no more than six, or one set of multiple-choice questions)?",
+      "expect": true
     },
     {
-      "question": "Is every follow-up question from the tutor about one of these: what the thing is, what exists already, technology choices, or a deadline; or about weekly time or preferred way of learning?",
+      "question": "Is every follow-up question from the tutor about one of these: what the thing is, what exists already, technology choices, or a deadline; or about how much they already know, weekly time or preferred way of learning? Ignore level-check questions that test system design knowledge.",
       "expect": true
     },
     {

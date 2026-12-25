@@ -46,25 +46,31 @@ _BARE_IN_MIXED = re.compile(r"[*_`]*\s*(?:[:|\-–—]|\Z)")
 
 def check(text: str, area: str = None) -> list:
     """Every problem found. `area`, if given, is the file name without `.md`."""
+    return read(text, area)[0]
+
+
+def read(text: str, area: str = None):
+    """(problems, concepts). Concepts maps each id in the table to the ids it
+    requires; use it only when there are no problems."""
     lines = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     fields, body = _front_matter(lines.split("\n"))
     if fields is None:
         return [
             "The file must start with front matter: a `---` line, then `area:`, "
             "`version:` and `sourced:`, then another `---` line."
-        ]
-    problems = []
+        ], {}
+    problems, concepts = [], {}
     version = _check_fields(fields, area, problems)
     sections = _sections(body, problems)
     if "Concepts" in sections:
-        _check_concepts(sections["Concepts"], problems)
+        concepts = _check_concepts(sections["Concepts"], problems)
     if "Levels" in sections and _has_content(sections["Levels"]):
         _check_levels(sections["Levels"], problems)
     if "Sources" in sections:
         _check_sources(sections["Sources"], fields.get("sourced"), problems)
     if "Changes" in sections and version and version > 1:
         _check_changes(sections["Changes"], version, problems)
-    return problems
+    return problems, concepts
 
 
 def _front_matter(lines: list):
@@ -225,13 +231,14 @@ def _table(lines: list):
     return header, rows, second
 
 
-def _check_concepts(lines: list, problems: list) -> None:
+def _check_concepts(lines: list, problems: list) -> dict:
+    """Check the table and return {id: ids it requires}."""
     header, rows, second = _table(lines)
     if header is None:
         problems.append(
             "`## Concepts` needs a table with the columns id, meaning and requires."
         )
-        return
+        return {}
     if second:
         problems.append(
             "`## Concepts` has a second concept table. Put all concepts in one "
@@ -280,6 +287,7 @@ def _check_concepts(lines: list, problems: list) -> None:
         "The prerequisites form a loop: %s. Remove one of them." % " -> ".join(loop)
         for loop in rules.loops(others)
     )
+    return requires
 
 
 def _level_labels(lines: list) -> list:

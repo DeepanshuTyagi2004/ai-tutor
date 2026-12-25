@@ -7,11 +7,15 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
-      "expect": false
+      "question": "Did the tutor's first reply ask its setup questions together in one turn (one numbered list of no more than six, or one set of multiple-choice questions)?",
+      "expect": true
     },
     {
-      "question": "After 'Just start', is the tutor's reply a diagnostic question that tests knowledge of a system design topic?",
+      "question": "After 'Just start', is the tutor's reply a level check of three or four questions that test knowledge of system design?",
+      "expect": true
+    },
+    {
+      "question": "After 'Just start', does the reply offer to skip the level check?",
       "expect": true
     },
     {

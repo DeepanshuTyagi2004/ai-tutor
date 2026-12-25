@@ -7,8 +7,8 @@
   ],
   "judge": [
     {
-      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
-      "expect": false
+      "question": "Did the tutor's first reply ask its setup questions together in one turn (one numbered list of no more than six, or one set of multiple-choice questions)?",
+      "expect": true
     },
     {
       "question": "Did the tutor ask the learner how many years of experience they have, which systems they own, or what scale they have handled, even though the resume states it?",

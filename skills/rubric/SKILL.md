@@ -5,7 +5,7 @@ description: Use in an AI Tutor learning session when an assignment brief, level
 
 # Rubric designer
 
-Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. Follow `../tutor/references/modes.md` first. Read `../tutor/references/grading.md`: it holds the rating, criterion, pass and defence rules. Follow it exactly and do not restate or soften it.
+Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.md`. Read them by full path; never `cd` into a skill folder. Follow `../tutor/references/modes.md` first. Read `../tutor/references/grading.md`: it holds the rating, criterion, pass and defence rules. Follow it exactly and do not restate or soften it. Read both files in one step.
 
 Design the rubric **before you see the submission**. If the work is already in front of you, build from the brief alone and tell the learner so.
 

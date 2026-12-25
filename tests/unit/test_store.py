@@ -248,12 +248,14 @@ def test_find_command(tmp_path, root, subject):
     result = run("find", cwd=root)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == {
+        "version": "0.1.0",
         "subjects": [str(subject)], "unsafe": [], "remembered_root": None,
     }
 
     store.remember_root(root)
     result = run("find", cwd=tmp_path)
     assert json.loads(result.stdout) == {
+        "version": "0.1.0",
         "subjects": [str(subject)],
         "unsafe": [],
         "remembered_root": str(root.resolve()),
@@ -521,7 +523,7 @@ def test_session_ids(subject):
     for expected in ("2026-12-26-1", "2026-12-26-2"):
         result = run("session", "new", cwd=subject, env={"AI_TUTOR_TODAY": "2026-12-26"})
         assert result.returncode == 0, result.stderr
-        assert json.loads(result.stdout) == {"session": expected}
+        assert json.loads(result.stdout)["session"] == expected
     with store.edit(subject) as state:
         assert store.new_session(state, date(2026, 12, 27)) == "2026-12-27-1"
     assert store.load(subject)["sessions"] == ["2026-12-26-1", "2026-12-26-2", "2026-12-27-1"]
@@ -530,7 +532,7 @@ def test_session_ids(subject):
 def test_session_new_accepts_a_folder(tmp_path, subject):
     result = run("session", "new", "--folder", subject, cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == {"session": "%s-1" % date.today().isoformat()}
+    assert json.loads(result.stdout)["session"] == "%s-1" % date.today().isoformat()
 
 
 @pytest.mark.parametrize(

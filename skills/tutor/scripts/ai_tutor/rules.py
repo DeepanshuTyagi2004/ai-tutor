@@ -76,7 +76,7 @@ def set_target(state, id, target):
 # --- evidence -------------------------------------------------------------
 
 
-def _check_session(state: dict, session: str) -> None:
+def check_session(state: dict, session: str) -> None:
     if session not in state["sessions"]:
         raise TutorError(
             "There is no session %r. Start one with `session new`." % session
@@ -87,7 +87,7 @@ def _check_latest_session(state: dict, session: str, action: str) -> None:
     """level_session and evidence sessions decide what is new enough for a
     level, so nothing is recorded or changed in an older session.
     """
-    _check_session(state, session)
+    check_session(state, session)
     if session != state["sessions"][-1]:
         raise TutorError(
             "%s in the latest session, %s, not %s."
