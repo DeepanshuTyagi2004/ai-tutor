@@ -97,7 +97,7 @@ Group by level.
 - <a safety rule for work in this area, or that `safety.md` is enough>
 ```
 
-With `sourced: yes`, each link needs the date you opened it (YYYY-MM-DD) in the same list item.
+With `sourced: yes`, each link needs the date you opened it (YYYY-MM-DD) in the same list item. With `sourced: no`, write `- Unsourced: <why>` instead of a link.
 
 ```markdown
 ## Sources

@@ -312,7 +312,7 @@ A damaged `state.json` is explained to the learner. Only after a yes does the tu
 1. In folder mode, ask for the root folder and create the subject folder.
 2. Ask the background questions below.
 3. Load the saved specialist for each area involved, or ask the specialist designer to create it.
-4. Run a diagnostic of three to six questions drawn from the specialist. Adjust the difficulty after each answer, and stop early when the level is clear.
+4. Run a diagnostic of three to five questions drawn from the specialist, sent in at most two messages. Adjust the difficulty by the answers, and stop at three when the level is clear.
 5. Propose a roadmap from the goal, the assessed levels and the available time. The learner can add, remove, reorder or skip items, and change targets, before it is saved.
 6. Teach the first concept in the same session. A learner who first asked for a test, an assignment or interview practice goes back to that instead.
 
@@ -342,7 +342,7 @@ For interview practice, the next questions depend on experience:
 
 Rules:
 
-- Ask one question at a time, and at most eight before the diagnostic. The learner can skip any question or say "just start".
+- Send the setup questions together, at most six. The learner can skip any question or say "just start".
 - Do not ask what an earlier answer, the resume or the job description already shows. Confirm it instead.
 - Show a short summary of the answers for correction, then save it to `profile.md`.
 - Treat stated experience and resume claims as a starting point for the diagnostic, not as proof of a level.
@@ -438,6 +438,7 @@ The owner asked for a test at every level. The details are **(proposed)**.
 
 - The tutor offers a test when the practice for the next level is done. The learner starts it when ready, and may also ask for one. The test is written only after a yes, and asking for it is a yes. If practice is missing, the tutor says what to do first.
 - One test may cover up to three related concepts at the same level, with a result for each.
+- The agent chooses the number and form of test questions. Each concept gets its own questions and criteria, and one lucky guess or a yes/no answer must not be enough to pass it.
 - Before it starts, the tutor says what it covers, the rough length, and that help is not available. The rubric is written and saved before the learner sees the test, and is shown after the test, not before.
 - The problem is new: not taken from a lesson, exercise, assignment, earlier test or its feedback.
 - During the test there is no teaching, no hint and no feedback on answers. Questions about the wording are answered. Any tool may be used for a task done outside the chat, as for assignments. The tutor asks which help was used and notes the answer; it cannot check it.
@@ -540,7 +541,7 @@ The rubric records the specialist version it came from.
 | Full loop | Several rounds for one role, across sessions |
 | One question | A single question with feedback. Nothing is saved, and no subject folder is needed |
 
-Rounds are whatever rounds the role really has, judged from the job description, the learner and the specialists. The agent also chooses the number and form of test questions.
+Rounds are whatever rounds the role really has, judged from the job description, the learner and the specialists.
 
 1. Read the role, level and expected rounds from `profile.md`, or ask if they are missing. Confirm the round and duration.
 2. Stay in the interviewer role. Ask follow-ups, and answer reasonable clarifying questions.

@@ -34,7 +34,7 @@ Asking to take the test is a yes. Otherwise offer it first: what it covers, roug
 | 3 | solve a new problem alone, then defend the choices |
 | 4 | handle a new problem with a new constraint, then defend the trade-offs |
 
-Number and form of questions are your choice: enough to prove this.
+Number and form of questions are your choice: enough to prove this. Each concept gets its own questions and criteria, and one lucky guess or a yes/no answer must not be enough to pass it.
 
 The problem is new: read the lessons, session notes, assignment briefs, interview records and earlier tests, and take nothing from them or from their feedback. Save `tests/<nnn>-<name>/test.md`, numbered like assignments:
 

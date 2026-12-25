@@ -7,11 +7,11 @@ In every command: never put a path or name that contains `$`, a backtick, a doub
 Run one plain command per tool call (independent calls may go together in one step), starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
 
 ```text
-T init <name> --root "/home/me/study"
-T init <name> --root "/home/me/study" --adopt
+T init <subject-name> --root "/home/me/study"
+T init <subject-name> --root "/home/me/study" --adopt
 T find
 T session new --folder "<subject>"
-T concept add <concept> --name "<name>" --specialist <area> --requires <prerequisite> --target 3 --folder "<subject>"
+T concept add <concept> --name "<concept name>" --specialist <area> --requires <prerequisite> --target 3 --folder "<subject>"
 T concept set-target <concept> 4 --folder "<subject>"
 T roadmap apply --session 2026-12-26-1 --folder "<subject>"
 T roadmap apply --session 2026-12-26-1 --folder "<subject>" --place <concept>=2 <prerequisite>=1 --source sessions/2026-12-26-1-diagnostic.md
@@ -57,6 +57,8 @@ A command says `state.json` is damaged: tell the learner, and ask before restori
 | 2 | a passed exercise or assignment, help allowed | any |
 | 3 | an unassisted assignment pass, brief 3 or higher | later than the assignment's |
 | 4 | an unassisted variant assignment pass, brief 4, from a session after level 3 was reached | later than the variant's |
+
+Each concept gets its own questions and criteria, and one lucky guess or a yes/no answer must not be enough to pass it.
 
 - After a failed test: a later session, and for levels 2 to 4 a new passed exercise or assignment first.
 - `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing: follow `promotion_gap`. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.

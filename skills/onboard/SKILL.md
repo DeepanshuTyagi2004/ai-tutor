@@ -25,7 +25,7 @@ What to ask:
 3. How much they already know.
 4. The follow-ups that would change this plan.
 
-The table and interview lists below are starting points, not a form: ask what would change this learner's plan. With no goal yet, ask it and only general follow-ups. Say they can answer in one reply, briefly, and skip any, or say "just start", which also accepts the folder shown. Then at most one follow-up message, only if an answer is missing that would change the plan (or the folder has no yes). Create the folder once it has one.
+The table and interview lists below are starting points, not a form: ask what would change this learner's plan. With no goal yet, ask it and only general follow-ups (for example deadline, weekly time, preferred way of learning). Say they can answer in one reply, briefly, and skip any, or say "just start", which also accepts the folder shown. Then at most one follow-up message, only if an answer is missing that would change the plan (or the folder has no yes). Create the folder once it has one.
 
 | Goal | Follow-up questions |
 |---|---|
@@ -83,7 +83,7 @@ Say that from here a level rises only by a passed level test, and that they can 
 
 After approval, in folder mode:
 
-1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas`, `## Interview rounds` and `## Capstone`.
+1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas` (any further area a specialist named included), `## Interview rounds` and `## Capstone`.
 2. Run `session new`, unless this conversation has a session, then one `roadmap apply` (`state.md`), with `--place <concept>=<level> ...` and `--source` the diagnostic file if tested. It adds prerequisites too, even ones removed from the list, and any tested concept the list leaves out, and validates.
 
 In chat-only mode, keep the roadmap in the chat and call every judged level "estimated". Without Python, save `roadmap.md` but skip step 2 and say levels are paused.
