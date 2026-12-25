@@ -473,7 +473,7 @@ One criterion checks that the main decisions have reasons specific to the proble
 - After the defence, `unclear` becomes `meets` or `fail`. A vague answer is `fail`.
 - A concept passes when all its criteria are `meets` or `strong`. The assignment passes when every criterion is.
 
-These rules come from a two-round test on system design (`spikes/2026-12-25-specialist-consistency/RESULTS.md`). The first rules rejected most good work. The current rules matched 52 of 56 expected results. Three of the four mismatches exposed a real flaw that the answer key had missed. The line "a missing detail is `unclear`, not `fail`" was added afterwards for the fourth mismatch and has not been tested.
+These rules come from a two-round test on system design (`spikes/2026-12-25-specialist-consistency/RESULTS.md`). The first rules rejected most good work. The current rules matched 52 of 56 expected results. Three of the four mismatches exposed a real flaw that the answer key had missed. The line "a missing detail is `unclear`, not `fail`" was added afterwards for the fourth mismatch. A third round with these rules matched 42 of 42.
 
 Process:
 
