@@ -98,6 +98,15 @@ def _save(path: Path, content: bytes) -> None:
     _atomic_write(path, content)
 
 
+def write_text(path: Path, content: str) -> None:
+    """Atomically replace a generated file with UTF-8 text. No backup is kept."""
+    try:
+        encoded = content.encode("utf-8")
+    except UnicodeError as error:
+        raise TutorError("Refusing to save text that is not valid Unicode: %s" % error)
+    _atomic_write(Path(path), encoded)
+
+
 def _reject_constant(name):
     raise ValueError("%s is not valid JSON" % name)
 
@@ -216,6 +225,15 @@ def write_json(path: Path, data: dict) -> None:
         if path.exists():
             read_json(path)  # never overwrite a damaged file
         _save(path, content)
+
+
+def create_json(path: Path, data: dict) -> None:
+    """Create a JSON file under its lock. An existing file is left as it is."""
+    path = Path(path)
+    content = _encode(data)
+    with locked(path):
+        if not path.exists():
+            _save(path, content)
 
 
 @contextlib.contextmanager

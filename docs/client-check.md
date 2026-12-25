@@ -9,7 +9,7 @@ Checked on 2026-12-25 with plugin version 0.1.0 on macOS. Results are `pass`, `f
 | Shared script runs from `progress` | pass | not checked | not checked |
 | Writes a file in a chosen root folder outside the working folder | pass, after access is granted | not checked | not checked |
 | The file is there in a new session | pass, after access is granted | not checked | not checked |
-| HTML file opens, copies text with a button, and reloads | pending (Task 6) | not checked | not checked |
+| HTML file opens, copies text with a button, and reloads | pending (see note 2) | not checked | not checked |
 
 Shared files (`../tutor/`): work in Claude Code. **Unverified in Codex.** Development continues with separate skills; if Codex fails this check, the fallback is one `tutor` skill with the other seven as files in its `references/` folder.
 
@@ -42,6 +42,8 @@ In an interactive session these appear as permission prompts. The prompts themse
 Finding for later skills: `cd` into a skill folder is refused when that folder is outside the allowed working folders. Skills must run the script by its full path and not change directory.
 
 Note 1: installation from a GitHub link is not checked, because the repository is not published yet.
+
+Note 2: `tests/page` opens a built study page from disk in the installed Google Chrome (headless). The page loads with no script errors and no network requests, the button produces a block that the script reads, the box for blocked clipboards appears, and unsent text is still there after a reload. These tests replace the browser clipboard with a stand-in. Still to check by hand: open a page from the client, press **Copy points** in a normal browser window, paste into the chat, and reload. Safari, Firefox and Edge are not checked.
 
 ## Codex: steps to check
 

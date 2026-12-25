@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # write nothing inside the installed plugin
 
-from ai_tutor import rules, specialist, store  # noqa: E402
+from ai_tutor import pages, rules, specialist, store  # noqa: E402
 
 VERSION = "0.1.0"
 
@@ -165,6 +165,35 @@ def specialist_check(args):
     return {"area": args.area, "valid": not problems, "problems": problems}
 
 
+def _standard_input():
+    """Read UTF-8 from standard input, whatever the system locale says."""
+    try:
+        return sys.stdin.buffer.read().decode("utf-8-sig")
+    except UnicodeError:
+        raise store.TutorError("Standard input is not UTF-8 text.")
+
+
+def points_add(args):
+    return pages.add_points(Path(args.folder), _standard_input())
+
+
+def points_answer(args):
+    version = pages.answer(
+        Path(args.folder), args.lesson, args.id, _standard_input()
+    )
+    return {"lesson": args.lesson, "id": args.id, "answered_version": version}
+
+
+def page_build(args):
+    folder = Path(args.folder)
+    page = pages.build(folder, args.lesson)
+    return {
+        "lesson": args.lesson,
+        "page": str(page),
+        "version": pages.page_version(folder, args.lesson),
+    }
+
+
 def build_parser():
     in_subject = argparse.ArgumentParser(add_help=False)
     in_subject.add_argument("--folder", default=".", help="the subject folder")
@@ -267,6 +296,27 @@ def build_parser():
     )
     command.add_argument("area", help="the file name in specialists/, without .md")
     command.set_defaults(run=specialist_check)
+
+    points = commands.add_parser("points", help="manage a learner's points")
+    actions = points.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "add", parents=[in_subject], help="save a pasted block from standard input"
+    )
+    command.set_defaults(run=points_add)
+    command = actions.add_parser(
+        "answer", parents=[in_subject], help="reply to a point from standard input"
+    )
+    command.add_argument("lesson")
+    command.add_argument("id")
+    command.set_defaults(run=points_answer)
+
+    page = commands.add_parser("page", help="manage study pages")
+    actions = page.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "build", parents=[in_subject], help="write a lesson's index.html"
+    )
+    command.add_argument("lesson")
+    command.set_defaults(run=page_build)
 
     command = commands.add_parser(
         "validate", parents=[in_subject], help="check the saved state and sources"
