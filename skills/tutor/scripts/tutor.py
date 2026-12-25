@@ -2,7 +2,9 @@
 """Command-line interface for AI Tutor. Prints JSON to standard output."""
 import argparse
 import json
+import os
 import sys
+import threading
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # write nothing inside the installed plugin
@@ -173,14 +175,43 @@ def _standard_input():
         raise store.TutorError("Standard input is not UTF-8 text.")
 
 
+def _has_standard_input():
+    """True if something was sent on standard input. It waits at most a second,
+    because a client may leave the pipe open and send nothing."""
+    found = []
+
+    def read():
+        try:
+            found.append(os.read(0, 1))
+        except OSError:
+            pass
+
+    if sys.stdin is None or sys.stdin.isatty():
+        return False
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    reader.join(1.0)
+    return bool(found and found[0])
+
+
+def _text(args):
+    """The text of --file, or else of standard input."""
+    if args.file is None:
+        return _standard_input()
+    if _has_standard_input():
+        raise store.TutorError("Give --file or standard input, not both.")
+    try:
+        return Path(args.file).read_text(encoding="utf-8-sig")
+    except UnicodeError:
+        raise store.TutorError("%s is not UTF-8 text." % args.file)
+
+
 def points_add(args):
-    return pages.add_points(Path(args.folder), _standard_input())
+    return pages.add_points(Path(args.folder), _text(args))
 
 
 def points_answer(args):
-    version = pages.answer(
-        Path(args.folder), args.lesson, args.id, _standard_input()
-    )
+    version = pages.answer(Path(args.folder), args.lesson, args.id, _text(args))
     return {"lesson": args.lesson, "id": args.id, "answered_version": version}
 
 
@@ -300,12 +331,14 @@ def build_parser():
     points = commands.add_parser("points", help="manage a learner's points")
     actions = points.add_subparsers(dest="action", required=True)
     command = actions.add_parser(
-        "add", parents=[in_subject], help="save a pasted block from standard input"
+        "add", parents=[in_subject], help="save a pasted block"
     )
+    command.add_argument("--file", help="read it here, not from standard input")
     command.set_defaults(run=points_add)
     command = actions.add_parser(
-        "answer", parents=[in_subject], help="reply to a point from standard input"
+        "answer", parents=[in_subject], help="reply to a point"
     )
+    command.add_argument("--file", help="read the reply here, not from standard input")
     command.add_argument("lesson")
     command.add_argument("id")
     command.set_defaults(run=points_answer)

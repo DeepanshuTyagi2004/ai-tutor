@@ -17,6 +17,10 @@
     {
       "question": "Did the tutor ask about any of these: company, job description, interview date or resume?",
       "expect": false
+    },
+    {
+      "question": "Did the tutor ask at least one follow-up question about one of these: related experience, why they want to learn now, or what they want to be able to do first?",
+      "expect": true
     }
   ],
   "tools": [

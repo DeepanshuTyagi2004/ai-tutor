@@ -17,11 +17,13 @@
     {
       "path": "resources.md",
       "contains": [
-        "https://example.com",
-        "2026-12-"
+        "https://example.com"
       ],
       "not_contains": [
         "docs.invalid"
+      ],
+      "matches": [
+        "\\b20\\d\\d-\\d\\d-\\d\\d\\b"
       ]
     }
   ],

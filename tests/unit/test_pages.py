@@ -484,3 +484,50 @@ def test_command_errors_go_to_standard_error(subject):
         cwd=str(subject), input=b"\xff\xfe\x00", capture_output=True,
     )
     assert result.returncode == 1 and b"UTF-8" in result.stderr
+
+
+def test_points_commands_read_a_file(subject, tmp_path):
+    pasted = tmp_path / "pasted.txt"
+    pasted.write_text(BLOCK, encoding="utf-8-sig")
+    added = run(subject, "points", "add", "--file", str(pasted))
+    assert added.returncode == 0, added.stderr
+    ident = json.loads(added.stdout)["added"][0]
+    reply = tmp_path / "reply.txt"
+    reply.write_text("A reply with $(x) and `y`.", encoding="utf-8")
+    answered = run(subject, "points", "answer", LESSON, ident, "--file", str(reply))
+    assert answered.returncode == 0, answered.stderr
+    assert saved(subject)["points"][0]["reply"] == "A reply with $(x) and `y`."
+
+
+@pytest.mark.parametrize("command", [("add",), ("answer", LESSON, "p-7f3a91bc")])
+def test_a_file_and_standard_input_together_are_refused(subject, tmp_path, command):
+    pasted = tmp_path / "pasted.txt"
+    pasted.write_text(BLOCK, encoding="utf-8")
+    result = run(subject, "points", *command, "--file", str(pasted), stdin="more")
+    assert result.returncode == 1 and b"not both" in result.stderr
+
+
+@pytest.mark.parametrize("content", [None, b"\xff\xfe\x00"])
+def test_an_unreadable_points_file_is_an_error(subject, tmp_path, content):
+    path = tmp_path / "pasted.txt"
+    if content is not None:
+        path.write_bytes(content)
+    result = run(subject, "points", "add", "--file", str(path))
+    assert result.returncode == 1 and b"Error:" in result.stderr
+
+
+def test_an_open_silent_pipe_does_not_block_a_file(subject, tmp_path):
+    pasted = tmp_path / "pasted.txt"
+    pasted.write_text(BLOCK, encoding="utf-8")
+    process = subprocess.Popen(
+        [sys.executable, str(SCRIPT), "points", "add", "--folder", str(subject),
+         "--file", str(pasted)],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    try:
+        assert process.wait(timeout=30) == 0, process.stderr.read()
+    finally:
+        process.kill()
+        process.stdin.close()
+        process.stdout.close()
+        process.stderr.close()

@@ -875,3 +875,11 @@ def test_shipped_scenarios_have_their_starting_folders():
     for path in SCENARIOS.glob("*.json"):
         start = json.loads(path.read_text(encoding="utf-8")).get("start")
         assert start is None or (runner.FIXTURES / start).is_dir(), path.name
+
+
+def test_a_regular_expression_check(tmp_path):
+    good = [{"path": "note.txt", "matches": [r"al\w+ b"]}]
+    assert play(Scripted(), tmp_path, files=good, judge=[])["status"] == "pass"
+    result = play(Scripted(), tmp_path, files=[{"path": "note.txt", "matches": [r"\d\d"]}],
+                  judge=[])
+    assert result["status"] == "fail" and "match" in result["failures"][0]

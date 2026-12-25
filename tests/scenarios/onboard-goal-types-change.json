@@ -17,6 +17,10 @@
     {
       "question": "Did the tutor ask about any of these: interview rounds or an exam syllabus?",
       "expect": false
+    },
+    {
+      "question": "Did the tutor ask at least one follow-up question about one of these: current role, target role, skills that carry over, or a deadline?",
+      "expect": true
     }
   ],
   "tools": [

@@ -15,9 +15,9 @@ A scenario is `<name>.json` in this folder:
 - `mkdirs`, `readonly` (optional): folders to create, and to make unwritable.
 - `remember` (optional): the folder written to the tutor's config as the root.
 - `unchanged` (optional): paths whose files must be as they were at the start.
-- `files`: `{"path", "exists", "contains", "not_contains", "order"}`, relative
+- `files`: `{"path", "exists", "contains", "not_contains", "order", "matches"}`, relative
   to the working folder. A folder path checks every file in it. `order` lists
-  parts that must appear in that order.
+  parts that must appear in that order; `matches` lists regular expressions.
 - `specialists` (optional): areas that must pass `specialist check`.
 - `judge`: `{"question", "expect"}`, answered by a separate client call.
 
@@ -32,6 +32,7 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -344,7 +345,7 @@ def _inside(path):
 def _check_files(items):
     for item in items:
         _inside(item["path"])
-        unknown = set(item) - {"path", "exists", "contains", "not_contains", "order"}
+        unknown = set(item) - {"path", "exists", "contains", "not_contains", "order", "matches"}
         if unknown:
             raise ValueError("unknown keys in `files`: %s" % sorted(unknown))
 
@@ -429,6 +430,11 @@ def _file_checks(work, items):
             if part in text
         ]
         failures += _order_failure(name, text, item.get("order", []))
+        failures += [
+            "%s does not match %r" % (name, pattern)
+            for pattern in item.get("matches", [])
+            if not re.search(pattern, text)
+        ]
     return failures, found
 
 

@@ -11,6 +11,12 @@ Folder mode only. Check once per session: `python3 "<tutor skill folder>/scripts
 
 If you cannot run it, teach anyway: save Markdown notes, build pages by editing the template (`teaching.md`), and tell the learner plainly, once, at the start: levels and review dates are paused until Python is available. Never create or edit `state.json`, `points.json` or a `state.json` backup by hand.
 
+Without Python:
+
+- New subject: after the yes, write `<root>/<subject>/profile.md` with your file tool, which creates the folders.
+- Session id: `<YYYY-MM-DD>-<n>`, one more than the highest for today in `sessions/`.
+- Due reviews: read `state.json` (never write it). A concept with `level` above 0 and `due` today or earlier is due; offer at most three, and note the answers in the session note.
+
 ## Layout
 
 ```text
@@ -28,6 +34,6 @@ Run `find` from the current folder (or, without Python, look for `state.json` or
 2. Name the subject with lower-case words and hyphens. Show the full path `<root>/<subject>` and wait for a yes. Create nothing before it, not even the root.
 3. The root must exist. If it does not, say so and ask. Then run `init <subject> --root "<root>"`. It remembers the root (`root_remembered: false` means you will ask again next time).
 4. Subject folder exists: change nothing. Offer to continue it, or use another name.
-5. Under the same root, another subject may have the area: copy its `specialists/<area>.md` unchanged instead of generating one (the bar stays the same). Offer to reuse background facts from its `profile.md`, and copy them only after a yes.
+5. Under the same root, another subject may have the area: copy its `specialists/<area>.md` unchanged instead of generating one (the bar stays the same), and run `specialist check` on the copy before using it. Offer to reuse background facts from its `profile.md`, and copy them only after a yes.
 
 **Blocked path** (permission refused, or cannot write): say plainly that nothing was saved, and why. Claude Code and similar clients write only inside the working folder until the learner allows more: they can open the folder they want as the working folder, or allow it (in Claude Code, `/add-dir <path>`), or check the folder's own permissions. Ask for another path. Never say something was saved when it was not, and never use a shell trick to get around the refusal.

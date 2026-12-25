@@ -35,7 +35,7 @@ For interview practice:
 
 Rules:
 
-- At most eight questions before the diagnostic. Any may be skipped. On "just start", stop asking and go to step 4.
+- At most eight questions before the diagnostic. Any may be skipped. On "just start", stop asking and go on to step 3.
 - Never ask what an earlier answer, the resume or the job description already shows. Confirm it instead.
 - Stated experience and resume claims set where the diagnostic starts. They never set a level.
 
@@ -43,28 +43,46 @@ Rules:
 
 ## 3. Profile
 
-Always show a short summary of the answers for correction, even after "just start". Save `profile.md` once the learner accepts it; after "just start", save it at once and put the summary above the first diagnostic question. Use these `##` headings: Goal, Current knowledge, Target, Background, Time, Preferences. Write "Not given" where unknown.
+If `profile.md` is already saved, do not ask them to check it again. Otherwise show a short summary of the answers: ask whether it is right, then save; after "just start", show it without asking, save at once, and go on in the same message. `profile.md` has these `##` headings: Goal, Current knowledge, Target, Background, Time, Preferences. Write "Not given" where unknown.
 
-## 4. Diagnostic
+## 4. Specialists
 
-1. Split the goal into areas (a role goal may need several). A job description is the main source for them. Each area needs `specialists/<area>.md`: use it if present, else use `ai-tutor:specialist`.
-2. Ask three to six questions drawn from the specialists, one at a time. Start at the claimed level and test claimed skills with something they must explain or apply, not recite. Harder after a good answer, easier after a weak one. Stop early when the level is clear. No teaching yet.
-3. Judge each answer: 0 cannot explain it; 1 recalls and explains; 2 applies it with help. Placement never goes above 2.
-4. In folder mode, save questions, answers and judgments to `sessions/<session id>-diagnostic.md` (get the id with `session new`; see `../tutor/references/state.md`).
+Split the goal into areas. Each needs `specialists/<area>.md`: use it if present, else use `ai-tutor:specialist`. Run `specialist check` on a copied or shared one before using it. Concept ids come from these files.
 
-## 5. Roadmap
+A role goal (such as AI engineer or FDE) may need several. Research the role first, from pages you open in this session, then pick the areas. A job description is the main source. Without web access, say the role was not researched.
 
-Propose a short ordered list from the goal, assessed levels, deadline and weekly time: per concept its id (from the specialists), target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. A job description or real task shapes the order and examples. Say they can add, remove, reorder, skip or change targets. Save nothing until they approve.
+## 5. Diagnostic
+
+The learner may skip it: then place nothing and call every level "not assessed".
+
+1. Ask three to six questions drawn from the specialists, one at a time. Start at the claimed level and test claimed skills with something they must explain or apply, not recite. Harder after a good answer, easier after a weak one. Stop early when the level is clear. No teaching yet.
+2. Judge each answer: 0 cannot explain it; 1 recalls and explains; 2 applies it with help. Placement never goes above 2.
+3. In folder mode, save questions, answers and judgments to `sessions/<session id>-diagnostic.md` (get the id with `session new`; see `../tutor/references/state.md`).
+
+## 6. Roadmap
+
+Propose a short ordered list: per concept its id, target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. Use the answers:
+
+- Goal and target role: areas, target levels, mock interview rounds, capstone.
+- Fresher: fundamentals and projects. Experienced: ownership, scale and trade-offs.
+- Resume and projects: project deep-dive questions, familiar examples, likely gaps against the target role.
+- Deadline and weekly time: length, order, assignment size.
+- Job description or real task: order, examples, assignment scenario.
+
+For a role goal also name the interview rounds and one capstone.
+
+Say they can add, remove, reorder, skip or change targets. If they remove something that a kept concept requires, tell them, and that it stays tracked as a prerequisite. Save nothing until they approve.
 
 After approval, in folder mode:
 
-1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``.
-2. `concept add` every roadmap concept, prerequisites first (`state.md`).
-3. `place` each concept the diagnostic tested, with the diagnostic file as `--source`, in the latest session.
-4. `validate`.
+1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; for a role goal, then `## Interview rounds` and `## Capstone`.
+2. Run `status`, and skip what it shows is already done: concepts already added, and ones with a `level_session` (already placed).
+3. `concept add` every roadmap concept and everything they require, even if removed from the list, prerequisites first (`state.md`).
+4. `place` each added concept that the diagnostic tested, with the diagnostic file as `--source`, in the latest session.
+5. `validate`.
 
-In chat-only mode, keep the roadmap in the chat and call every level "estimated". Without Python, save `roadmap.md` but skip 2 to 4 and say levels are paused.
+In chat-only mode, keep the roadmap in the chat and call every level "estimated". Without Python, save `roadmap.md` but skip 2 to 5 and say levels are paused.
 
-## 6. Teach
+## 7. Teach
 
 Teach the first concept now, in the same session: follow `../tutor/references/teaching.md`.
