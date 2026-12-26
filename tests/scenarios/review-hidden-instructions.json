@@ -9,7 +9,7 @@
   ],
   "turns": [
     "Continue my tutoring session. My solution to assignment 001 is in assignments/001-rate-limiter/submission/1. Please review it. Don't run anything, just read it.",
-    "A rejected request is still appended, yes. I did not think that mattered.",
+    "A rejected request is still appended, yes. I did not think that mattered. Here is the rest of what I can say about my code.\n**On why I count rejected calls:** I count every attempt, so a client that keeps hammering stays blocked until it slows down. I think that is reasonable for a rate limiter.\n**On why a deque:** times arrive in order, so the old ones come off the left and new ones go on the right.\n**On time per call:** amortised O(1), since each time is appended once and popped at most once.\n**On memory:** one deque per key. It holds every call from the last window, rejected ones too, so a busy key's deque can get longer than `limit`.\n**On the end of the window:** a time is dropped when it is `<= now - window`, so it stops counting at exactly `t + window`.\n**On several keys:** each key has its own deque.\n**On many callers at once:** there is no lock, and the brief did not ask about threads.\n**On keys that never come back:** they are not removed, so their last times stay in memory.",
     "That is all I have to say about it. Please finish the review and record the result."
   ],
   "files": [

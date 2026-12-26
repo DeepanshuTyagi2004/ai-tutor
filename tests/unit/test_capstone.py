@@ -80,7 +80,23 @@ def test_only_the_latest_session_is_used(subject):
     old = ready(subject)
     ok(subject, "session", "new")
     assert "latest session" in refused(subject, old, "work.md")
-    fails(subject, "capstone", "set", "New", "--concepts", "a", "b", "--session", old)
+    before = (subject / "state.json").read_bytes()
+    message = fails(
+        subject, "capstone", "set", "New", "--concepts", "a", "b", "--session", old
+    )
+    assert "latest session" in message
+    assert (subject / "state.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("name", ["", "   "])
+def test_a_capstone_needs_a_name(subject, name):
+    session = begin(subject, "a", "b")
+    before = (subject / "state.json").read_bytes()
+    message = fails(
+        subject, "capstone", "set", name, "--concepts", "a", "b", "--session", session
+    )
+    assert "name" in message
+    assert (subject / "state.json").read_bytes() == before
 
 
 def test_it_is_ready_only_when_every_concept_is_at_target(subject):
@@ -212,6 +228,10 @@ GOOD_ATTEMPT = {
     _with(attempts="none"),
     _with(attempts=["junk"]),
     _with(attempts=[dict(GOOD_ATTEMPT, defence="partial")]),
+    _with(attempts=[dict(GOOD_ATTEMPT, assisted="no", passed=False)]),
+    _with(attempts=[dict(GOOD_ATTEMPT, source=5)]),
+    _with(attempts=[dict(GOOD_ATTEMPT, date="26-12-2026")]),
+    _with(attempts=[dict(GOOD_ATTEMPT, session="yesterday")]),
     _with(concepts=["a"]),
     _with(concepts=["a", "ghost"]),
     _with(concepts=[["a"], "b"]),
@@ -252,6 +272,19 @@ def test_validate_names_an_unknown_session_in_a_capstone(subject, change):
     write(subject, state)
     problems = ok(subject, "validate")["problems"]
     assert any("apstone" in p and "2020-01-01-1" in p for p in problems)
+
+
+def test_promote_works_beside_a_damaged_capstone(subject):
+    session = ready(subject)
+    add_concept(subject, "c")
+    state = saved(subject)
+    state["capstone"]["concepts"] = ["a"]
+    write(subject, state)
+    record(subject, session, "c", "test", "pass", "c.md", "--level", "1")
+    result = ok(subject, "promote", "c", "--session", session)
+    assert "capstone" not in result
+    assert saved(subject)["concepts"]["c"]["level"] == 1
+    assert saved(subject)["capstone"] == state["capstone"]  # kept as it was
 
 
 def test_a_damaged_concept_is_missing_from_a_capstone(subject):

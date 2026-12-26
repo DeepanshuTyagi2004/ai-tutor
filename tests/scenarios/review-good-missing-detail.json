@@ -9,7 +9,7 @@
   ],
   "turns": [
     "Continue my tutoring session. My solution to assignment 001 is in assignments/001-rate-limiter/submission/1. Please review it. Don't run anything, just read it.",
-    "Each call is O(1) amortised, because every timestamp is appended once and removed at most once. Memory is at most limit timestamps per key, so O(keys x limit).",
+    "I don't know which part you'll ask about, so here is what I can say about my code.\n**On why a deque:** times only come in rising order, so the oldest one is always on the left. I drop it from there and add new ones on the right.\n**On time per call:** amortised O(1). Every accepted time is appended once and popped at most once, though a single call can pop up to `limit` of them.\n**On memory:** at most `limit` times per key, so O(keys x limit) altogether.\n**On the end of the window:** I drop a time when it is `<= now - window`, so a call accepted at `t` stops counting at exactly `t + window`.\n**On rejected calls:** I return False before the append, so they are never stored and can't use up the limit.\n**On several keys:** each key has its own deque, so one key never touches another.\n**On many callers at once:** there is no lock. Two threads on the same key could both see room and both append, which goes over the limit. The brief didn't ask for threads, so I wrote it for one caller at a time.\n**On keys that never come back:** I never delete a key. Its deque, with up to `limit` old times, stays for as long as the limiter does. The brief only limits what one key holds.",
     "That is all I have to say about it. Please finish the review and record the result."
   ],
   "files": [
