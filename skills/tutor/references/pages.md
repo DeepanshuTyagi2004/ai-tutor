@@ -19,39 +19,55 @@ Do the steps in order. Do not write them out in chat.
 - **How much of each:** more for what is new, abstract or went wrong; one quick question for what they already know. An experienced learner starts at the hard part. A wish for short explanations means short sentences and small steps, not fewer details.
 - **Facts:** open a source for what you are not sure of (`teaching.md`, Resources). Label made-up numbers as made up.
 
-## Step 2. Choose one comparison and one real case
+## Step 2. Write the story
 
 - **The comparison** is one everyday scene, with people and objects this learner knows, that lasts the whole lesson.
-- **The real case** is one concrete thing from the subject that runs beside it: one app, one patient, one loaf. It starts simple or broken, and every part changes it.
+- **The real case** is the same event in the subject: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. When the subject has its own place, such as a body or an engine, its case is introduced in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
 
-Match them before you go on: for every main idea, what is it in the comparison? If one has no match, choose a wider scene, not a second one.
+For every main idea, what is it in the comparison? If one has no match, choose a wider scene, not a second one.
+
+Then write the whole lesson as one short story, before any table or page:
+
+1. **The opening**, four to six sentences: who "you" are and what you do; who needs something from you, by name, and what exactly; who or what you must work with to give it, how that works, and why you do it that way; what happens if it goes wrong. Everyone and everything that later questions need is introduced here.
+2. **The events.** One need, followed from the opening until it is met. Each event is joined to the one before by "so" or "but": you did that, *so* this happened; it worked, *but* now this is in the way.
+3. **The ending.** The person from the opening gets what they needed.
+
+An idea that can only be joined by "also", "another time" or "now imagine" gets no question of its own: explain it inside the part it belongs to, or move it to where "so" or "but" fits.
+
+The form meant, not a story to use: "You run a small library. Mina needs one book for tomorrow's exam, and ten thousand books lie in heaps. You put them in order by title, *so* you find hers in a minute. *But* she brings it back with a new one, and the shelf where that belongs is full, *so* ..."
+
+**The cast.** List the place, the people and the objects of the scene, and draw each one once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head, a body and arms that can hold something; a shop has a door, a sign and a counter), so that someone can name it with no text near it. A person or object that changes gets a second drawing: empty and full, sealed and open. Every picture in the lesson is made from this cast.
 
 ## Step 3. Fill in the plan table
 
-One row for each part. Every cell is filled before you write any page. Keep the table, with the list from step 1, as a comment at the top of the lesson.
+One row for each event of the story. Every cell is filled before you write any page. Keep the table, with the list from step 1, as a comment at the top of the lesson.
 
 | Column | What goes in it |
 |---|---|
-| Problem | What the last answer caused or left unsolved, in the scene. Row 1: something that goes wrong in daily life |
+| Problem | "You did (the right answer above), so/but ...": what that caused, in the scene. Row 1: what goes wrong right after the opening |
 | Question | What the people in the scene do about that problem |
 | Right answer | What they do, in the scene's words. It causes the problem in the next row |
 | Real name | The term or terms they get after answering |
 | Real case | What changes in it, with actual values |
-| Picture | What moves or can be tried |
+| Picture | Who and what from the cast is there, what they do, what is different at the end, and which real name goes beside which of them |
 
 Now read only Problem, Question and Right answer, from the top. **They must tell one story that someone who knows nothing of the subject can follow and answer.** Rewrite a row when:
 
 - its problem would make sense without the row above;
 - its question or an option uses a word from the Real name column of this row or a later one;
-- it has a new place, person or example.
-
-The kind of step meant, not a story to use: "Nobody can find a book in the library. What do you do?" (put them in order), then "A new book arrives and its shelf is full. What do you do?", not "Which data structure keeps keys sorted?"
+- it has a place, person, request or example that the opening did not introduce, or jumps to another time or case;
+- someone who has read only the opening and this row could not say who wants what, and why the question comes up now.
 
 The last two rows are different. One shows the whole scene and the finished real case side by side. Then, since every term is known, one question and one task in real terms use all of them.
 
 ## Step 4. Write each part in this order
 
-1. **Problem.** One or two lines in the scene.
+1. **What is going on**, three to five sentences in the scene, enough to answer the question without scrolling up:
+   - what you just did, and what came of it;
+   - what happens now because of that, shown with the actual words, letter or number;
+   - what the person from the opening needs at this moment.
+
+   Part 1 has the whole opening here.
 2. **Question.** Three or four options, all in the scene's words. Wrong ones are mistakes people really make. The right one is not the longest and not always in the same place. Every option has its own feedback, about the thinking behind it.
 3. **What happens in the scene.** The answer, and why it works.
 4. **The same in real terms.** Match piece to piece ("the note is the request"), and give the real name.
@@ -83,7 +99,22 @@ A detail behind a detail can go in a part that opens on request, but it is on th
 
 Most parts have something that moves or can be tried. Anything that happens in steps, repeats, grows, flows or depends on a setting is shown happening, never written as a chain of arrows. Text alone is for parts with nothing to see.
 
-- **From this lesson.** It shows the scene, the real case, or one turning into the other, with their own objects: the real thing, not boxes with labels. One idea in each picture, none for decoration.
+- **It is a small scene from the story**, also when the part explains something technical. It has:
+  1. the place: a floor, a table, a wall, a street;
+  2. the cast on it, large: the main ones fill at least a third of the height;
+  3. the actual words or numbers on the things that carry them: the sentence on the letter, the price on the bill;
+  4. one thing that someone does: writes, hands over, opens, throws away, looks up;
+  5. an end that looks different from the start.
+- **Everything rests on something, at every step.** Build each picture from the back to the front:
+  1. **The place** stands on the floor line and is taller than the people. Who is in a room is drawn inside it, on the same floor.
+  2. **People** stand on the floor or sit at a table. Whoever gives or takes something has an arm stretched out, with the hand at a point you note when you draw them.
+  3. **Things** are placed by that point: the edge of a note is at the hand that holds it. A thing being handed over moves from one hand to the other. A thing put down lies on a table, a shelf or the floor. Mark each with what holds it now, `data-on="<id>"`, and change the mark when it changes hands.
+  4. **Spoken words** are in a bubble close above the speaker, with a short tail that ends just above the head, marked with the speaker in the same way. Written words are on the note itself, at most about six; the rest goes in the line of text.
+
+  Faces and words stay uncovered.
+- **Real names come second.** When the scene has played, each real name appears beside the person or object it belongs to ("the expert: model"), in the same group, so that it moves with them. Code and data stay in the text, or on the thing that carries them.
+- **Amounts are shown as the thing itself** piling up, filling or running out. A graph is for comparing numbers over time or between cases, and stands next to the thing.
+- One idea in each picture, none for decoration.
 - **A line of text** says what is happening at each step.
 - **It starts when it comes into view,** can be played again, and ends in a state that makes the point. With more than three steps: play, pause, a step back and a step forward.
 - **Where a setting has an effect,** they change it and see the result. Say what to try.
@@ -98,10 +129,10 @@ Most parts have something that moves or can be tried. Anything that happens in s
 3. **Open the page and use it**, with a browser tool or the command in `page-build.md`, Check mode. `node --check` does not find a script that stops while the page loads, and then every later picture is empty. Look at the picture of the page once.
 4. Answer these. A "no" is fixed before they see it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
-   - Do the questions and right answers alone, as written on the page, still tell the one story of the table?
+   - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?
    - From this page alone, could they answer the specialist's interview questions for what it covers, with a reason and an example?
    - Is everything on the list from step 1 there, and every special word explained before it is used?
-   - With its text covered, does each picture still show the idea? Does it fill its panel, and does everything glide?
+   - With all text covered, can you name every person and object in each picture and say what happened? At the first, middle and last step, does everything rest on something, is every name beside its owner, and no face or word covered? Does it fill its panel, and does everything glide?
    - Do the lesson and home page look designed: clear space, nothing touching, no part that looks like a plain web page?
 5. Give the link only when the check says `ok`. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
 

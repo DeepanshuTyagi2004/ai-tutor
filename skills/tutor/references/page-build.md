@@ -71,7 +71,7 @@ The bar: it should feel like a well-made book that moves, designed by a person. 
 
 **Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that concept, large, in the accent and tint its lesson has or will have, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards have equal width. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. Then what is due, and links to the glossary.
 
-**Drawings.** Draw in the size it is shown at (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. Draw the real thing, not a labelled box that stands for it.
+**Drawings.** Draw in the size it is shown at (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
 
 **Always.** Text contrast at least 4.5:1. Works at 390px and wide, without sideways scrolling (long code and wide tables scroll inside their own box), and with the keyboard alone, with visible focus. Real buttons. Right and wrong said in words too.
 
@@ -96,6 +96,8 @@ Then it writes `ok` or the list of faults to `document.documentElement.dataset.c
 
 - script errors (listen for `error` from the first line);
 - a picture that is empty, or whose last step changed nothing;
+- a picture with fewer than two drawings of the cast (`<use>`), unless it is marked as a graph;
+- at any step of a picture: a visible person, thing or bubble without `data-on` (people and places are on the floor), one that is more than 6px away from what it names there, or one that covers the head of a person;
 - a control that changed nothing;
 - a task that judged an answer wrongly;
 - a question without exactly one right answer, or an option without feedback;
