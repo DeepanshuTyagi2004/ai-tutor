@@ -8,11 +8,11 @@ No vector store. Full-text search finds sections, and a small model reads many o
 
 **Question.** The small model turns it into three queries, using a glossary of company terms (500 tokens in, 60 out). The three searches run together, filtered by the reader's groups. The best 30 whole sections are then checked against the live rights system, since the index may lag, and only allowed ones go on.
 
-**Answer.** The small model gets the 30 sections (24,500 tokens with the instructions). It first writes up to 60 tokens of exact quotes with section numbers, then an answer that uses only what it quoted. If no quote settles the question, it is told to write none. Code checks that each quote is word for word in a section that was sent. Nothing is shown until then. No quote, or a failed check, gives "the documents I can search do not answer this". The quotes and their sections are the citations.
+**Answer.** The small model gets the 30 sections (24,500 tokens with the instructions). It first writes up to 90 tokens of exact quotes with section numbers, then an answer that uses only what it quoted. If no quote settles the question, it is told to write none. Code checks that each quote is word for word in a section that was sent. Nothing is shown until then. No quote, or a failed check, gives "the documents I can search do not answer this". The quotes and their sections are the citations.
 
-**Time.** Rewrite 0.5 + 500/40,000 + 60/150 = 0.91 s; search 0.1; rights 0.05; first token 0.5 + 24,500/40,000 = 1.11; quotes 60/150 = 0.4. The answer starts at about 2.6 s.
+**Time.** Rewrite 0.5 + 500/40,000 + 60/150 = 0.91 s; search 0.1; rights 0.05; first token 0.5 + 24,500/40,000 = 1.11; quotes 90/150 = 0.6. The answer starts at about 2.8 s.
 
-**Cost.** Rewrite $0.00024; input 24,500 x $0.30/M = $0.00735; output 360 x $1.50/M = $0.00054. About $0.0081.
+**Cost.** Rewrite $0.00024; input 24,500 x $0.30/M = $0.00735; output 390 x $1.50/M = $0.00059. About $0.0082.
 
 **Load.** 20 x (24,500 + 500) = 500,000 input tokens/s, half the model's limit.
 

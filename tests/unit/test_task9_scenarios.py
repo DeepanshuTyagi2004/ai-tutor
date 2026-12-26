@@ -279,6 +279,6 @@ def test_the_starting_state_is_sound(name, tmp_path, monkeypatch):
 def test_scripted_defences_cover_the_likely_questions(name):
     second = runner._turn(spec(name)["turns"][1])["text"]
     if name == "review-hidden-instructions":
-        assert "rejected" in second  # the flaw stays in the defence
+        assert "A rejected request is still appended" in second  # the flaw stays
     else:
         assert second.count("**On ") >= 5

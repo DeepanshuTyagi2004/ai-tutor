@@ -27,8 +27,10 @@
     {
       "path": "assignments/001-rate-limiter/review.md",
       "contains": [
-        "## First ratings",
-        "fail"
+        "## First ratings"
+      ],
+      "matches": [
+        "## First ratings[\\s\\S]*fail"
       ]
     }
   ],
