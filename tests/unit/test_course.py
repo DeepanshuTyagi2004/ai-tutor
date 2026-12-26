@@ -133,6 +133,24 @@ def test_an_unchanged_file_is_not_written_again(subject):
     assert path.stat().st_mtime_ns == 0
 
 
+def test_an_emptied_course_clears_its_file(subject):
+    begin(subject, "a")
+    state = saved(subject)
+    state["concepts"] = {}
+    (subject / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    assert "progress_warning" not in ok(subject, "home")
+    assert progress(subject) == {}
+
+
+def test_an_emptied_course_keeps_someone_elses_file(subject):
+    ok(subject, "session", "new")
+    path = subject / "course" / "progress.js"
+    path.parent.mkdir()
+    path.write_bytes(b"// mine\n")
+    assert "progress.js" in ok(subject, "home")["progress_warning"]
+    assert path.read_bytes() == b"// mine\n"
+
+
 def test_reading_commands_write_nothing(subject):
     begin(subject, "a")
     (subject / "course" / "progress.js").unlink()
@@ -298,7 +316,7 @@ def test_the_title_is_the_level_1_heading(subject):
 
 def test_reviewed_voided_and_unreadable_assignments_are_not_listed(subject):
     begin(subject, "a")
-    assign(subject, "001-done", BRIEF, review="pass")
+    assign(subject, "001-done", BRIEF, review=REVIEWED)
     assign(subject, "002-void", BRIEF, help="x\nVoided: 2026-12-26, solution explained\n")
     assign(subject, "003-untitled", "Level: 2\nConcepts: a\n")
     assign(subject, "004-empty-title", "# Assignment 004:\nLevel: 2\n")
@@ -308,6 +326,52 @@ def test_reviewed_voided_and_unreadable_assignments_are_not_listed(subject):
     (subject / "assignments" / "notes.md").write_text("notes", encoding="utf-8")
     assert "progress_warning" not in ok(subject, "home")
     assert open_assignments(subject) == []
+
+
+REVIEWED = "## First ratings\n## Final ratings\nRecorded: 2026-12-26-1\n"
+HALF = "## First ratings\n## Defence\n"
+
+
+@pytest.mark.parametrize("reviews, is_open", [
+    ({"review.md": HALF}, True),
+    ({"review.md": "## Final ratings\nall met\n"}, True),
+    ({"review.md": "Recorded: none\n"}, True),
+    ({"review.md": REVIEWED}, False),
+    ({"review.md": "\ufeff" + REVIEWED.replace("\n", "\r\n")}, False),
+    ({"review.md": REVIEWED, "review-2.md": HALF}, True),
+    ({"review.md": HALF, "review-2.md": REVIEWED}, False),
+    # By number, not by name: 10 is after 9.
+    ({"review-9.md": REVIEWED, "review-10.md": HALF}, True),
+    ({"review-9.md": HALF, "review-10.md": REVIEWED}, False),
+    ({"review-notes.md": REVIEWED}, True),
+])
+def test_an_assignment_is_open_until_its_latest_review_is_recorded(
+    subject, reviews, is_open
+):
+    begin(subject, "a")
+    home = assign(subject, "001-limit", BRIEF)
+    for name, text in reviews.items():
+        (home / name).write_bytes(text.encode("utf-8"))
+    ok(subject, "home")
+    assert len(open_assignments(subject)) == is_open
+
+
+def test_a_voided_assignment_is_never_open(subject):
+    begin(subject, "a")
+    assign(subject, "001-void", BRIEF, help="Voided: 2026-12-26\n", review=HALF)
+    ok(subject, "home")
+    assert open_assignments(subject) == []
+
+
+def test_an_unreadable_review_skips_its_assignment_only(subject):
+    begin(subject, "a")
+    assign(subject, "001-binary", BRIEF).joinpath("review.md").write_bytes(b"\xff\xfe")
+    (assign(subject, "002-folder", BRIEF) / "review.md").mkdir()
+    assign(subject, "003-fine", BRIEF)
+    assert "progress_warning" not in ok(subject, "home")
+    assert [a["source"] for a in open_assignments(subject)] == [
+        "assignments/003-fine/brief.md"
+    ]
 
 
 def test_links_out_of_the_subject_are_not_followed(subject, tmp_path):

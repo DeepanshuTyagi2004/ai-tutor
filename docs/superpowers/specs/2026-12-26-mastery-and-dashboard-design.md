@@ -36,11 +36,11 @@ Learners can pass concepts one at a time without showing that they can combine t
 
 ## Phase 1: the progress file
 
-The script writes `course/progress.js` after each command that changes `state.json`, and on `home`, once there are concepts. Its first line is a comment that names the script; then `window.PROGRESS = {...};` with ASCII JSON:
+The script writes `course/progress.js` after each command that changes `state.json`, and on `home`, once there are concepts; a file it wrote earlier is brought up to date even with none left. Its first line is a comment that names the script; then `window.PROGRESS = {...};` with ASCII JSON:
 
 - `concepts`: for each id, `name`, `level`, `target`, `due`, `test_ready`, `needs` and `proof`.
 - `needs`: for a concept that is locked, the unmet prerequisites as `{"id", "level"}`, where `level` is 2 or the prerequisite's target if lower. Otherwise empty. Locked means below target, not started, with an unmet prerequisite, the rule `available` uses.
-- `assignments`: the open ones, `{"title", "level", "capstone", "concepts", "source"}`, the title from the `# ` heading, read from the folders in `assignments/` with a `brief.md`, no `review.md` and no `Voided:` line in `help.md`. The `home` command writes the file once a brief is saved. They are never in `state.json`.
+- `assignments`: the open ones, `{"title", "level", "capstone", "concepts", "source"}`, the title from the `# ` heading, read from the folders in `assignments/` with a `brief.md`, no `Voided:` line in `help.md`, and no latest `review*.md` that has both `## Final ratings` and a `Recorded:` line. The `home` command writes the file once a brief is saved. They are never in `state.json`.
 - `proof`: passed records, oldest first, as `{"kind", "level", "assisted", "date", "source"}`. `level` is `null` for kinds without one. A passed due review has the kind `review`. A placement at level 0 is left out.
 
 Rules:
