@@ -67,6 +67,7 @@ The bar: it should feel like a well-made book that moves, designed by a person. 
 - The comparison is recognisable at a glance in every part: a tinted box with the same line drawing, which grows with it.
 - "Add a doubt" is a quiet text button, so it does not compete with the question.
 - The last box is black: what they worked out, and the button to the next lesson.
+- Under it, in small quiet text, the fact-check note (`fact-check.md`), with its links.
 - The copy button floats at the bottom right once there is something to copy, with a border that shows on black and on white.
 
 **Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that concept, large, in the accent and tint its lesson has or will have, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards have equal width. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. Then what is due, and links to the glossary.

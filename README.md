@@ -75,12 +75,12 @@ claude plugin install ai-tutor@ai-tutor --scope project
 Then start Claude Code like this each time:
 
 ```bash
-claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bash,Read,Write,Edit,Glob,Grep,WebFetch,Skill,AskUserQuestion"
+claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Agent,Skill,AskUserQuestion"
 ```
 
-This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed.
+This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed. Keep `Agent` in the list: without it, no second agent can check the facts of your lessons.
 
-Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. From version 0.3 lessons are deeper and are tested in a browser before you get them: twenty-one such setups or first lessons cost about $0.62 to $1.10. The first lesson costs the most, because it also builds the look and the course home.
+Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. From version 0.3 lessons are deeper and are tested in a browser before you get them: twenty-one such setups or first lessons cost about $0.62 to $1.10. All these figures are from before the fact check was added, which costs more: in one trial, about a quarter more tokens over setup and a first lesson. The first lesson costs the most, because it also builds the look and the course home.
 
 ## How it works
 
@@ -89,6 +89,7 @@ Six live setups started this way, each from the first message to a finished firs
 Each concept is taught on an HTML page in your folder, made by the AI for you and your topic. Nothing ready-made ships with the plugin, only the rules the AI follows.
 
 - A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try.
+- Before you get a new lesson, a second AI agent that did not write it checks its main claims, code and answers against web pages. The lesson says when, and against what. If no second agent or web access is there, it says it was not independently checked. This uses more of your AI plan.
 - A course home page lists your lessons and levels, and a glossary keeps every new word.
 - Write a doubt anywhere on the page, press the copy button, and paste the block into the chat. The tutor answers on the page. Reload to see it.
 
@@ -155,7 +156,7 @@ Only the script writes `state.json`. The one exception: after you agree, the tut
 - **What you share goes to your AI provider.** That includes your answers, your code and your resume. The provider's terms apply.
 - A resume is optional. The skills tell the AI not to copy it into the folder unless you ask, and not to save your name or contact details. This is an instruction to the AI, not something the script can enforce. Remove contact details before you share it.
 - The script writes one small file outside your folders, `~/.ai-tutor/config.json`. It holds the path of your root folder.
-- The AI may open web pages to research a role or find sources. A study page is published online only if you say yes. The AI writes the code in your pages. The rules tell it to block the page from loading anything from the internet, but the script does not check this.
+- The AI may open web pages to research a role, find sources or check a lesson's facts. A study page is published online only if you say yes. The AI writes the code in your pages. The rules tell it to block the page from loading anything from the internet, but the script does not check this.
 
 ## Known limits
 
@@ -163,6 +164,7 @@ Only the script writes `state.json`. The one exception: after you agree, the tut
 - It cannot tell whether two sessions are really separate conversations.
 - It cannot tell whether you used help in a test.
 - It cannot tell whether copied work was handed in twice, for example as a copy of a file.
+- The fact check of a lesson can miss mistakes. It opens only a few pages, and it has been tried on one full lesson so far.
 - Generated specialists can contain errors. The check shows that a file is complete, not that it is correct.
 - From level 1, practice and a test are needed for each level, one at a time. One assignment does not carry you up two levels.
 - The rules that shape a conversation are instructions to an AI, which may not follow them. "One question per message", outside the setup questions and level check, has failed in test runs more than once.
