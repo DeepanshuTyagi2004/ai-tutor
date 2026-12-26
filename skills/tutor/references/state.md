@@ -64,7 +64,7 @@ If a command says `state.json` is damaged, tell the learner and ask before resto
 - `review` only for a concept that is due.
 - `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
 - `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0 or you have taught it. Otherwise wait until the learner asks.
-- The script writes `course/progress.js` for the course home, so copy no level, target or date into a page. If the course has pages, update `course/data.js` only for the next step, lessons, glossary, order or groups, once per turn (`page-build.md`, Files). An older course still has levels in `data.js`: the same section says what to do.
-- `progress_warning` in a result: the change is saved, but that file is not. Tell the learner that the home page may show old levels.
+- The script writes `course/progress.js` for the course home, so for a course that loads it, copy no level, target or date into a page. If the course has pages, update `course/data.js` only when something it holds changes (`page-build.md`, Files), once per turn. An older course still has levels in `data.js`: the same section says what to do.
+- `progress_warning` in a result: the change is saved, but `course/progress.js` is not. Tell the learner that the home page may show old levels and dates.
 - A pasted `[AI Tutor points]` block, or a doubt that waited for a test, is answered on the lesson page, whatever skill you are in: Start step 2 of `../SKILL.md`, then `pages.md`.
 - `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.

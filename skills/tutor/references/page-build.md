@@ -16,11 +16,11 @@
 
 - Pages load `progress.js`, `data.js`, `course.js`, then, in a lesson, `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` starts the lesson. Nothing calls a function from a file that loads later.
 - With the first lesson, build all of yours once. After that write only the new lesson and update `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
-- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it, and shows "not assessed" where it, or the concept, is missing. A date is due from that day on, by the learner's local date, not UTC. A page never changes a level.
+- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it, and shows "not assessed" where it, or the concept, is missing. `progress.js` may not exist: home must not fail without it. A date is due from that day on, by the learner's local date, not UTC. A page never changes a level.
 - `data.js` holds the goal, the next step, roadmap groups, what each concept lets them do, the lessons with their minutes, and the glossary; no levels, targets or dates. Home, glossary and the lesson menu are drawn from it.
 - These names stay, so any later session can update them: every concept has `id` (as in `progress.js`) and `name`, and `next` always has `text`, `say` (a sentence to paste in chat) and `href`. If the course's own `course.js` does not show one of them, fix it there.
-- An older course keeps levels in `data.js`. Once `progress.js` exists, at your next change to the course, a level included, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there.
-- A subject folder may already hold an `index.html` you did not make: ask before replacing it.
+- An older course keeps levels in `data.js`. Once `progress.js` exists, the next time you change the course, or a level changes, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
+- Ask before replacing an `index.html` in the subject folder that you did not make.
 
 ## Page behaviour
 
@@ -28,7 +28,7 @@
 - The first answer to a question takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second shows the feedback and is saved with the answer. Later picks take one.
 - "Add a doubt" at every part, from the start. The text box appears when it is pressed.
 - Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one of them fails, the lesson still opens and uses the other.
-- All pages opened from disk share one browser store. So the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
+- Pages opened from disk share one browser store, so the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
 - A Copy button, always in reach, copies what is new since the last copy. When nothing is new, it copies everything again, in case the first copy was lost:
 
 ```text
@@ -40,6 +40,8 @@
    First: <option> (not right, sure). Then: <option> (right).
 [end of points: 2]
 ```
+
+The word after a first answer's right or not right is the confidence chosen (guessing, fairly sure, sure): give it for both, and leave it out for an answer saved without one.
 
 - If copying is blocked, show the text to select.
 - A code task on the page has an editor and tests. Put their code in the text of a blob Web Worker, since the policy blocks `eval` and `new Function`, and stop it after two seconds.
@@ -75,7 +77,7 @@ The bar: a well-made book that moves, designed by a person. These make it look r
 
 **Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that concept, large, in the accent and tint its lesson has or will have, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards have equal width. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. Then what is due, and links to the glossary.
 
-**Drawings.** Draw in the size it is shown at (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
+**Drawings.** Draw at the size shown (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
 
 **Always.** Text contrast at least 4.5:1. Works at 390px and wide, without sideways scrolling (long code and wide tables scroll inside their own box), and with the keyboard alone, with visible focus. Real buttons. Right and wrong said in words too.
 
