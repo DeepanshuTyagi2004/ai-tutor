@@ -1,51 +1,53 @@
 # Course home
 
-The home page, `<subject>/index.html`, drawn by `course/course.js`. `page-build.md` holds its files, look, safety and lesson check.
+`course/course.js` draws `<subject>/index.html`. See `page-build.md` for files, look and safety.
 
 ## Levels and dates
 
-- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it, and shows "not assessed" where it, or the concept, is missing. `progress.js` may not exist: home must not fail without it.
+- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it. The file, or a concept in it, may be missing: home shows "not assessed" and must not fail.
 
 ## Look
 
-Say levels in words: no percentage, points or streak. The home has one accent for the course.
+Say levels in words: no percentage, points or streak. The home, drawings included, has one accent: the first lesson's, kept as `accent` in `data.js`.
 
-**Header,** black: the course name, the goal, a bar with one segment for each of Y concepts, filled for the X at target, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and beside it a quiet button that copies `next.say`. Y is every concept in the groups except Set aside. No bar when Y is 0.
+**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and a quiet button that copies `next.say`. Y is every concept in the groups except Set aside. On the black header the main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
 
-**Due strip,** right under the header, inverted or in the accent so that it stands out: the names of the three due longest, then "and N more", and a button that copies "Give me my due reviews". It covers everything in `PROGRESS`, also what no group lists, and so does N in the header. Due means a `level` above 0 and `due` today or earlier by the learner's own date, never UTC. Nothing due: no strip.
+**Due strip,** right under the header, in the accent: the names of the three due longest, with more than three due "and M more", and a button that copies "Give me my due reviews". It, and N in the header, cover all of `PROGRESS`, also what no group lists. Due means a `level` above 0 and `due` today or earlier by the learner's own date, never UTC. Nothing due: no strip.
 
-**Cards.** Every concept of the roadmap, in named groups, also one without a lesson yet, marked "Later". A card has its title, one line on what they will be able to do, and its state, the first that applies:
+**Cards.** Every roadmap concept, in named groups. Without a lesson, unless mastered or set aside, it says "No lesson yet" in quiet text. A card has its title, one line on what they will be able to do, and its state, the first that applies:
 
-- **Set aside** (in the group of that name): quiet text, no pips.
+- **Set aside** (in the group named exactly `Set aside`): quiet text, no pips.
 - **Not assessed** (`PROGRESS` lacks it): says so.
-- **Mastered** (`level` at or above `target`): solid accent border, tick, "At target".
-- **Locked** (`needs` not empty): dashed border, "Needs: <name> level <n>" for each, with the names from `PROGRESS`.
-- **In progress or ready** (the rest): solid border, four pips filled to `level` with `target` marked, and in words, "Level 2, target 3".
+- **Mastered** (`level` at or above `target`): solid accent border, tick, "At target", no pips.
+- **Locked** (`needs` not empty): dashed border, "Needs: <name> level <n>" for each, naming each from `PROGRESS`, else `COURSE`, else its id.
+- **In progress or ready** (the rest): solid border, four pips filled to `level`, a ring on the `target` pip, and in words, "Level 2, target 3".
 
 Any card that is due also has an accent pill, "Due".
 
-**Proof.** A button on the card, or a click anywhere else on it, opens a short list: the lesson, then each entry of `proof` in words with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). No entries: "Nothing recorded yet." The title links straight to the lesson, if there is one.
+**Proof.** A card with a lesson or `proof` entries has a button. It, or a click on the card anywhere but the title, a link in the list or selected text, opens a list: the lesson, then each entry of `proof`, every one a pass, with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). In words by `kind`: recall, exercise, assignment, defence, test ("Level 2 test"), diagnostic ("Placed at level 2"), review ("Review passed"). `level` may be null: then name none. A lesson and no entries: "Nothing recorded yet." The title links straight to the lesson, if there is one.
 
-**Drawings.** Only a card whose lesson exists has one, as drawing costs the learner's plan: a line drawing made for that concept, large, in its lesson's accent and tint, in a panel across the top of the card.
+**Drawings.** Only a card whose lesson exists has one, as drawing costs the learner's plan: that lesson's `drawing`, large, in a panel across the top of the card.
 
-**Layout.** Cards have equal width and fill the row. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. A link to the glossary at the end.
+**Layout.** At most three columns, chosen for each group so that rows are as full as the count allows (four cards: two and two). Cards in a group have equal width, also in a shorter last row. At least 3rem above every group heading. Link the glossary at the end.
+
+**Glossary.** `glossary.html` is a plain list of terms and meanings, drawn by `course.js`.
 
 If copying is blocked, show the text, selected.
 
 ## Check mode
 
-With `#check`, the home draws itself as it is, then with the first concept that is not set aside put in memory in each state (at target, in progress, locked, due, not in `PROGRESS`), then with nothing due. It writes `ok` or the faults to `document.documentElement.dataset.check`. Faults are:
+With `#check`, the home draws itself as it is, then puts its first concept not set aside, in memory, in each state (at target, in progress, locked, due, not in `PROGRESS`), then with nothing due. It replaces the clipboard meanwhile and redraws the real page afterwards. It writes `ok` or the faults to `document.documentElement.dataset.check`. Faults are:
 
 - a script error;
 - a state without its words;
 - a strip when nothing is due, or none when something is;
-- a card that does not open by click and by keyboard;
+- a card with a button that does not open by click, or by focusing the button and activating it;
 - a copy button that yields other text;
 - sideways scrolling with `<body>` 390px wide.
 
-Run it in the lesson check's command, on `file://<subject>/index.html#check`, only when `course.js`, `style.css` or `index.html` changed.
+Only when `course.js`, `style.css` or `index.html` changed, run it on `file://<subject>/index.html#check` in the lesson check's command, and make the second screenshot the home without `#check`.
 
 ## Older courses and files
 
-- An older course keeps levels in `data.js`. Once `progress.js` exists, the next time you change the course, or a level changes, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
+- An older course keeps levels in `data.js`. Once `progress.js` exists, at your next change to the course or a level, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
 - Ask before replacing an `index.html` in the subject folder that you did not make.

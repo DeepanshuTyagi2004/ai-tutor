@@ -45,7 +45,9 @@ def test_setup_and_a_lesson_read_no_more_than_before():
 
 def test_a_later_lesson_reads_less():
     words = words_in(
-        name for name in READ_FOR_SETUP_AND_LESSON if name not in FIRST_LESSON_ONLY
+        [n for n in READ_FOR_SETUP_AND_LESSON if n not in FIRST_LESSON_ONLY]
+        # Read after a finished lesson, before the next one.
+        + ["tutor/references/plan-changes.md"]
     )
     total = sum(words.values())
     assert total < LATER_LESSON_WORDS, "%d words: %s" % (total, words)

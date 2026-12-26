@@ -1,6 +1,6 @@
 # Course pages: making a lesson
 
-Design and write the pages yourself, for this learner and topic. This file is the method; `page-build.md` holds files, look and technical rules. Copy no content from either.
+Design and write the pages yourself, for this learner and topic: method here, files, look and code in `page-build.md`. Copy no content from either.
 
 Teach a new concept on a page: say in one line what is coming, build it, give the link. Chat is for doubts, hints, practice, tests and feedback. Teach in chat if they ask or there are no files: the same method, one question per message. In chat-only mode with artifacts, a lesson may be one self-contained artifact. An artifact uploads the page: ask once before the first one.
 
@@ -11,7 +11,7 @@ Teach a new concept on a page: say in one line what is coming, build it, give th
 | Answer points pasted from a page | `page-replies.md`; `page-build.md` too if you change a script |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
 
-Do the steps in order, without writing them out in chat.
+Do the steps in order; do not write them out in chat.
 
 ## Step 1. Decide what the lesson covers
 
@@ -25,7 +25,7 @@ Do the steps in order, without writing them out in chat.
 - **The comparison** is one everyday scene, with people and objects this learner knows, that lasts the whole lesson.
 - **The real case** is the same event in the subject, and says who each person is there ("you are the one typing; Mina is the user who sent the request"). A name in code or on a screen, such as a login, belongs to someone already introduced: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. When the subject has its own place, such as a body or an engine, its case is introduced in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
 
-Every main idea needs a match in the comparison. If one has none, choose a wider scene, not a second one.
+Every main idea needs a match in the comparison; if one has none, widen the scene, never add a second.
 
 Then write the whole lesson as one short story, before any table or page:
 
@@ -35,11 +35,11 @@ Then write the whole lesson as one short story, before any table or page:
    - whoever or whatever you must work with: what they are to you, where they are, what they can and cannot do, and why you do not do it yourself;
    - what happens if it goes wrong.
 
-   Everyone and everything that later questions need is introduced here. Each person keeps one name, one job and one place; when someone moves, the text says so. No two people are described by the same place: one is behind the counter, the other in front of it.
+   Everyone and everything that later questions need is introduced here. Each person keeps one name, job and place; say when someone moves. No two people are described by the same place: one is behind the counter, the other in front of it.
 2. **The events.** One need, followed from the opening until it is met. Each event is joined to the one before by "so" or "but": you did that, *so* this happened; it worked, *but* now this is in the way.
 3. **The ending.** The person from the opening gets what they needed.
 
-An idea joined only by "also", "another time" or "now imagine" gets no question of its own: explain it inside its part, or move it to where "so" or "but" fits.
+An idea joined only by "also", "another time" or "now imagine" gets no own question: explain it inside its part, or move it to where "so" or "but" fits.
 
 The form meant, not a story to use: "You run a small library. Mina needs one book for tomorrow's exam, and ten thousand books lie in heaps. You put them in order by title, *so* you find hers in a minute. *But* she brings it back with a new one, and the shelf where that belongs is full, *so* ..."
 
@@ -47,7 +47,7 @@ The form meant, not a story to use: "You run a small library. Mina needs one boo
 
 ## Step 3. Fill in the plan table
 
-One row for each event of the story. Fill all six columns before writing any page. Keep the table and the step 1 list as a comment at the top of the lesson.
+One row for each event of the story. Fill all six columns before writing any page. Keep it and the step 1 list in a comment at the lesson's top.
 
 | Column | What goes in it |
 |---|---|
@@ -84,7 +84,7 @@ The last two rows are different. One shows the whole scene and the finished real
 6. **Picture or lab.** See step 5. It may come earlier when it explains better.
 7. **What this causes.** One line that leads to the next part.
 
-Questions, pictures and code keep the same names, numbers and objects. A second example, showing an idea is wider, comes only after the first is understood.
+Questions, pictures and code keep the same names, numbers and objects. A second example, to widen an idea, comes only after the first is understood.
 
 Where the comparison stops being true, say so, and go on with the real thing.
 
@@ -136,8 +136,8 @@ Each part with a question has its own picture or lab, from its table row. Show a
 Every step resends the whole conversation, so keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
-2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if its files changed (`course-home.md`), opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty. In the same step, start the fact checker (`fact-check.md`).
-3. **Look** at the two screenshots it made, together, once, and read the checker's report.
+2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if its files changed (`course-home.md`), opened and used in a browser. A syntax check alone misses a script that stops while the page loads, leaving every later picture empty. In the same step, start the fact checker (`fact-check.md`).
+3. **Look** once at its two screenshots together (one of a changed home), and read the checker's report.
 4. Answer these. **Fix** every "no", every fault and every finding in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
    - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?

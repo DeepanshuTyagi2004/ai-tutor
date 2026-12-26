@@ -73,7 +73,7 @@ Black, white, grey and one course accent. No shadows, no gradients.
 
 Due is an accent pill added to any card. N in the header counts everything due, also what no group lists, the same as the strip. A concept at level 0 is never due.
 
-- **Opening a card** shows its proof: the lesson, passed assignment reviews, level tests and reviews with dates, each linked to its file. The title stays a direct link to the lesson. Nothing recorded: it says so.
+- **Opening a card** shows its proof: the lesson, passed assignment reviews, level tests and reviews with dates, each linked to its file. The title stays a direct link to the lesson. A lesson with nothing recorded says so; a card with neither has nothing to open.
 - Copy buttons show the text to select when copying is blocked.
 - Check mode covers the home page too.
 

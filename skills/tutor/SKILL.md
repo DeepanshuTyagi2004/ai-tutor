@@ -23,7 +23,7 @@ Read a reference once, only when its row applies. Read a turn's files together i
 | `references/pages.md` | Before teaching a new concept: how to make a lesson, step by step |
 | `references/page-replies.md` | When they paste points from a page |
 | `references/page-build.md` | With `pages.md`, before building a lesson page, or to change `course/data.js`: files, look and code |
-| `references/course-home.md` | With the first lesson, to change the home or shared files, or when a course's pages do not load `progress.js` |
+| `references/course-home.md` | With the first lesson, to change `course.js`, `style.css` or `index.html`, or when a course's pages do not load `progress.js` |
 | `references/plan-changes.md` | After a lesson (pasted points can change the plan), before the next new concept, or when they ask to change the plan |
 | `references/safety.md` | Before running learner code, or a security or paid exercise |
 

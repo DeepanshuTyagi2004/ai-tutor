@@ -1,6 +1,6 @@
 # Course pages: files, look and code
 
-`pages.md` says how to teach and make a lesson. Build it your way, keeping what is said here.
+Build your way, keeping what is said here.
 
 ## Files
 
@@ -15,9 +15,9 @@
 ```
 
 - Pages load `progress.js`, `data.js`, `course.js`, then, in a lesson, `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` starts the lesson. Nothing calls a function from a file that loads later.
-- With the first lesson, build all of yours once. After that write only the new lesson and update `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
-- `data.js` holds the goal, the next step, roadmap groups, what each concept lets them do, the lessons with their minutes, and the glossary; no levels, targets or dates. A page never changes a level. Home, glossary and the lesson menu are drawn from it.
-- These names stay, so any later session can update them: every concept has `id` (as in `progress.js`) and `name`, and `next` always has `text`, `say` (a sentence to paste in chat) and `href`. If the course's own `course.js` does not show one of them, fix it there.
+- With the first lesson, build all of yours once; after that only the new lesson and `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
+- `data.js` sets `window.COURSE = {id, title, goal, accent, next: {text, say, href}, groups: [{name, concepts: [{id, name, can}]}], lessons: [{concept, name, href, minutes, drawing}], glossary: [{term, meaning}]}`, with no levels, targets or dates. `can` is what the concept lets them do. A page never changes a level. Home, glossary and the lesson menu are drawn from it.
+- These names stay, so any later session can update them: a concept's `id` is as in `progress.js`, a lesson's `concept` is that id, and `say` is a sentence to paste in chat. If the course's own `course.js` does not show one of them, fix it there.
 
 ## Page behaviour
 
@@ -45,9 +45,9 @@ The word after a first answer's right or not right is the confidence chosen (gue
 
 ## Look
 
-The bar: a well-made book that moves, designed by a person. These make it look right; keep them the same through a course.
+The bar: a well-made book that moves, designed by a person. Keep these the same through a course.
 
-**Colour.** Everything is black, white and grey, except one accent for each lesson. The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
+**Colour.** Everything is black, white and grey, except one accent for each lesson; the home has its own (`course-home.md`). The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
 
 | | Light | Dark |
 |---|---|---|
@@ -72,7 +72,7 @@ The bar: a well-made book that moves, designed by a person. These make it look r
 - Under it, in small quiet text, the fact-check note (`fact-check.md`), with its links.
 - The copy button floats at the bottom right once there is something to copy, with a border that shows on black and on white.
 
-**Drawings.** Draw at the size shown (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
+**Drawings.** Draw at the size shown (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. A lesson's `drawing` is SVG markup for its concept's card, in the home's accent, its `viewBox` about as wide as the card (360 to 480). Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
 
 **Always.** Text contrast at least 4.5:1. Works at 390px and wide, without sideways scrolling (long code and wide tables scroll inside their own box), and with the keyboard alone, with visible focus. Real buttons. Right and wrong said in words too.
 
@@ -93,7 +93,7 @@ Build this into `course.js` once. With `#check` at the end of the address, the p
 - shows the whole lesson, picks every option of every question, giving a confidence when asked, moves every slider to both ends, presses every button in a picture or task;
 - runs every picture to its last step, and each code task with a right and a wrong answer.
 
-Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, so that one screenshot holds them all. Faults are:
+Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, for one screenshot. Lesson faults (the home's: `course-home.md`):
 
 - script errors (listen for `error` from the first line);
 - a first part without a still picture of the cast above its question, or where a person in it, "you" too, has no job beside the name;

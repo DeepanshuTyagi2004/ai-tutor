@@ -7,8 +7,8 @@ HOME = Path(__file__).resolve().parents[2] / "skills/tutor/references/course-hom
 def test_the_home_rules_name_every_state():
     text = HOME.read_text(encoding="utf-8")
     wanted = (
-        "At target", "Needs:", "Set aside", "Not assessed", "needs", "proof",
-        "next.say", "Give me my due reviews", "own date",
+        "At target", "Needs:", "Set aside", "Not assessed", "**Locked**", "**Proof.**",
+        "next.say", "Give me my due reviews", "own date", "No lesson yet",
     )
     missing = [word for word in wanted if word not in text]
     assert not missing, missing
