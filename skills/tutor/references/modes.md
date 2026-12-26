@@ -37,7 +37,7 @@ Without Python:
 
 ```text
 <root>/<subject>/ profile.md roadmap.md resources.md state.json
-  index.html glossary.html course/   (the pages, `pages.md`)
+  index.html glossary.html course/   (the pages, `page-build.md`)
   specialists/<area>.md  sessions/  lessons/<nnn>-<name>/  assignments/  tests/<nnn>-<name>/  interviews/
 ```
 
