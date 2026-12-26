@@ -4,7 +4,7 @@ One optional task from their goal that no single concept can do alone. It change
 
 ## Waiting results
 
-When the output names this file, first look in `assignments/` for a review with `Recorded: waiting`. Record it (below) without grading again, change that line to `Recorded: <session id>`, and tell them.
+If `## Capstone` in `roadmap.md` has a `Waiting` line and the output names this file, first record the review it names (below) without grading again. Change its `Recorded: waiting` to `Recorded: <session id>`, remove the `Waiting` line and tell them.
 
 ## Offer it
 
@@ -18,7 +18,7 @@ The output of `status` or `promote` names this file when the capstone is ready a
 T capstone set "<name>" --concepts <concept> <concept> --session 2026-12-26-1 --folder "<subject>"
 ```
 
-A named concept that is set aside or dropped stays missing. While there is no attempt, replace the capstone after a yes: run the command again, update `## Capstone` and remove an old `Offered` or `Declined` line. After an attempt it cannot be replaced, so tell them.
+A named concept that is set aside or dropped stays missing. While there is no attempt, replace the capstone after a yes: run the command again, update `## Capstone` and remove any old `Offered`, `Declined` or `Waiting` line. After an attempt it cannot be replaced, so tell them.
 
 In a course with pages whose `course.js` draws no capstone card, add one (`course-home.md`).
 
@@ -52,7 +52,7 @@ Put the two real results in, this attempt's review file, and `--assisted` for an
 If the script refuses:
 
 - A mistake in the command: correct it and run it again.
-- Not ready any more (a review failed or a target rose since the brief): keep the final ratings, write `Recorded: waiting` and tell them what is missing.
+- Not ready any more (a review failed or a target rose since the brief): keep the final ratings, write `Recorded: waiting`, add `- Waiting <YYYY-MM-DD>: <review file>` under `## Capstone` in `roadmap.md` and tell them what is missing.
 - Already passed: say so and write `Recorded: none`, as for a voided attempt.
 
 A `## Correction` that makes both results `pass`: run `capstone record` once more with the same file and the same `--assisted` status, never `evidence add`, even though the file is already under `attempts`. Then treat it as any pass.

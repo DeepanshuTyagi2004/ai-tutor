@@ -16,7 +16,12 @@ DEFAULT_TARGET = 3
 BRIEF_LEVELS = (2, 3, 4)  # levels an assignment brief can be set at
 TEST_LEVELS = (1, 2, 3, 4)
 UNSTATED_BRIEF_LEVEL = 2  # for assignments recorded without a level
-CAPSTONE_RULES = "references/capstone.md"  # named in the output when needed
+# Named in the output when needed. The condition keeps an agent from reading the
+# file again only to learn that the capstone was already offered.
+CAPSTONE_RULES = (
+    "references/capstone.md, unless ## Capstone in roadmap.md has an Offered or "
+    "Declined line and no Waiting line"
+)
 INTERVALS = (2, 7, 21, 60)  # days until the next review, by review step
 
 KINDS = ("recall", "exercise", "assignment", "defence", "test")  # not "diagnostic"

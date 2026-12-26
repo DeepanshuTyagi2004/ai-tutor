@@ -6,7 +6,10 @@ from test_promotion import fails, ok, subject  # noqa: F401  (subject is a fixtu
 
 from ai_tutor import course
 
-READ = "references/capstone.md"
+READ = (
+    "references/capstone.md, unless ## Capstone in roadmap.md has an Offered or "
+    "Declined line and no Waiting line"
+)
 
 
 def set_capstone(folder, session, *ids, name="Shop"):
