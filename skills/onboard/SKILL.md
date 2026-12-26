@@ -77,14 +77,16 @@ Propose a short ordered list: per concept its id, target level (default 3) and a
 - Deadline and weekly time: length, order, assignment size.
 - Job description or real task: order, examples, assignment scenario.
 
-For a role goal also name the interview rounds and one capstone. Name any area that has no specialist yet, and say in plain words that it comes later, when they reach it.
+For a role goal also name the interview rounds and one capstone that joins two or more numbered concepts. Name any area that has no specialist yet, and say in plain words that it comes later, when they reach it.
+
+With no job description and no syllabus, the roadmap message also says `Assumed: <role, level and scope this plan is for>` and `Left out: <what someone could expect here, and why not>`, then that they may ask for a scope check (`../tutor/references/scope-check.md`, read only then).
 
 Say that from here a level rises only by a passed level test, and that they can add, remove, reorder, skip or change targets. If they remove something that a kept concept requires, tell them, and that it stays tracked as a prerequisite. Save nothing until they approve.
 
 After approval, in folder mode:
 
-1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas` (any further area a specialist named included), `## Interview rounds` and `## Capstone`.
-2. Run `session new`, unless this conversation has a session, then one `roadmap apply` (`state.md`), with `--place <concept>=<level> ...` and `--source` the diagnostic file if tested. It adds prerequisites too, even ones removed from the list, and any tested concept the list leaves out, and validates.
+1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas` (any further area a specialist named included), `## Interview rounds`, `## Capstone` (its name and the concepts it joins) and `## Scope` (the approved `Assumed:` and `Left out:` lines).
+2. Run `session new`, unless this conversation has a session, then one `roadmap apply` (`state.md`), with `--place <concept>=<level> ...` and `--source` the diagnostic file if tested. It adds prerequisites too, even ones removed from the list, and any tested concept the list leaves out, and validates. With a `## Capstone`, then run `capstone set "<name>" --concepts <id> <id> --session <id> --folder "<subject>"`, the name in only letters, digits, spaces and hyphens.
 
 In chat-only mode, keep the roadmap in the chat and call every judged level "estimated". Without Python, save `roadmap.md` but skip step 2 and say levels are paused.
 

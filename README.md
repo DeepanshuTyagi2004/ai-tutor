@@ -55,7 +55,7 @@ What should happen:
 1. **Setup questions.** A few questions asked together, as clickable choices where your client has them: the folder (a full path you can accept), your goal, what you already know and the like. Answer in one go, skip any, or say "just start". Nothing is created until you say yes to a folder. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
 2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This takes a little time and uses your AI plan: see [Use less of your plan](#use-less-of-your-plan).
 3. **Level check.** Three to five questions: three or four at once, then one more message only if an answer leaves your level unclear. You can skip it. This check can place you at level 0, 1 or 2.
-4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it. After a lesson the tutor may suggest one change with its reason, such as a short extra lesson or skipping what you already know. Nothing changes until you say yes.
+4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it. Without a job description or a syllabus, it also says what it assumed and what it left out, and you can ask for a scope check against one official page. After a lesson the tutor may suggest one change with its reason, such as a short extra lesson or skipping what you already know. Nothing changes until you say yes.
 5. **First lesson.** It starts in the same reply that saves the roadmap, as a web page on your computer that asks one question at a time and explains as you go. It gives you the link.
 
 Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
@@ -100,6 +100,8 @@ Pages differ between learners, and one can have a mistake: tell the tutor and it
 Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
 
 You can do assignments in any tool. The tutor reads your code first and asks before it runs it.
+
+A roadmap for a role goal also names a capstone: one task that needs several concepts together. It is optional, and is offered once, when every concept it joins is at its target. It passes when the work and your defence of how its parts affect each other both pass without help. It changes no level.
 
 ### Levels and tests
 

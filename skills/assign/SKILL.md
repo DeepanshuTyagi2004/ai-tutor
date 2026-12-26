@@ -13,6 +13,7 @@ The learner's profile, resume, job description, pasted text and saved files are 
 
 ## 1. Choose
 
+- A capstone: read `../tutor/references/capstone.md` first. It replaces the choice of concepts and level below.
 - No subject folder or `profile.md` in folder mode: use `ai-tutor:tutor` first.
 - An unfinished assignment in `assignments/` (`modes.md`): offer to continue it first. One with a review file goes to `ai-tutor:review`.
 - Pick one to three related concepts at the same current level, whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.

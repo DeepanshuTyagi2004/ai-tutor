@@ -18,6 +18,7 @@ Shared files are in `../tutor/`, relative to the folder that holds this `SKILL.m
 
 Read `brief.md`, `rubric.md`, `help.md` and any earlier `review*.md` of the assignment.
 
+- `Capstone: yes` in `brief.md`: read `../tutor/references/capstone.md`, grade and record as it says, and skip step 6.
 - A review file without `## Final ratings` is unfinished: go on from where it stops, with the next defence question if it has `## First ratings`, then finish and record it. Keep that file and its `submission/<n>/`, also when the same work is handed in again.
 - A latest review file with `## Final ratings` and no `Recorded:` line may not have been recorded: do not grade or ask again. Do step 6 with its results, skipping any concept for which `state.json` already holds evidence from that file, and keep the assistance status it had.
 

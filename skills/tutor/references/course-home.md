@@ -4,7 +4,7 @@
 
 ## Levels and dates
 
-- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it. The file, or a concept in it, may be missing: home shows "Not assessed" and must not fail.
+- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}, capstone: {name, concepts, ready, passed, missing}}`. Home takes levels, targets and due dates from it. The file, or a concept in it, may be missing: home shows "Not assessed" and must not fail.
 
 ## Look
 
@@ -23,6 +23,8 @@ Say levels in words: no percentage, points or streak. The home, drawings include
 - **In progress or ready** (the rest): solid border, four pips filled to `level`, a ring on the `target` pip, and in words, "Level 2, target 3".
 
 Any card that is due also has an accent pill, "Due".
+
+**Capstone.** When `PROGRESS.capstone` exists, one wide card after the groups: its name, the concepts it joins, and "Passed", "Ready" or "Needs: <names>" (those in `missing`). It is not in Y.
 
 **Proof.** A card with a lesson or `proof` entries has a button. The button always opens a list; so does a click elsewhere on the card body, but not on the title or a link in the list, or while text is selected. The list has all its lessons, then each entry of `proof`, every one a pass, with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). In words: "Level <n> <kind>" ("Level 2 test"), without the level when `level` is null, for recall, exercise, assignment, defence and test; diagnostic is "Placed at level 2", review "Review passed". A lesson and no entries: "Nothing recorded yet." The title links straight to the first lesson, if there is one.
 
