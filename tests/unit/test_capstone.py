@@ -159,6 +159,26 @@ def test_a_source_passes_once(subject):
     assert "review.md" in refused(subject, session, "review.md")
 
 
+@pytest.mark.parametrize("first, again, wanted", [
+    (("--assisted",), (), "with --assisted"),
+    ((), ("--assisted",), "without --assisted"),
+])
+def test_a_source_keeps_its_assisted_status(subject, first, again, wanted):
+    session = ready(subject)
+    attempt(subject, session, "review.md", "fail", "fail", *first)
+    assert wanted in refused(subject, session, "review.md", *again)
+    attempt(subject, session, "review.md", "fail", "fail", *first)
+
+
+def test_validate_names_a_missing_capstone_source(subject):
+    session = ready(subject)
+    attempt(subject, session, "first.md", "fail", "fail")
+    assert ok(subject, "validate")["valid"] is True
+    (subject / "first.md").unlink()
+    problems = ok(subject, "validate")["problems"]
+    assert any("Capstone attempt 1" in p and "first.md" in p for p in problems)
+
+
 def test_a_passed_capstone_takes_no_new_attempt(subject):
     session = ready(subject)
     attempt(subject, session, "first.md")

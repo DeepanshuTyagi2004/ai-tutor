@@ -648,6 +648,14 @@ def record_capstone(
             "The capstone already passed, from %s. It takes no new attempt."
             % passed["source"]
         )
+    for earlier in state["capstone"]["attempts"]:
+        if earlier["source"] == source and earlier["assisted"] != bool(assisted):
+            flag = "with" if earlier["assisted"] else "without"
+            raise TutorError(
+                "%s is already recorded %s --assisted, and a source keeps that. "
+                "Run this again %s --assisted, or save new work to a new review "
+                "file." % (source, flag, flag)
+            )
     if found["missing"]:
         raise TutorError(
             "The capstone is not ready. Bring these concepts to their target "

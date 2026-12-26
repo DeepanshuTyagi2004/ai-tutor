@@ -91,7 +91,7 @@ Due is an accent pill added to any card. N in the header counts everything due, 
 
 - An attempt passes when integration and defence both pass and it is unassisted. The script works that out.
 - It can be recorded only when every named concept is at its target.
-- One pass per source. It may be set again until there is an attempt.
+- One pass per source, and a source keeps its assisted status. It may be set again until there is an attempt.
 - It changes no level, blocks nothing and is offered once, when it becomes ready.
 - The brief needs a requirement that no single concept can satisfy; the defence asks how the parts affect each other.
 - `status` and `progress.js` say whether it is ready, passed, and what is missing.

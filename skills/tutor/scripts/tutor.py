@@ -173,17 +173,23 @@ def misconception(args):
 
 
 def _problems(folder, state):
-    """Problems in the state, and in the sources its evidence names."""
+    """Problems in the state, and in the sources its records name."""
     problems = rules.validate(state)
-    for position, record in enumerate(state["evidence"]):
+    named = [
+        (rules.evidence_name(position, record), record)
+        for position, record in enumerate(state["evidence"])
+    ]
+    capstone = state.get("capstone")
+    attempts = capstone.get("attempts") if isinstance(capstone, dict) else None
+    if isinstance(attempts, list):
+        named += [("Capstone attempt %d" % n, a) for n, a in enumerate(attempts, 1)]
+    for name, record in named:
         source = record.get("source") if isinstance(record, dict) else None
         if isinstance(source, str) and source.strip():
             try:
                 store.check_source(folder, source)
             except store.TutorError as error:
-                problems.append(
-                    "%s: %s" % (rules.evidence_name(position, record), error)
-                )
+                problems.append("%s: %s" % (name, error))
     return problems
 
 
