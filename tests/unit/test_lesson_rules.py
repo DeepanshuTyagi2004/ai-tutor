@@ -9,10 +9,15 @@ def rules(name):
 
 
 def test_the_checker_reports_gaps_within_its_limits():
-    text = rules("fact-check.md")
+    text = rules("fact-check.md") + rules("fact-checker.md")
     wanted = ("Covers:", "Gaps:", "at most three", "3 pages, 2 searches")
     assert not [words for words in wanted if words not in text]
     assert "6 pages, 6 searches" not in text
+
+
+def test_the_checker_file_stays_small():
+    words = len(rules("fact-checker.md").split())
+    assert words <= 650, words
 
 
 def test_lessons_have_the_new_parts():

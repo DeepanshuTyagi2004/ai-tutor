@@ -12,6 +12,8 @@ READ_FOR_SETUP_AND_LESSON = (
     "tutor/references/pages.md", "tutor/references/page-build.md",
     "tutor/references/fact-check.md", "tutor/references/course-home.md",
 )
+# fact-checker.md is not listed: the checker reads it in its own short
+# conversation. no-checker.md is read only where there is no checker.
 MOST_WORDS = 14236  # version 0.3.5; every word is paid for at every later step
 # Read for setup or the first lesson, not again for a later one.
 FIRST_LESSON_ONLY = (
