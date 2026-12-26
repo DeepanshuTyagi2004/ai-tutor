@@ -23,7 +23,7 @@ Change nothing without a clear yes. Then save it in `roadmap.md`, with any new `
 - Order: move the numbered lines.
 - A concept that is not in the course yet: if no specialist lists it, add it there first (`ai-tutor:specialist`). Then add its numbered line and run `roadmap apply` (`state.md`), or it is never offered.
 - Target: change the line, and run `concept set-target` (`state.md`).
-- Skip, postpone or drop: move the line, or the later area's name, to `## Set aside`, with which of the three, and why. Keep at least one numbered line.
+- Skip, postpone or drop: move the line, or the later area's name, to `## Set aside`, with which of the three, and why. Keep at least one numbered line. A concept named under `## Capstone`: read `capstone.md`.
 - Extra or shorter lesson: under `## Plan changes`, ``- Extra: `concept` - <idea>`` or ``- Shorten: `concept` - <what they showed>``. Remove the line once that lesson is made. An extra one comes before the next new concept. After it, its misconception counts again only with a new miss. When they later use the idea correctly without help, run `misconception resolve` (`state.md`).
 - A no: ``- Declined <YYYY-MM-DD>: <change> - <reason>`` under `## Plan changes`. Do not propose it again without something new since that date: another miss or correct use, or for time a new date or hours, or a gap that grew by another quarter.
 

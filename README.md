@@ -88,7 +88,7 @@ Six live setups started this way, each from the first message to a finished firs
 
 Each concept is taught on an HTML page in your folder, made by the AI for you and your topic. Nothing ready-made ships with the plugin, only the rules the AI follows.
 
-- A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try. Once you have an earlier concept, a short warm-up opens a lesson, and each new lesson page ends with a teach-back you can skip and a line on what you practised.
+- A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try. Once you have an earlier concept, a short warm-up opens a lesson. Each new lesson page ends with a teach-back you can skip and a line on what you practised.
 - Before you get a new lesson, a second AI agent that did not write it checks its main claims, code and answers against web pages. The lesson says when, and against what. If no second agent or web access is there, it says it was not independently checked. This uses more of your AI plan.
 - A course home page shows your progress to your targets, the reviews that are due, what is locked and why, and the proof behind each level. A glossary keeps every new word.
 - Write a doubt anywhere on the page, press the copy button, and paste the block into the chat. The tutor answers on the page. Reload to see it.

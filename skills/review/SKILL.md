@@ -64,6 +64,6 @@ On a resubmission, record only the concepts that had not passed before.
 
 A question about a finished review, or the same work handed in again after it (compare it with the earlier `submission/`), is not a new attempt. Check, then confirm or correct the existing review. Create no new record for a concept that already passed, and none at all if nothing changes.
 
-If a rating was wrong against the work as submitted, add `## Correction` to that review file (criterion, old and new rating, reason) and tell them. A concept that now passes: `evidence add` as in step 6 with that file as `--source`. The work did not change, so it keeps the assistance status it had at first: add `--assisted` only if the attempt already was (step 1). A record cannot be removed: if a correction goes against them, note it and say so.
+If a rating was wrong against the work as submitted, add `## Correction` to that review file (criterion, old and new rating, reason) and tell them. For a capstone, then record as `../tutor/references/capstone.md` says, not as below. A concept that now passes: `evidence add` as in step 6 with that file as `--source`. The work did not change, so it keeps the assistance status it had at first: add `--assisted` only if the attempt already was (step 1). A record cannot be removed: if a correction goes against them, note it and say so.
 
 In chat-only mode, keep the review in the chat, record nothing, and call levels estimated.
