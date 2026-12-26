@@ -774,6 +774,12 @@ def test_the_second_subject_loads():
     prompt = stability.generation_prompt("llm-engineering")
     assert fixtures.leak_words and not stability.leaks(prompt, fixtures.leak_words)
     assert stability.leaks(fixtures.brief, fixtures.leak_words) == fixtures.leak_words
+    # Ordinary teaching text on the same subject is no leak.
+    ordinary = (
+        "Retrieval over policy documents often answers staff questions.",
+        "A policy document can change, so index it again.",
+    )
+    assert not any(stability.leaks(text, fixtures.leak_words) for text in ordinary)
     other = stability.load_fixtures(AREA)
     for kind, texts, known in (
         ("brief", [fixtures.brief], [other.brief]),
