@@ -31,15 +31,16 @@ Learners can pass concepts one at a time without showing that they can combine t
 - `tests/unit/test_usage_budget.py` caps the words read for a setup and first lesson at 14,236, the count in 0.3.5. New rules are paid for by shorter old ones.
 - Setup and first lesson, and a second lesson, are measured live against 0.3.5 before release. The second lesson must not use more. The first should not; the owner accepted that it may, and the difference is reported in the README.
 - Levels are no longer copied into page data by the agent (below).
-- The home draws a picture only for a concept that has a lesson.
+- The home draws no pictures, as drawing costs the learner's plan.
 - The fact checker's limits fall from 6 pages and 6 searches to 3 pages and 2 searches.
 
 ## Phase 1: the progress file
 
-The script writes `course/progress.js` after each command that changes `state.json`, once there are concepts. Its first line is a comment that names the script; then `window.PROGRESS = {...};` with ASCII JSON:
+The script writes `course/progress.js` after each command that changes `state.json`, and on `home`, once there are concepts. Its first line is a comment that names the script; then `window.PROGRESS = {...};` with ASCII JSON:
 
 - `concepts`: for each id, `name`, `level`, `target`, `due`, `test_ready`, `needs` and `proof`.
 - `needs`: for a concept that is locked, the unmet prerequisites as `{"id", "level"}`, where `level` is 2 or the prerequisite's target if lower. Otherwise empty. Locked means below target, not started, with an unmet prerequisite, the rule `available` uses.
+- `assignments`: the open ones, `{"title", "level", "concepts", "source"}`, read from the folders in `assignments/` with a `brief.md`, no `review.md` and no `Voided:` line in `help.md`. The `home` command writes the file once a brief is saved. They are never in `state.json`.
 - `proof`: passed records, oldest first, as `{"kind", "level", "assisted", "date", "source"}`. `level` is `null` for kinds without one. A passed due review has the kind `review`. A placement at level 0 is left out.
 
 Rules:
@@ -52,7 +53,7 @@ Rules:
 
 `data.js` keeps what the agent writes: goal, next step, groups, lessons, glossary, and what each concept lets them do. Levels, targets and dates leave it.
 
-**Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` and the home's check to the home page only, not old lessons, and lets `course.js` take levels from it. The new look waits for a yes. Until then it updates `data.js` as before.
+**Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` and the home's check to the home page only, not old lessons, and lets `course.js` take levels from it. The new look waits for a yes. Until then it updates `data.js` as before, and the home's check looks only for script errors and sideways scrolling.
 
 **Confidence.** A lesson question takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second click shows the feedback. Only the first answer asks for it. The copied block says it: `First: <option> (not right, sure).`
 
@@ -60,20 +61,22 @@ Rules:
 
 Black, white, grey and one course accent. No shadows, no gradients.
 
-- **Header (black):** course name, goal, a segmented bar with "X of Y concepts at target, N due", the next step with its button (with no page to open, the copy button is the main one), and a quiet button that copies `next.say`. Y counts the concepts in the roadmap groups except Set aside.
-- **Due strip:** directly under the header, high contrast, with the names and a button that copies "Continue my AI Tutor lessons: give me my due reviews". Absent when nothing is due. Due is worked out from `due` and the learner's local date, not UTC.
-- **Cards**, one state each:
+The home is sorted by kind of work, in tabs. An earlier draft drew a card for each concept, with its state in the border and its proof inside; the owner found the cards confusing and chose tabs.
 
-| State | When | Look |
-|---|---|---|
-| Mastered | level at or above target | Solid accent border, tick and "At target" |
-| In progress or ready | below target, `needs` empty | Solid border, four pips with the target marked, also said in words |
-| Locked | `needs` not empty | Dashed border, "Needs: <name> level <n>" |
-| Set aside | in the Set aside group | Quiet text, no pips |
+- **Header (black):** course name, goal, a segmented bar with "X of Y topics at target", the next step with its button, "Start" while no concept has proof and "Continue" after (with no page to open, the copy button is the main one), and a quiet "Copy for chat" button that copies `next.say`. Y counts the concepts in the roadmap groups except Set aside. The header gives no due count, which the strip has.
+- **Due strip:** directly under the header, high contrast, with the count, the names and a button that copies "Continue my AI Tutor lessons: give me my due reviews". Absent when nothing is due. Due is worked out from `due` and the learner's local date, not UTC.
+- **Tabs:** Lessons (first), Exercises, Assignments, Tests and Progress, one panel at a time, real tabs for keyboard and screen reader. Each panel is a plain list of rows: a name, one quiet line, at most one thing at the right. No boxes, no pictures: a learner looks for one kind of work, and a list is read at a glance.
 
-Due is an accent pill added to any card. N in the header counts everything due, also what no group lists, the same as the strip. A concept at level 0 is never due.
+| Tab | Rows |
+|---|---|
+| Lessons | The lessons in roadmap groups, without Set aside, the next one marked. A concept with no lesson and below target says "After <names>" or "Not written yet" |
+| Exercises | Passed ones, linked to their records |
+| Assignments | Open ones, linked to the brief, then passed ones |
+| Tests | Level tests that can be taken now, each with a copy button, then passed ones |
+| Progress | Every concept: four pips with the target marked, also said in words, "Due", and the proof of kinds with no tab. The capstone is the last row |
 
-- **Opening a card** shows its proof: the lesson, passed assignment reviews, level tests and reviews with dates, each linked to its file. The title stays a direct link to the lesson. A lesson with nothing recorded says so; a card with neither has nothing to open.
+A concept at level 0 is never due. Due in the strip counts everything due, also what no group lists.
+
 - Copy buttons show the text to select when copying is blocked.
 - Check mode covers the home page too.
 

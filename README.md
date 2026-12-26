@@ -90,7 +90,7 @@ Each concept is taught on an HTML page in your folder, made by the AI for you an
 
 - A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try. Once you have an earlier concept, a short warm-up opens a lesson. Each new lesson page ends with a teach-back you can skip and a line on what you practised.
 - Before you get a new lesson, a second AI agent that did not write it checks its main claims, code and answers against web pages. The lesson says when, and against what. If no second agent or web access is there, it says it was not independently checked. This uses more of your AI plan.
-- A course home page shows your progress to your targets, the reviews that are due, what is locked and why, and the proof behind each level. A glossary keeps every new word.
+- A course home page has tabs for lessons, exercises, assignments, tests and your progress to your targets, with the reviews that are due above them. It says what to learn first where order matters, and links to the work you passed. A glossary keeps every new word.
 - Write a doubt anywhere on the page, press the copy button, and paste the block into the chat. The tutor answers on the page. Reload to see it.
 
 Pages differ between learners, and one can have a mistake: tell the tutor and it fixes the page. Prefer to learn in the chat, or want shorter pages to save usage? Say so.

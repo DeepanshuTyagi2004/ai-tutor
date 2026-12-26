@@ -20,7 +20,7 @@ T capstone set "<name>" --concepts <concept> <concept> --session 2026-12-26-1 --
 
 A named concept that is set aside or dropped stays missing. While there is no attempt, replace the capstone after a yes: run the command again, update `## Capstone` and remove any old `Offered`, `Declined` or `Waiting` line. After an attempt it cannot be replaced, so tell them.
 
-In a course with pages whose `course.js` draws no capstone card, add one (`course-home.md`).
+In a course with pages whose home does not show the capstone, add it (`course-home.md`).
 
 ## The brief
 
