@@ -783,25 +783,44 @@ def validate(state) -> list:
     return problems
 
 
-def status(state, today) -> dict:
-    """Levels, due reviews, what can be worked on next, and any problems."""
-    warnings = validate(state)
-    concepts = state["concepts"]
-    # Damaged entries are reported above and left out of the calculations.
-    sound = {
+def _sound(state) -> dict:
+    """The state without its damaged entries, which validate() reports."""
+    return {
         "sessions": [s for s in state["sessions"] if _is_session(s)],
         "evidence": [
             e for e in state["evidence"] if not _bad_fields("", e, _EVIDENCE_FIELDS)
         ],
         "concepts": {
-            id: c for id, c in concepts.items() if not _concept_problems(id, c)
+            id: c
+            for id, c in state["concepts"].items()
+            if not _concept_problems(id, c)
         },
     }
-    with_evidence = {e["concept"] for e in sound["evidence"]}
 
-    def met(id):
-        concept = sound["concepts"].get(id)
-        return concept is not None and concept["level"] >= min(2, concept["target"])
+
+def _needed_level(concept) -> int:
+    """The level at which a concept counts as met. 2 for a missing or damaged one."""
+    return 2 if concept is None else min(2, concept["target"])
+
+
+def _unmet(sound: dict, concept: dict) -> list:
+    """The prerequisites of this concept that are not met."""
+    concepts = sound["concepts"]
+    return [
+        id
+        for id in concept["requires"]
+        if id not in concepts
+        or concepts[id]["level"] < _needed_level(concepts[id])
+    ]
+
+
+def status(state, today) -> dict:
+    """Levels, due reviews, what can be worked on next, and any problems."""
+    warnings = validate(state)
+    concepts = state["concepts"]
+    # Damaged entries are reported above and left out of the calculations.
+    sound = _sound(state)
+    with_evidence = {e["concept"] for e in sound["evidence"]}
 
     listed, available, due = {}, [], []
     for id, concept in concepts.items():
@@ -814,7 +833,7 @@ def status(state, today) -> dict:
             promotion_gap=promotion_gap(sound, id),
             test_ready=test_ready(sound, id),
         )
-        unmet = [required for required in concept["requires"] if not met(required)]
+        unmet = _unmet(sound, concept)
         started = concept["level"] > 0 or id in with_evidence
         if concept["level"] < concept["target"] and (started or not unmet):
             available.append(id)
@@ -837,3 +856,55 @@ def status(state, today) -> dict:
         "available": available,
         "warnings": warnings,
     }
+
+
+# --- the course home ------------------------------------------------------
+
+
+def _proof(record: dict) -> dict:
+    """What one passed record shows."""
+    kind, level = record["kind"], record.get("level")
+    if kind == "diagnostic":
+        level = record["used_for_level"]
+    elif record["due_review"]:
+        kind = "review"
+    return {
+        "kind": kind,
+        "level": level,
+        "assisted": record["assisted"],
+        "date": record["date"],
+        "source": record["source"],
+    }
+
+
+def course_progress(state: dict) -> dict:
+    """What the course home shows for each sound concept."""
+    sound = _sound(state)
+    passed = [
+        e
+        for e in sound["evidence"]
+        # A placement at level 0 used nothing and shows nothing.
+        if e["result"] == "pass"
+        and not (e["kind"] == "diagnostic" and e["used_for_level"] is None)
+    ]
+    with_evidence = {e["concept"] for e in sound["evidence"]}
+    concepts = {}
+    for id, concept in sound["concepts"].items():
+        # Level 0 is always below the target.
+        locked = concept["level"] == 0 and id not in with_evidence
+        concepts[id] = {
+            "name": concept["name"],
+            "level": concept["level"],
+            "target": concept["target"],
+            "due": concept["due"],
+            "test_ready": test_ready(sound, id),
+            "needs": [
+                {
+                    "id": required,
+                    "level": _needed_level(sound["concepts"].get(required)),
+                }
+                for required in (_unmet(sound, concept) if locked else [])
+            ],
+            "proof": [_proof(e) for e in passed if e["concept"] == id],
+        }
+    return {"concepts": concepts}

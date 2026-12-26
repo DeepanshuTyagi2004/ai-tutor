@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # write nothing inside the installed plugin
 
-from ai_tutor import pages, roadmap, rules, specialist, store  # noqa: E402
+from ai_tutor import course, pages, roadmap, rules, specialist, store  # noqa: E402
 
 VERSION = "0.3.5"
 
@@ -289,7 +289,7 @@ def build_parser():
     session = commands.add_parser("session", help="manage sessions")
     actions = session.add_subparsers(dest="action", required=True)
     command = actions.add_parser("new", parents=[in_subject], help="start a session")
-    command.set_defaults(run=session_new)
+    command.set_defaults(run=session_new, changes=True)
 
     concept = commands.add_parser("concept", help="manage concepts")
     actions = concept.add_subparsers(dest="action", required=True)
@@ -301,13 +301,13 @@ def build_parser():
         "--requires", nargs="+", action="extend", default=[], metavar="ID"
     )
     command.add_argument("--target", type=int, default=rules.DEFAULT_TARGET)
-    command.set_defaults(run=concept_add)
+    command.set_defaults(run=concept_add, changes=True)
     command = actions.add_parser(
         "set-target", parents=[in_subject], help="change a target level"
     )
     command.add_argument("concept")
     command.add_argument("target", type=int)
-    command.set_defaults(run=concept_set_target)
+    command.set_defaults(run=concept_set_target, changes=True)
 
     roadmaps = commands.add_parser("roadmap", help="manage the roadmap")
     actions = roadmaps.add_subparsers(dest="action", required=True)
@@ -319,7 +319,7 @@ def build_parser():
         "--place", nargs="+", action="extend", default=[], metavar="ID=LEVEL"
     )
     command.add_argument("--source", help="the diagnostic file, needed with --place")
-    command.set_defaults(run=roadmap_apply)
+    command.set_defaults(run=roadmap_apply, changes=True)
 
     command = commands.add_parser(
         "place", parents=[in_subject], help="record a diagnostic placement"
@@ -328,7 +328,7 @@ def build_parser():
     command.add_argument("level", type=int)
     command.add_argument("--source", required=True, help="a file in the subject folder")
     command.add_argument("--session", required=True)
-    command.set_defaults(run=place)
+    command.set_defaults(run=place, changes=True)
 
     evidence = commands.add_parser("evidence", help="manage evidence")
     actions = evidence.add_subparsers(dest="action", required=True)
@@ -349,14 +349,14 @@ def build_parser():
         help="required for an assignment (2, 3 or 4, the level of its brief) "
         "and a test (1 to 4, the level tested); refused for other kinds",
     )
-    command.set_defaults(run=evidence_add)
+    command.set_defaults(run=evidence_add, changes=True)
 
     command = commands.add_parser(
         "promote", parents=[in_subject], help="raise a level if it is earned"
     )
     command.add_argument("concept")
     command.add_argument("--session", required=True)
-    command.set_defaults(run=promote)
+    command.set_defaults(run=promote, changes=True)
 
     command = commands.add_parser(
         "review", parents=[in_subject], help="record the answer to a due review"
@@ -365,7 +365,7 @@ def build_parser():
     command.add_argument("--result", required=True, help=", ".join(rules.RESULTS))
     command.add_argument("--source", required=True, help="a file in the subject folder")
     command.add_argument("--session", required=True)
-    command.set_defaults(run=review)
+    command.set_defaults(run=review, changes=True)
 
     command = commands.add_parser(
         "status", parents=[in_subject], help="show levels and due reviews"
@@ -380,7 +380,7 @@ def build_parser():
         )
         command.add_argument("concept")
         command.add_argument("text")
-        command.set_defaults(run=misconception)
+        command.set_defaults(run=misconception, changes=True)
 
     specialists = commands.add_parser("specialist", help="manage specialists")
     actions = specialists.add_subparsers(dest="action", required=True)
@@ -436,6 +436,10 @@ def main(argv=None):
             file=sys.stderr,
         )
         return 1
+    if getattr(args, "changes", False):  # the state is saved; the page's copy follows
+        warning = course.update(Path(args.folder))
+        if warning:
+            result["progress_warning"] = warning
     print(json.dumps(result))
     return 0
 

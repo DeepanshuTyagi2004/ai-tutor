@@ -299,6 +299,8 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 | `points add` / `answer` | Save pasted points, or save the tutor's reply to one |
 | `validate` | Check state, references and prerequisites |
 
+Each command that changes `state.json` also writes `course/progress.js`, a copy of the levels and proof for the course home, once there are concepts. A failure to write it adds `progress_warning` to the output and does not fail the command (`2026-12-26-mastery-and-dashboard-design.md`, Phase 1).
+
 Commands print JSON. Errors go to standard error with a non-zero exit code. Writes are atomic and keep one backup. The script never uses the network, runs learner code, or writes outside the subject folder and `~/.ai-tutor/config.json`.
 
 Without Python, the tutor still teaches, saves Markdown notes, and edits study pages directly from the template. It tells the learner that levels and review dates are paused. It must not edit `state.json` by hand **(proposed)**. Pasted points are then answered in the chat, and no `points.json` is written.
