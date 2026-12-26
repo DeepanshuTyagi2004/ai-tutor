@@ -136,7 +136,7 @@ Each part with a question has its own picture or lab, from its table row. Show a
 Every step resends the whole conversation, so keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
-2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty. In the same step, start the fact checker (`fact-check.md`).
+2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if its files changed (`course-home.md`), opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty. In the same step, start the fact checker (`fact-check.md`).
 3. **Look** at the two screenshots it made, together, once, and read the checker's report.
 4. Answer these. **Fix** every "no", every fault and every finding in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
@@ -147,7 +147,7 @@ Every step resends the whole conversation, so keep to: write, check, fix, check.
    - With all text covered, can you name every person and object in each picture and say what happened? At the first, middle and last step, does everything rest on something, is every name beside its owner, and no face or word covered? Does it fill its panel, and does everything glide?
    - Do the lesson and home page look designed: clear space, nothing touching, no part that looks like a plain web page?
 5. Send changed facts back to the checker as `fact-check.md` says, and put its note at the end of the lesson. Run the check command after the last change to the lesson.
-6. Give the link only when the check says `ok` and every finding is dealt with. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
+6. Give the link only when every check says `ok` and every finding is dealt with. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
 
 ## Cost
 
