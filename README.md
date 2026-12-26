@@ -82,6 +82,8 @@ This leaves out your own settings, other plugins and connected tools for that se
 
 Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. From version 0.3 lessons are deeper and are tested in a browser before you get them: twenty-one such setups or first lessons cost about $0.62 to $1.10. All these figures are from before the fact check was added, which costs more: in one trial, about a quarter more tokens over setup and a first lesson. The first lesson costs the most, because it also builds the look and the course home.
 
+Version 0.4.0 has not been measured against these figures. In one trial lesson its pages held about twice as much code as a 0.3.5 lesson on another topic, so expect it to cost more. Size targets were added after that trial, and nobody has measured their effect.
+
 ## How it works
 
 ### Lessons and study pages
@@ -218,7 +220,11 @@ Unit and page tests pass on macOS. The page tests cover only the page template f
 
 ### Grading consistency
 
-With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
+With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The run was not repeated for version 0.4.0. Prepared answers for LLM engineering exist, but have never been run. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
+
+### New in version 0.4.0, not tried with a live tutor
+
+The confidence buttons, warm-up, teach-back, course home with tabs, scope check and capstone have never run in a live course. The script behind them has automated tests. One lesson and several course homes were built from the written rules by an AI agent and used by script in Chrome.
 
 ### Pages made by the AI
 
@@ -262,7 +268,8 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 
 ### Planned and not done
 
-- Grading tests for subjects other than system design.
+- A live run of the grading tests for LLM engineering.
+- A usage comparison of 0.3.5 and 0.4.0.
 - A full loop by hand, from first question to level 3 ([docs/manual-checks.md](docs/manual-checks.md)).
 - Starting a subject in Claude Code and continuing it in Codex.
 - A chat-only client.

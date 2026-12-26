@@ -35,7 +35,7 @@ def test_manifests_agree():
     for relative in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
         manifest = load_json(relative)
         assert manifest["name"] == "ai-tutor", relative
-        assert manifest["version"] == "0.3.5", relative
+        assert manifest["version"] == "0.4.0", relative
 
 
 def test_marketplaces_offer_the_plugin():
@@ -77,7 +77,7 @@ def test_version_command(tmp_path):
         text=True,
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == {"version": "0.3.5"}
+    assert json.loads(result.stdout) == {"version": "0.4.0"}
 
 
 def test_no_command_fails_on_standard_error(tmp_path):
