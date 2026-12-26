@@ -316,7 +316,7 @@ A damaged `state.json` is explained to the learner. Only after a yes does the tu
 5. Propose a roadmap from the goal, the assessed levels and the available time. The learner can add, remove, reorder or skip items, and change targets, before it is saved.
 6. Teach the first concept in the same session. A learner who first asked for a test, an assignment or interview practice goes back to that instead.
 
-The roadmap is saved as `roadmap.md`. It changes later when evidence, reviews or the learner's goal show that it should. The tutor explains each proposed change and asks before saving it.
+The roadmap is saved as `roadmap.md`. It changes later when evidence, reviews or the learner's goal show that it should. The tutor explains each proposed change and asks before saving it. It looks for a reason once after each lesson: repeated misses, ideas already shown, or too much work for the time left.
 
 ### Background questions
 

@@ -57,7 +57,7 @@ Codex is not installed on the development machine.
 2. Run `codex plugin marketplace add "<path to the repository>"`.
 3. Start `codex` in an empty folder, enter `/plugins`, and install **AI Tutor**. Pass "Installs" if it is listed and installs.
 4. Start a new session. Check that all nine skills are listed: `assign`, `exam`, `interview`, `onboard`, `progress`, `review`, `rubric`, `specialist` and `tutor`.
-5. Ask it to run the installed `skills/tutor/scripts/tutor.py` with the argument `version`, using the path as seen from the `progress` skill (`../tutor/scripts/tutor.py`). Pass if it prints `{"version": "0.3.4"}`.
+5. Ask it to run the installed `skills/tutor/scripts/tutor.py` with the argument `version`, using the path as seen from the `progress` skill (`../tutor/scripts/tutor.py`). Pass if it prints `{"version": "0.3.5"}`.
 6. Make an empty root folder outside the working folder. Ask Codex to create `<root>/demo-subject/note.txt` with a word you choose. Write down every approval it asks for.
 7. Start a new session and ask it to read that file.
 8. Check a study page with **Copy points**:

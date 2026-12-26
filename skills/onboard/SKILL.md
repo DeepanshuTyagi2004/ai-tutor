@@ -51,7 +51,7 @@ Rules:
 
 ## 2. Profile
 
-Save `profile.md` without waiting for a confirmation. Show the short summary in the next message they get anyway, and correct it if they object. A saved profile is not checked again. It has these `##` headings: Goal, Current knowledge, Target, Background, Time, Preferences. Write "Not given" where unknown.
+Save `profile.md` without waiting for a confirmation. Show the short summary in the next message they get anyway, and correct it if they object. A saved profile is not checked again. It has these `##` headings: Goal, Current knowledge, Target, Background, Time, Preferences. Write "Not given" where unknown. Under Time, save a deadline as a date (YYYY-MM-DD), worked out from today if they said "in three weeks", and the hours a week.
 
 ## 3. Specialists
 

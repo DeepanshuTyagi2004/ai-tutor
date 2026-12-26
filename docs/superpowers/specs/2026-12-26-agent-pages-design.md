@@ -21,6 +21,7 @@ A learner expected to be taught on a page, not in the terminal. The owner wants 
 - The agent makes every animation for the lesson and the learner. No sample lesson, question or animation ships, not even in the instructions.
 - The design and shared behaviour are written once in a course. After that only the lesson is new, to save the learner's plan.
 - Levels shown on pages are copied from the script. Pages never change them.
+- Before the learner gets a lesson, a second agent that did not write it checks its facts against sources (`skills/tutor/references/fact-check.md`).
 - Lessons with `content.html` (version 0.1) still work through the script.
 
 ## Accepted limits

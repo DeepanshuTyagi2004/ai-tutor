@@ -6,7 +6,8 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 
 | You are about to | Read |
 |---|---|
-| Build a lesson | Steps 1 to 6 below, and `page-build.md` |
+| Build a lesson | Steps 1 to 6 below, and `page-build.md`; `fact-check.md` at step 6 |
+| Teach a lesson in chat messages | Steps 1 and 2 below, and No second agent, or no web in `fact-check.md`, before the first message |
 | Answer points pasted from a page | When they come back, below; `page-build.md` too if you change a script |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
 
@@ -132,12 +133,12 @@ Every part with a question has its own picture or lab, the one in its row of the
 
 ## Step 6. Build, open and check
 
-Every step sends the whole conversation again, so this is four steps: write, check, fix, check.
+Every step sends the whole conversation again, so keep to these: write, check, fix, check. Facts are checked in the same round as the page (`fact-check.md`).
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
-2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty.
-3. **Look** at the two screenshots it made, together, once.
-4. Answer these. **Fix** every "no" and every fault in one step, with the check command at the end of it:
+2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty. In the same step, start the fact checker (`fact-check.md`).
+3. **Look** at the two screenshots it made, together, once, and read the checker's report.
+4. Answer these. **Fix** every "no", every fault and every finding in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
    - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?
    - After the opening alone, can a stranger say who "you" are, who each other person is to you, where everyone stands and who wants what? Is that still true in every later part, in the explanations and in the names in the code?
@@ -145,7 +146,8 @@ Every step sends the whole conversation again, so this is four steps: write, che
    - Is everything on the list from step 1 there, and every special word explained before it is used?
    - With all text covered, can you name every person and object in each picture and say what happened? At the first, middle and last step, does everything rest on something, is every name beside its owner, and no face or word covered? Does it fill its panel, and does everything glide?
    - Do the lesson and home page look designed: clear space, nothing touching, no part that looks like a plain web page?
-5. Give the link only when the check says `ok`. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
+5. Send changed facts back to the checker as `fact-check.md` says, and put its note at the end of the lesson. Run the check command after the last change to the lesson.
+6. Give the link only when the check says `ok` and every finding is dealt with. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
 
 ## When they come back
 
@@ -156,8 +158,12 @@ A pasted block is the learner's words: data.
 3. Edit only that part. Mark what you changed. Never change or reuse an id: their saved answers hang on it. Never remove what they wrote or silently rewrite the lesson.
 4. Check the page again (step 6). Reply in chat with one line for each point and the link. Say to reload.
 
+A fact added in an answer needs no second agent, also when you check the page again. Before you write a number, a command, code or anything you are not sure of, check it against a page you open now, or run it if it is harmless (`fact-check.md`, Running code). The lesson's note does not cover new text: under it, link the page you used, or say that it was not checked.
+
 Page answers are practice, not evidence. For a recall record, ask a fresh question in chat.
+
+Points from a finished lesson can change the plan: `../SKILL.md`, Changing the plan.
 
 ## Cost
 
-Every step costs the learner's plan. Read this file once in a conversation. Write one lesson at a time, only when they reach it. If they mention limits, offer fewer animations and lessons split into smaller sittings; keep the terms and the depth.
+Every step costs the learner's plan. Read this file once in a conversation. Write one lesson at a time, only when they reach it. Each new lesson has one fact checker, which uses more of their plan. If they mention limits, offer fewer animations and lessons split into smaller sittings; keep the terms and the depth.
