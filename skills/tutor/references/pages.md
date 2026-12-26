@@ -6,7 +6,7 @@ Teach a new concept on a page: say in one line what is coming, build it, give th
 
 | You are about to | Read |
 |---|---|
-| Build a lesson | Steps 1 to 6 below, and `page-build.md`, with `course-home.md` for the first; `fact-check.md` at step 6 |
+| Build a lesson | Steps 1 to 6 below, and `page-build.md`, with `course-home.md` for the first; `fact-check.md` when step 6 starts |
 | Teach a lesson in chat messages | Steps 1 and 2 below, and `no-checker.md`, before the first message |
 | Answer points pasted from a page | `page-replies.md`, which says what else to read |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
@@ -62,12 +62,12 @@ Now read only Problem, Question and Right answer, from the top. **They must tell
 
 - its problem would make sense without the row above;
 - its question or an option uses a word from the Real name column of this row or a later one;
-- its problem does not stand between the person from the opening and what they need: it is about saving yourself work, about other people, or about doing the same many times. Explain that idea inside the part where it first matters;
+- its problem does not stand between the person from the opening and what they need: it is about saving yourself work, about other people, or about doing the same many times. Explain that idea inside the part where it first matters. In a subject about reuse or sharing, a second ask or person is fine while it stands between them and the same need;
 - it says "you", "they" or a name, and a reader could not tell at once who that is, what they are to the others and where they stand;
 - it has a place, person, request or example that the opening did not introduce, or jumps to another time or case;
 - someone who has read only the opening and this row could not say who wants what, and why the question comes up now.
 
-The last two rows are different. One shows the whole scene and the finished real case side by side. Then, since every term is known, one question and one task in real terms use all of them.
+The last row is different. Its part holds together the finished scene beside the finished real case and then, since every term is known, one question and one task in real terms that use all of them.
 
 ## Step 4. Write each part in this order
 
@@ -104,11 +104,11 @@ A detail behind a detail may sit in a part that opens on request, but stays on t
 
 **The task.** Each lesson has at least one thing they make or work out, larger than picking an option. Before it: what it is for, what goes in, what comes out, one worked example. JavaScript can be written and tested on the page; for other code they use their own tools.
 
-**Teach it back.** After the last question and task: "Explain this to a teammate in two sentences without using <word>", <word> being the lesson's main real name. The page says when they use it and lets them go on. Skipped, nothing is copied and the lesson still counts as finished.
+**Teach it back.** After the last question and task: "Explain this to a teammate in two sentences without using <word>", <word> being the lesson's main real name. The page says when they use it, in any form, and lets them go on. Skipped, nothing is copied and the lesson still counts as finished.
 
 **The end.** What they worked out alone, and what comes next.
 
-**Before and after.** Each question carries one short line, what someone who answers it can now do; mark the hardest question. Once all are answered (the warm-up aside), the page builds one line from first answers: for the first question they missed, what they chose first and its line; with none missed, the hardest question's line, without a contrast. It says "practised", never "proved".
+**Before and after.** Each question carries, as data, one short line: what someone who answers it can now do. Only the closing line shows it. You mark one question as the hardest. Once all are answered (the warm-up aside), the page builds one line from first answers: for the first question they missed, what they chose first and its line; with none missed, the hardest question's line, without a contrast. It says "practised", never "proved".
 
 ## Step 5. Make the pictures
 
@@ -141,8 +141,8 @@ Each part with a question has its own picture or lab, from its table row. Show a
 
 Every step resends the whole conversation, so keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
 
-1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
-2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if its files changed (`course-home.md`), opened and used in a browser. A syntax check alone misses a script that stops while the page loads, leaving every later picture empty. In the same step, start the fact checker (`fact-check.md`).
+1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note (`sessions/<session id>.md`) in one step. Do not read back what you just wrote.
+2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if `course.js`, `style.css` or `index.html` changed (`course-home.md`), opened and used in a browser. A syntax check alone misses a script that stops while the page loads, leaving every later picture empty. In the same step, start the fact checker (`fact-check.md`; with no second agent, `no-checker.md`).
 3. **Look** once at the screenshots together (three if the home changed), and read the checker's report.
 4. Answer these. **Fix** every "no", every fault and every finding in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
