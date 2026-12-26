@@ -4,13 +4,13 @@
 
 ## Levels and dates
 
-- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it. The file, or a concept in it, may be missing: home shows "not assessed" and must not fail.
+- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it. The file, or a concept in it, may be missing: home shows "Not assessed" and must not fail.
 
 ## Look
 
 Say levels in words: no percentage, points or streak. The home, drawings included, has one accent: the first lesson's, kept as `accent` in `data.js`.
 
-**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and beside that button a quiet one that copies `next.say`. Y is every concept in the groups except Set aside. On the black header the main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
+**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and beside that button a quiet one that copies `next.say`. Y is every concept in the groups except Set aside. The black header uses the dark-mode tone of the accent; its main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
 
 **Due strip,** right under the header, in the accent: the names of the three due longest, with more than three due "and M more", and a button that copies "Give me my due reviews". It, and N in the header, cover all of `PROGRESS`, also what no group lists. Due means a `level` above 0 and `due` today or earlier by the learner's own date, never UTC. Nothing due: no strip.
 
@@ -24,11 +24,11 @@ Say levels in words: no percentage, points or streak. The home, drawings include
 
 Any card that is due also has an accent pill, "Due".
 
-**Proof.** A card with a lesson or `proof` entries has a button. It, or a click on the card anywhere but the title, a link in the list or selected text, opens a list: all its lessons, then each entry of `proof`, every one a pass, with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). In words by `kind`: recall, exercise, assignment, defence, test ("Level 2 test"), diagnostic ("Placed at level 2"), review ("Review passed"). `level` may be null: then name none. A lesson and no entries: "Nothing recorded yet." The title links straight to the first lesson, if there is one.
+**Proof.** A card with a lesson or `proof` entries has a button. The button always opens a list; so does a click elsewhere on the card body, but not on the title or a link in the list, or while text is selected. The list has all its lessons, then each entry of `proof`, every one a pass, with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). In words: "Level <n> <kind>" ("Level 2 test"), without the level when `level` is null, for recall, exercise, assignment, defence and test; diagnostic is "Placed at level 2", review "Review passed". A lesson and no entries: "Nothing recorded yet." The title links straight to the first lesson, if there is one.
 
-**Drawings.** Only a card whose lesson exists has one, as drawing costs the learner's plan: the first lesson's `drawing`, large, in a panel across the top of the card.
+**Drawings.** Only a card whose lesson exists has one, as drawing costs the learner's plan: the first lesson's `drawing`, large, in a panel across the top of the card. The home's CSS sets the `--accent` and `--page` it uses.
 
-**Layout.** At most three columns, chosen for each group so that rows are as full as the count allows (four cards: two and two). Cards in a group have equal width, also in a shorter last row. At least 3rem above every group heading. Link the glossary at the end.
+**Layout.** The home is up to 76rem wide and is laid out by the width of its container, so that the 390px check is a real one. Columns in each group: 1 to 3 cards, that many; 4, two; more, three. Cards in a group have equal width, also in a shorter last row; a lone card keeps the text width (44rem). An open card does not stretch its neighbours. At least 3rem above every group heading. Link the glossary at the end.
 
 **Glossary.** `glossary.html` is a plain list of terms and meanings, drawn by `course.js`.
 
@@ -36,9 +36,9 @@ If copying is blocked, show the text, selected.
 
 ## Check mode
 
-With `#check`, the home draws itself as it is, then puts its first concept not set aside, in memory, in each state (at target, in progress, locked, due, not in `PROGRESS`), then with nothing due. It replaces the clipboard meanwhile and redraws the real page afterwards. It writes `ok` or the faults to `document.documentElement.dataset.check`. Faults are:
+With `#check`, the home draws itself as it is, then puts its first concept not set aside, in memory, in each state (at target, in progress, locked, due, not in `PROGRESS`), then with nothing due. It holds the expected state words itself, not taken from the code that draws them: At target, Not assessed, Set aside, No lesson yet, Needs:. It closes the card between the click test and the button test, or a dead button passes. It replaces the clipboard meanwhile and redraws the real page afterwards. It writes `ok` or the faults to `document.documentElement.dataset.check`. Faults are:
 
-- a script error;
+- a script error, also one in `data.js` or `progress.js`, which load before `course.js`: a small collector script in `<head>` catches it (a missing `progress.js` is no fault);
 - a state without its words;
 - a strip when nothing is due, or none when something is;
 - a card with a button that does not open by click, or by focusing the button and activating it;
