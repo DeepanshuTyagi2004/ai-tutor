@@ -35,7 +35,7 @@ def test_manifests_agree():
     for relative in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
         manifest = load_json(relative)
         assert manifest["name"] == "ai-tutor", relative
-        assert manifest["version"] == "0.4.2", relative
+        assert manifest["version"] == "0.5.0", relative
 
 
 def test_client_check_expects_the_current_version():
@@ -61,7 +61,7 @@ def test_marketplaces_offer_the_plugin():
 
 def test_every_skill_has_matching_name_and_description():
     skills = sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir())
-    assert {"tutor", "progress"} <= {p.name for p in skills}
+    assert {"tutor", "progress", "animation-audit"} <= {p.name for p in skills}
     for skill in skills:
         text = (skill / "SKILL.md").read_text(encoding="utf-8")
         fields = front_matter(text)
@@ -84,7 +84,7 @@ def test_version_command(tmp_path):
         text=True,
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == {"version": "0.4.2"}
+    assert json.loads(result.stdout) == {"version": "0.5.0"}
 
 
 def test_no_command_fails_on_standard_error(tmp_path):

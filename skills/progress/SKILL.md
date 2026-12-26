@@ -19,7 +19,7 @@ Report only what the records show. This is read-only: write nothing, and do not 
 
 A few short lines in plain words, not a table or a dump of the output:
 
-- **Levels:** each concept's level and target from `status`, grouped when there are many. 0 is not assessed or not known, 1 can explain, 2 can apply with help, 3 can apply alone, 4 can handle new constraints.
+- **Levels:** each concept's level and target from `status`, grouped when there are many. Mark any concept marked `skim` in `roadmap.md` (or legacy `Skip lesson`) as **skimmed** (ask to go deep anytime). 0 is not assessed or not known, 1 can explain, 2 can apply with help, 3 can apply alone, 4 can handle new constraints.
 - **Later areas:** those named under `## Later areas` in `roadmap.md`, as not started.
 - **Set aside:** what `roadmap.md` names under `## Set aside`. Apart from a due review, it is never the next step, and it does not count in `available`.
 - **Due reviews:** what `due_now` and `due_total` show, or none.

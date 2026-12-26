@@ -56,8 +56,8 @@ Codex is not installed on the development machine.
 1. Install Codex CLI and sign in.
 2. Run `codex plugin marketplace add "<path to the repository>"`.
 3. Start `codex` in an empty folder, enter `/plugins`, and install **AI Tutor**. Pass "Installs" if it is listed and installs.
-4. Start a new session. Check that all nine skills are listed: `assign`, `exam`, `interview`, `onboard`, `progress`, `review`, `rubric`, `specialist` and `tutor`.
-5. Ask it to run the installed `skills/tutor/scripts/tutor.py` with the argument `version`, using the path as seen from the `progress` skill (`../tutor/scripts/tutor.py`). Pass if it prints `{"version": "0.4.2"}`.
+4. Start a new session. Check that all ten skills are listed: `animation-audit`, `assign`, `exam`, `interview`, `onboard`, `progress`, `review`, `rubric`, `specialist` and `tutor`.
+5. Ask it to run the installed `skills/tutor/scripts/tutor.py` with the argument `version`, using the path as seen from the `progress` skill (`../tutor/scripts/tutor.py`). Pass if it prints `{"version": "0.5.0"}`.
 6. Make an empty root folder outside the working folder. Ask Codex to create `<root>/demo-subject/note.txt` with a word you choose. Write down every approval it asks for.
 7. Start a new session and ask it to read that file.
 8. Check a study page with **Copy points**:
@@ -74,7 +74,7 @@ If step 3 does not list the plugin, the likely cause is the source entry in `.ag
 1. Publish the repository, or make a zip of it.
 2. In Claude desktop, open Cowork, then **Customize** and **Plugins**.
 3. Select **Add** then **Add marketplace** and enter the repository URL. For a zip, upload it as a custom plugin instead.
-4. Install **ai-tutor** and check that all nine skills are listed.
+4. Install **ai-tutor** and check that all ten skills are listed.
 5. Start a task and run step 5 from the Codex list.
 6. Choose a root folder outside the task folder and ask it to create `<root>/demo-subject/note.txt`. Write down what it asks for.
 7. Start a new task and ask it to read that file.

@@ -69,7 +69,7 @@ The learner may skip it: offer that in the same message as the first questions. 
 
 ## 5. Roadmap
 
-Propose a short ordered list: per concept its id, target level (default 3) and a one-line reason tied to the goal. Prerequisites come first. Skip what they already show at target. Let the answers shape it, for example:
+Propose a short ordered list: per concept its id, target level (default 3), `skim` if they already know it or tested well on it, and a one-line reason tied to the goal. Prerequisites come first. **Never skip what they already know or tested at target:** keep it in the roadmap marked **`skim`** so they still get a fast definition, terminology, explanation, and example, with the option to go deep anytime. Let the answers shape it, for example:
 
 - Goal and target role: areas, target levels, mock interview rounds, capstone.
 - Fresher: fundamentals and projects. Experienced: ownership, scale and trade-offs.
@@ -81,11 +81,11 @@ For a role goal also name the interview rounds and one capstone that joins two o
 
 With no job description and no syllabus, the roadmap message also says `Assumed: <role, level and scope this plan is for>` and `Left out: <what someone could expect here, and why not>`, then that they may ask for a scope check (`../tutor/references/scope-check.md`, read only then).
 
-Say that from here a level rises only by a passed level test, and that they can add, remove, reorder, skip or change targets. If they remove something that a kept concept requires, tell them, and that it stays tracked as a prerequisite. Save nothing until they approve.
+Say which concepts are marked **skim** (quick recap — ask to go deep anytime), that from here a level rises only by a passed level test, and that they can add, remove, reorder, mark as skim, or change targets. If they remove something that a kept concept requires, tell them, and that it stays tracked as a prerequisite. Save nothing until they approve.
 
 After approval, in folder mode:
 
-1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason``; then, where they apply, `## Later areas` (any further area a specialist named included), `## Interview rounds`, `## Capstone` (its name and the concepts it joins) and `## Scope` (the approved `Assumed:` and `Left out:` lines).
+1. Write `roadmap.md`: a numbered list, one line each: ``1. `concept-id` - target N - reason`` (or ``1. `concept-id` - target N - skim - reason`` when skimmed); then, where they apply, `## Later areas` (any further area a specialist named included), `## Interview rounds`, `## Capstone` (its name and the concepts it joins) and `## Scope` (the approved `Assumed:` and `Left out:` lines).
 2. Run `session new`, unless this conversation has a session, then one `roadmap apply` (`state.md`), with `--place <concept>=<level> ...` and `--source` the diagnostic file if tested. It adds prerequisites too, even ones removed from the list, and any tested concept the list leaves out, and validates. With a `## Capstone`, then run `capstone set "<name>" --concepts <id> <id> --session <id> --folder "<subject>"`, the name in only letters, digits, spaces and hyphens.
 
 In chat-only mode, keep the roadmap in the chat and call every judged level "estimated". Without Python, save `roadmap.md` but skip step 2 and say levels are paused.
@@ -96,4 +96,4 @@ In the same reply as the saving:
 
 If they first asked for a test, an assignment or interview practice, go back to that skill now (`ai-tutor:exam`, `ai-tutor:assign` or `ai-tutor:interview`), not to the first lesson.
 
-Otherwise, start the first lesson: teach the first roadmap concept that the returned status lists in `available` (without Python, pick it as `modes.md` says; chat-only, the first whose prerequisites they have shown): follow `../tutor/references/teaching.md` and `../tutor/references/pages.md`. With files, that builds their course home and first lesson page. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.
+Otherwise, start the first lesson: take the first roadmap concept not yet taught or skimmed (in `available`, or placed at target so it still gets its fast skim; without Python, pick as `modes.md` says; chat-only, the first whose prerequisites they have shown) and follow `../tutor/references/teaching.md` and `../tutor/references/pages.md`. With files, that builds their course home, glossary, and first lesson page. If a prerequisite they removed from the list blocks a roadmap concept, say so and why.
