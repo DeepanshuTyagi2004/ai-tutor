@@ -214,6 +214,27 @@ Details **(proposed)**:
 }
 ```
 
+A state may also have `capstone`, one task that combines concepts. It is absent until `capstone set`, and it changes no level, evidence or review date.
+
+```json
+"capstone": {
+  "name": "URL shortener",
+  "concepts": ["caching", "http-basics"],
+  "set": "2026-12-26-1",
+  "attempts": [
+    {
+      "integration": "pass",
+      "defence": "pass",
+      "assisted": false,
+      "passed": true,
+      "source": "assignments/002-capstone/review.md",
+      "date": "2026-12-26",
+      "session": "2026-12-26-1"
+    }
+  ]
+}
+```
+
 ## 7. Levels and evidence
 
 | Level | Meaning |
@@ -293,6 +314,7 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 | `evidence add` | Record a result; an assignment or a test needs its `--level` |
 | `promote` | Raise a level, or refuse and explain what is missing |
 | `review` | Record a due review and set the next date |
+| `capstone set` / `record` | Set a task over two or more concepts, replaceable until it has an attempt; record an attempt once every concept is at its target. It passes when integration and defence pass without help, and nothing follows a pass |
 | `misconception add` / `resolve` | Track recurring mistakes |
 | `specialist check <area>` | Check required sections, version, sources and prerequisite loops |
 | `page build <lesson>` | Build `index.html` from the template, lesson content and saved points |

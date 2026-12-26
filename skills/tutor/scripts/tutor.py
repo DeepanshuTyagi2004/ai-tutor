@@ -116,7 +116,28 @@ def promote(args):
         level = rules.promote(state, args.concept, args.session, store.today())
         used = [e["id"] for e in unused if e["used_for_level"] is not None]
         due = state["concepts"][args.concept]["due"]
-    return {"concept": args.concept, "level": level, "used_evidence": used, "due": due}
+        capstone = rules.capstone_offer(state)
+    result = {"concept": args.concept, "level": level, "used_evidence": used, "due": due}
+    if capstone and "read" in capstone:  # ready and not passed
+        result["capstone"] = capstone
+    return result
+
+
+def capstone_set(args):
+    with store.edit(Path(args.folder)) as state:
+        rules.set_capstone(state, args.name, args.concepts, args.session)
+        capstone = rules.capstone_status(state)
+    return {"capstone": capstone}
+
+
+def capstone_record(args):
+    with store.edit(Path(args.folder)) as state:
+        source = _source(args.folder, args.source)
+        attempt = rules.record_capstone(
+            state, args.integration, args.defence, source, args.session,
+            store.today(), assisted=args.assisted,
+        )
+    return attempt
 
 
 def review(args):
@@ -381,6 +402,31 @@ def build_parser():
         command.add_argument("concept")
         command.add_argument("text")
         command.set_defaults(run=misconception, changes=True)
+
+    capstones = commands.add_parser("capstone", help="manage the capstone")
+    actions = capstones.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "set", parents=[in_subject], help="set a task that combines concepts"
+    )
+    command.add_argument("name")
+    command.add_argument(
+        "--concepts", nargs="+", action="extend", required=True, metavar="ID"
+    )
+    command.add_argument("--session", required=True)
+    command.set_defaults(run=capstone_set, changes=True)
+    command = actions.add_parser(
+        "record", parents=[in_subject], help="record an attempt"
+    )
+    command.add_argument(
+        "--integration", required=True, help=", ".join(rules.RESULTS)
+    )
+    command.add_argument("--defence", required=True, help=", ".join(rules.RESULTS))
+    command.add_argument("--source", required=True, help="a file in the subject folder")
+    command.add_argument("--session", required=True)
+    command.add_argument(
+        "--assisted", action="store_true", help="a hint beyond the first was given"
+    )
+    command.set_defaults(run=capstone_record, changes=True)
 
     specialists = commands.add_parser("specialist", help="manage specialists")
     actions = specialists.add_subparsers(dest="action", required=True)
