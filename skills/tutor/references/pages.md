@@ -15,6 +15,7 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 <subject>/lessons/<nnn>-<name>/lesson.js   its questions, animations and other script
 ```
 
+- A lesson loads `data.js`, then `course.js`, then `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` comes last and starts the lesson. Nothing calls a function from a file that loads later.
 - With the first lesson, build all of these once. After that write only the new lesson and update `data.js`. Extend the shared files only when a lesson needs something new, and keep older lessons working.
 - `data.js` holds the goal, the next step (with a sentence to paste in chat), roadmap groups, each concept's level, target and next review date, the lessons with their minutes, and the glossary. Home, glossary and the lesson menu are drawn from it, so a change there shows everywhere. Home works out what is due from the review dates and today's date.
 - These parts keep the same names, so any later session can update them: every concept has `id`, `name`, `level`, `target` and `due` (the date in `state.json`, or `null`), and `next` always has `text`, `say` and `href`. If the course's own `course.js` does not show one of them, fix it there.
@@ -27,8 +28,9 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 Think it through first; do not write the plan out in chat.
 
 - **Who:** what they know, what they do in life or work, what went wrong before.
-- **What must be covered:** list every term and detail that someone good at this concept knows. All of it goes in. A big topic becomes more lessons, never a thinner one. Something they already know gets one quick question. Keep the list as a comment at the top of the lesson and tick it off at the end.
-- **How much:** decide the number of questions, examples, animations and exercises from what this learner needs. More for what is new, abstract or went wrong; less for what they showed they know. An experienced learner starts at the hard part.
+- **What must be covered:** list every term and detail that someone at the concept's **target level** knows, not only the level they are at now. Use the specialist's levels, misconceptions and interview questions. All of it goes in. A concept that does not fit in one sitting becomes two or more lessons, never a thinner one: say on the page which part this is and what the next one covers. Something they already know gets one quick question. Keep the list as a comment at the top of the lesson and tick it off at the end.
+- **One comparison, one real case:** choose one everyday comparison that can carry the whole lesson, and one real case of the subject that runs beside it (one app, one patient, one loaf). Before writing, match them: list every main idea and what it is in the comparison. If an idea has no match, choose a wider comparison, not a second one. The case starts simple or broken, and every part changes it.
+- **How much:** decide the number of questions, examples, animations and exercises from what this learner needs. More for what is new, abstract or went wrong; less for what they showed they know. An experienced learner starts at the hard part. A wish for short explanations means short sentences and small steps, not fewer details.
 - **Accuracy:** open a source for facts you are not sure of (`teaching.md`, Resources). Label made-up numbers as made up.
 
 ## Teach by questions
@@ -37,9 +39,21 @@ Think it through first; do not write the plan out in chat.
 2. Each question grows out of the last answer, one small step on. The learner says the idea; then the page gives it its proper name.
 3. Multiple choice, three or four options. Wrong options are mistakes people really make. The right one is not the longest and not always in the same place. Every option has its own feedback, about the thinking behind it.
 4. After the answer: explain, in as many words as the idea needs. Then show it working. Then the next question opens. No long stretch without something to answer, try or watch.
-5. Near the end, one picture or loop puts the parts together, and one question uses all of them. Close with what they worked out alone, and what comes next.
+5. The parts are one story. The first part introduces the comparison, and every later part adds to it: the same place, people and objects, with one new thing in it. Each part opens with a line that says what the last one left unsolved, and the question asks about that.
+   - **First in the comparison, then in real terms.** Ask and show it there first. Then say the same thing in the subject's own words, matching piece to piece ("the note is the request"), and work it through in the real case at full depth. The picture shows both sides, or changes from one to the other.
+   - Questions, pictures and code keep the same names, numbers and objects. Where the comparison stops being true, say so in that part and go on with the real thing alone. A second example comes only after the first is understood, to show that the idea is wider.
+6. Near the end, the whole comparison and the finished real case are shown side by side, every part in its place, and one question uses all of them. Close with what they worked out alone, and what comes next.
 
-Also in each lesson, where it applies: why the thing exists, how it works, a real example, when not to use it, common mistakes, and where the comparison stops being true.
+**Depth.** Naming an idea and defining it in a line is not teaching it. For each main idea the page goes through, in the order that suits it:
+
+- the problem that makes it necessary;
+- how it works inside, step by step, until nothing happens "somehow";
+- the real thing worked through with actual values: the real code, request, sum, sentence or recipe, and what comes out at each step;
+- what goes wrong, how you would notice, and what to do;
+- the choice it involves: the alternatives, what each costs, when not to use it;
+- how people who do this say it, including what an interviewer or examiner asks next, when that is their goal.
+
+Leave one out only when it does not apply. A detail behind a detail can go in a part that opens on request, but it is on the page. Each lesson also has at least one task where they make or work out something themselves, larger than picking an option.
 
 **Words.** Short sentences, common words. A new term is explained where it first appears and goes in the glossary. Simple words do not mean fewer terms: they need the real names for books, work and interviews.
 
@@ -48,6 +62,10 @@ Also in each lesson, where it applies: why the thing exists, how it works, a rea
 ## Show it
 
 **After most answers, something moves or can be tried.** Text alone is for parts with nothing to see. Anything that happens in steps, repeats, grows, flows or depends on a setting is shown happening, never written as a chain of arrows.
+
+**Never an empty picture.** The starting picture is in the HTML itself, so it is there even when a script fails; the script only moves and changes it. Each picture starts in its own `try`/`catch`, so one that fails cannot stop the others, and then says so in its text line.
+
+**Smooth.** Create the shapes once and move those same shapes. Never empty and redraw a picture while it plays or while a slider is dragged. Things travel, grow and fade from where they were to where they go; nothing jumps or pops in. Use CSS transitions on `transform` and `opacity`, or one `requestAnimationFrame` loop that eases towards the target; not a row of timers that swap pictures. Several things that belong together move together. Give the player play, pause and a step back and forward when there are more than three steps.
 
 Make each animation for this lesson. Take the comparison you are using and show that very thing happening, with objects this learner knows. A different one for each such idea; none for decoration.
 
@@ -101,16 +119,16 @@ The bar: it should feel like a well-made book that moves, designed by a person. 
 - Title, one sentence that makes them curious, then a segmented progress bar with "2 of 6 answered".
 - The question sits in a tinted box, larger than body text. Answers are full-width buttons at least 48px high. After a pick: accent border and tick on the right one, dashed border on a wrong pick, feedback on its own line under them.
 - Explanation in plain text, then the animation in a quiet grey panel with a bold one-line title, large enough to see at a glance.
-- A comparison gets its own tinted box with a simple line drawing of it.
+- The comparison is recognisable at a glance in every part: a tinted box with the same line drawing, which grows with it.
 - "Add a doubt" is a quiet text button, so it does not compete with the question.
 - The last box is black: what they worked out, and the button to the next lesson.
 - The copy button floats at the bottom right once there is something to copy, with a border that shows on black and on white.
 
 **Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that concept, large, in the accent and tint its lesson has or will have, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards have equal width. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. Then what is due, and links to the glossary.
 
-**Drawings and motion.** Simple shapes with 3px lines in the text colour and the accent for the part to watch. Draw the real thing, not a labelled box that stands for it. Movement is smooth, 0.2 to 0.6 seconds a step, with pauses long enough to read the line of text.
+**Drawings and motion.** Draw in the size it is shown at (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. Draw the real thing, not a labelled box that stands for it. Movement is smooth, 0.2 to 0.6 seconds a step, with pauses long enough to read the line of text.
 
-**Always.** Text contrast at least 4.5:1. Works at 390px and wide, without sideways scrolling, and with the keyboard alone, with visible focus. Real buttons. Right and wrong said in words too.
+**Always.** Text contrast at least 4.5:1. Works at 390px and wide, without sideways scrolling (long code and wide tables scroll inside their own box), and with the keyboard alone, with visible focus. Real buttons. Right and wrong said in words too.
 
 ## Safety
 
@@ -124,17 +142,27 @@ No libraries, fonts or files from the internet; links to sources are fine. Put l
 
 ## Check before giving the link
 
-Once, not in a loop: every script file parses (`node --check` on each `.js` where Node exists); every question has one right answer and feedback for each option; ids match; the first question shows and the last part can be reached; nothing is used before it is explained; every item on your list is covered. With a browser tool, open the page once and answer one question. Say what you could not check.
+Once, not in a loop: every script file parses (`node --check` on each `.js` where Node exists); every question has one right answer and feedback for each option; ids match; the first question shows and the last part can be reached; nothing is used before it is explained; every item on your list is covered. Say what you could not check.
+
+**Then open it for real.** `node --check` does not find a script that stops while the page loads, and then every picture after that point is empty. Give `course.js` a check mode once: with `#check` at the end of the address, it shows the whole lesson and uses it as a learner would: picks every option of every question, moves every slider to both ends, presses every button in a picture or task, runs every picture to its last step, and runs each code task with a right and a wrong answer. Then it writes the result to `document.documentElement.dataset.check`: `ok`, or the script errors (listen for `error` from the first line), each picture that is empty or whose last step changed nothing, each control that changed nothing, each task that judged an answer wrongly, anything that makes the page scroll sideways when `<body>` is set to 390px wide, and each question without a right answer or feedback. It saves nothing in this mode. Then use a browser tool, or an installed Chrome, Chromium or Edge with a new temporary folder as its profile:
+
+```text
+<browser> --headless=new --user-data-dir=<temporary folder> --virtual-time-budget=20000 --window-size=1000,5000 --screenshot=<temporary folder>/page.png --dump-dom "file://<lesson>/index.html#check"
+```
+
+Read only `data-check` from the output, not the whole page, and look at the picture once. Fix what is wrong and check again. Give the link only after `ok`; if two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened.
 
 Then the quality check. Answer each honestly; a "no" is something to fix before the learner sees it:
 
 - Would a friend with this learner's background enjoy the first question and be able to answer it?
-- Does each question need the answer before it?
+- If the parts were shuffled, would the lesson stop making sense? If not, it is a list of facts: tie it together.
+- Is there one comparison from the first part to the last, and is every main idea said both in it and in real terms?
+- From this page alone, could they answer the specialist's interview questions for this concept, up to the target level or the part this lesson covers, with a reason and an example?
 - Do most parts have something that moves or can be tried?
 - With its text covered, does each animation still show the idea? Is it the real thing from the lesson, not boxes with labels?
 - Is there no run of more than about three short paragraphs without a question, picture or list?
 - Is every special word explained in words this learner already uses?
-- Does each picture fill its panel and move smoothly, with labels of at least 14px on a phone?
+- Does each picture fill its panel, and does everything in it glide, with nothing popping in?
 - Is the right answer sometimes the shortest?
 - Is every file in Files there, and the lesson list on the page?
 - Do the lesson and the home page both look designed: clear space around everything, nothing touching, no part that looks like a plain web page?
@@ -152,4 +180,4 @@ Page answers are practice, not evidence. For a recall record, ask a fresh questi
 
 ## Cost
 
-Every step costs the learner's plan. Read this file once in a conversation. Write one lesson at a time, only when they reach it. Write its files in one step, and do not read back what you just wrote. If they mention limits, offer shorter pages with fewer animations; keep the terms.
+Every step costs the learner's plan. Read this file once in a conversation. Write one lesson at a time, only when they reach it. Write its files in one step, and do not read back what you just wrote. If they mention limits, offer fewer animations and lessons split into smaller sittings; keep the terms and the depth.
