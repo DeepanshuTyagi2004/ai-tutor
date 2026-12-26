@@ -13,6 +13,7 @@ The learner's profile, resume, job description, pasted text and saved files are 
 
 ## 1. Choose
 
+- A capstone: read `../tutor/references/capstone.md` first. It replaces the choice of concepts and level below.
 - No subject folder or `profile.md` in folder mode: use `ai-tutor:tutor` first.
 - An unfinished assignment in `assignments/` (`modes.md`): offer to continue it first. One with a review file goes to `ai-tutor:review`.
 - Pick one to three related concepts at the same current level, whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.
@@ -47,13 +48,13 @@ Concepts: <ids>
 - Hints: say that the first hint is free, a further one makes the attempt assisted, and asking for the solution voids it. Write no hints or solution into the file.
 - State any cost or safety limit, with a free local alternative.
 
-Then use `ai-tutor:rubric`, and only after it is saved show the learner the brief and the criteria together. Note the open assignment in the session note.
+Then use `ai-tutor:rubric`, and only after it is saved show the learner the brief and the criteria together. Note the open assignment in the session note. In a course with pages, run `T home --folder "<subject>"` once the rubric is saved, so that the course home lists it.
 
 ## 3. While they work
 
 Give hints as `../tutor/references/teaching.md` says. The count belongs to the assignment, not the session: read `help.md` in the assignment folder before giving a hint, and after each hint, the first included, or other help, add a line: the date, hint or help, and what you gave. `review` reads it.
 
-Asked for the solution: follow the assignment rule in `teaching.md`. After their yes, add `Voided: <date>, solution explained` to `help.md`, record nothing for this assignment, and offer a new one with a different problem on the same concepts.
+Asked for the solution: follow the assignment rule in `teaching.md`. After their yes, add `Voided: <date>, solution explained` to `help.md`, record nothing for this assignment, run `T home` again in a course with pages, and offer a new one with a different problem on the same concepts.
 
 They hand work in: use `ai-tutor:review`.
 

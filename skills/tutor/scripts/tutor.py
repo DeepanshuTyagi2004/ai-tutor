@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Command-line interface for AI Tutor. Prints JSON to standard output."""
 import argparse
+import functools
 import json
 import os
 import sys
@@ -9,9 +10,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # write nothing inside the installed plugin
 
-from ai_tutor import pages, roadmap, rules, specialist, store  # noqa: E402
+from ai_tutor import course, pages, roadmap, rules, specialist, store  # noqa: E402
 
-VERSION = "0.3.5"
+VERSION = "0.4.0"
 
 
 def version(args):
@@ -116,7 +117,39 @@ def promote(args):
         level = rules.promote(state, args.concept, args.session, store.today())
         used = [e["id"] for e in unused if e["used_for_level"] is not None]
         due = state["concepts"][args.concept]["due"]
-    return {"concept": args.concept, "level": level, "used_evidence": used, "due": due}
+        capstone = rules.capstone_offer(state)
+    result = {"concept": args.concept, "level": level, "used_evidence": used, "due": due}
+    if capstone and "read" in capstone:  # ready and not passed
+        result["capstone"] = capstone
+    return result
+
+
+def capstone_set(args):
+    with store.edit(Path(args.folder)) as state:
+        rules.set_capstone(state, args.name, args.concepts, args.session)
+        capstone = rules.capstone_status(state)
+    return {"capstone": capstone}
+
+
+def _same_file(folder, first, second):
+    """True for one file, also under a spelling that differs, such as in case."""
+    if first == second:
+        return True
+    try:
+        return os.path.samefile(Path(folder) / first, Path(folder) / second)
+    except (OSError, ValueError):  # such as a source that is gone
+        return False
+
+
+def capstone_record(args):
+    with store.edit(Path(args.folder)) as state:
+        source = _source(args.folder, args.source)
+        attempt = rules.record_capstone(
+            state, args.integration, args.defence, source, args.session,
+            store.today(), assisted=args.assisted,
+            same=functools.partial(_same_file, args.folder),
+        )
+    return attempt
 
 
 def review(args):
@@ -151,18 +184,29 @@ def misconception(args):
     return {"concept": args.concept, "misconceptions": kept}
 
 
+def home(args):
+    store.load(Path(args.folder))  # refuse a folder that is no subject
+    return {}  # main() writes progress.js, as after a change
+
+
 def _problems(folder, state):
-    """Problems in the state, and in the sources its evidence names."""
+    """Problems in the state, and in the sources its records name."""
     problems = rules.validate(state)
-    for position, record in enumerate(state["evidence"]):
+    named = [
+        (rules.evidence_name(position, record), record)
+        for position, record in enumerate(state["evidence"])
+    ]
+    capstone = state.get("capstone")
+    attempts = capstone.get("attempts") if isinstance(capstone, dict) else None
+    if isinstance(attempts, list):
+        named += [("Capstone attempt %d" % n, a) for n, a in enumerate(attempts, 1)]
+    for name, record in named:
         source = record.get("source") if isinstance(record, dict) else None
         if isinstance(source, str) and source.strip():
             try:
                 store.check_source(folder, source)
             except store.TutorError as error:
-                problems.append(
-                    "%s: %s" % (rules.evidence_name(position, record), error)
-                )
+                problems.append("%s: %s" % (name, error))
     return problems
 
 
@@ -289,7 +333,7 @@ def build_parser():
     session = commands.add_parser("session", help="manage sessions")
     actions = session.add_subparsers(dest="action", required=True)
     command = actions.add_parser("new", parents=[in_subject], help="start a session")
-    command.set_defaults(run=session_new)
+    command.set_defaults(run=session_new, changes=True)
 
     concept = commands.add_parser("concept", help="manage concepts")
     actions = concept.add_subparsers(dest="action", required=True)
@@ -301,13 +345,13 @@ def build_parser():
         "--requires", nargs="+", action="extend", default=[], metavar="ID"
     )
     command.add_argument("--target", type=int, default=rules.DEFAULT_TARGET)
-    command.set_defaults(run=concept_add)
+    command.set_defaults(run=concept_add, changes=True)
     command = actions.add_parser(
         "set-target", parents=[in_subject], help="change a target level"
     )
     command.add_argument("concept")
     command.add_argument("target", type=int)
-    command.set_defaults(run=concept_set_target)
+    command.set_defaults(run=concept_set_target, changes=True)
 
     roadmaps = commands.add_parser("roadmap", help="manage the roadmap")
     actions = roadmaps.add_subparsers(dest="action", required=True)
@@ -319,7 +363,7 @@ def build_parser():
         "--place", nargs="+", action="extend", default=[], metavar="ID=LEVEL"
     )
     command.add_argument("--source", help="the diagnostic file, needed with --place")
-    command.set_defaults(run=roadmap_apply)
+    command.set_defaults(run=roadmap_apply, changes=True)
 
     command = commands.add_parser(
         "place", parents=[in_subject], help="record a diagnostic placement"
@@ -328,7 +372,7 @@ def build_parser():
     command.add_argument("level", type=int)
     command.add_argument("--source", required=True, help="a file in the subject folder")
     command.add_argument("--session", required=True)
-    command.set_defaults(run=place)
+    command.set_defaults(run=place, changes=True)
 
     evidence = commands.add_parser("evidence", help="manage evidence")
     actions = evidence.add_subparsers(dest="action", required=True)
@@ -349,14 +393,14 @@ def build_parser():
         help="required for an assignment (2, 3 or 4, the level of its brief) "
         "and a test (1 to 4, the level tested); refused for other kinds",
     )
-    command.set_defaults(run=evidence_add)
+    command.set_defaults(run=evidence_add, changes=True)
 
     command = commands.add_parser(
         "promote", parents=[in_subject], help="raise a level if it is earned"
     )
     command.add_argument("concept")
     command.add_argument("--session", required=True)
-    command.set_defaults(run=promote)
+    command.set_defaults(run=promote, changes=True)
 
     command = commands.add_parser(
         "review", parents=[in_subject], help="record the answer to a due review"
@@ -365,12 +409,17 @@ def build_parser():
     command.add_argument("--result", required=True, help=", ".join(rules.RESULTS))
     command.add_argument("--source", required=True, help="a file in the subject folder")
     command.add_argument("--session", required=True)
-    command.set_defaults(run=review)
+    command.set_defaults(run=review, changes=True)
 
     command = commands.add_parser(
         "status", parents=[in_subject], help="show levels and due reviews"
     )
     command.set_defaults(run=status)
+
+    command = commands.add_parser(
+        "home", parents=[in_subject], help="bring the course home's data up to date"
+    )
+    command.set_defaults(run=home, changes=True)
 
     misconceptions = commands.add_parser("misconception", help="manage misconceptions")
     actions = misconceptions.add_subparsers(dest="action", required=True)
@@ -380,7 +429,32 @@ def build_parser():
         )
         command.add_argument("concept")
         command.add_argument("text")
-        command.set_defaults(run=misconception)
+        command.set_defaults(run=misconception, changes=True)
+
+    capstones = commands.add_parser("capstone", help="manage the capstone")
+    actions = capstones.add_subparsers(dest="action", required=True)
+    command = actions.add_parser(
+        "set", parents=[in_subject], help="set a task that combines concepts"
+    )
+    command.add_argument("name")
+    command.add_argument(
+        "--concepts", nargs="+", action="extend", required=True, metavar="ID"
+    )
+    command.add_argument("--session", required=True)
+    command.set_defaults(run=capstone_set, changes=True)
+    command = actions.add_parser(
+        "record", parents=[in_subject], help="record an attempt"
+    )
+    command.add_argument(
+        "--integration", required=True, help=", ".join(rules.RESULTS)
+    )
+    command.add_argument("--defence", required=True, help=", ".join(rules.RESULTS))
+    command.add_argument("--source", required=True, help="a file in the subject folder")
+    command.add_argument("--session", required=True)
+    command.add_argument(
+        "--assisted", action="store_true", help="a hint beyond the first was given"
+    )
+    command.set_defaults(run=capstone_record, changes=True)
 
     specialists = commands.add_parser("specialist", help="manage specialists")
     actions = specialists.add_subparsers(dest="action", required=True)
@@ -436,6 +510,10 @@ def main(argv=None):
             file=sys.stderr,
         )
         return 1
+    if getattr(args, "changes", False):  # the state is saved; the page's copy follows
+        warning = course.update(Path(args.folder))
+        if warning:
+            result["progress_warning"] = warning
     print(json.dumps(result))
     return 0
 

@@ -15,7 +15,7 @@ A learner expected to be taught on a page, not in the terminal. The owner wants 
 ## Decisions
 
 - The plugin is a light set of instructions, guidelines and process. The learner's agent does the building. The instructions carry the look and quality bar of the sample the owner approved: exact colours, type, spacing and page parts, with no page code.
-- `skills/tutor/references/pages.md` holds the rules: files, planning, teaching by questions, animations, behaviour, look, safety, checking, and what to do when points come back.
+- `skills/tutor/references/pages.md` holds the rules: files, planning, teaching by questions, animations, behaviour, look, safety and checking. What to do when points come back is in `page-replies.md`.
 - Lessons ask one everyday, common-sense question at a time. Lesson questions are multiple choice. Tests, assignments and interviews use the learner's own work.
 - No important term or detail is skipped, however long the course gets.
 - The agent makes every animation for the lesson and the learner. No sample lesson, question or animation ships, not even in the instructions.

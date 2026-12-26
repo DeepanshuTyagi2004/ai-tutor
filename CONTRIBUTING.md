@@ -46,7 +46,7 @@ Scenarios have so far been run only on macOS. A scenario with a read-only folder
 |---|---|
 | `skills/<name>/SKILL.md` | One step of the tutoring loop: what the AI does and asks. Under 500 lines |
 | `skills/tutor/references/` | Rules that several skills share. Skills read them through `../tutor/` |
-| `skills/tutor/scripts/` | The script: saved state, levels, review dates and checks. It also builds pages of lessons made by version 0.1 |
+| `skills/tutor/scripts/` | The script: saved state, levels, review dates and checks. It also writes `course/progress.js` for the course home, and builds pages of lessons made by version 0.1 |
 | `skills/tutor/assets/` | The page template for lessons made by version 0.1 |
 | `tests/` | Unit, page and scenario tests, with their fixtures |
 | `docs/superpowers/specs/` | The design. Change it first when behaviour changes |

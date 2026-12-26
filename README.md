@@ -55,7 +55,7 @@ What should happen:
 1. **Setup questions.** A few questions asked together, as clickable choices where your client has them: the folder (a full path you can accept), your goal, what you already know and the like. Answer in one go, skip any, or say "just start". Nothing is created until you say yes to a folder. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
 2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This takes a little time and uses your AI plan: see [Use less of your plan](#use-less-of-your-plan).
 3. **Level check.** Three to five questions: three or four at once, then one more message only if an answer leaves your level unclear. You can skip it. This check can place you at level 0, 1 or 2.
-4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it. After a lesson the tutor may suggest one change with its reason, such as a short extra lesson or skipping what you already know. Nothing changes until you say yes.
+4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it. Without a job description or a syllabus, it also says what it assumed and what it left out, and you can ask for a scope check against one official page. After a lesson the tutor may suggest one change with its reason, such as a short extra lesson or skipping what you already know. Nothing changes until you say yes.
 5. **First lesson.** It starts in the same reply that saves the roadmap, as a web page on your computer that asks one question at a time and explains as you go. It gives you the link.
 
 Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
@@ -82,15 +82,17 @@ This leaves out your own settings, other plugins and connected tools for that se
 
 Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. From version 0.3 lessons are deeper and are tested in a browser before you get them: twenty-one such setups or first lessons cost about $0.62 to $1.10. All these figures are from before the fact check was added, which costs more: in one trial, about a quarter more tokens over setup and a first lesson. The first lesson costs the most, because it also builds the look and the course home.
 
+Version 0.4.0 has not been measured against these figures. In one trial lesson its pages held about twice as much code as a 0.3.5 lesson on another topic, so expect it to cost more. Size targets were added after that trial, and nobody has measured their effect.
+
 ## How it works
 
 ### Lessons and study pages
 
 Each concept is taught on an HTML page in your folder, made by the AI for you and your topic. Nothing ready-made ships with the plugin, only the rules the AI follows.
 
-- A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try.
+- A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try. Once you have an earlier concept, a short warm-up opens a lesson. Each new lesson page ends with a teach-back you can skip and a line on what you practised.
 - Before you get a new lesson, a second AI agent that did not write it checks its main claims, code and answers against web pages. The lesson says when, and against what. If no second agent or web access is there, it says it was not independently checked. This uses more of your AI plan.
-- A course home page lists your lessons and levels, and a glossary keeps every new word.
+- A course home page has tabs for lessons, exercises, assignments, tests and your progress to your targets, with the reviews that are due above them. It says what to learn first where order matters, and links to the work you passed. A glossary keeps every new word.
 - Write a doubt anywhere on the page, press the copy button, and paste the block into the chat. The tutor answers on the page. Reload to see it.
 
 Pages differ between learners, and one can have a mistake: tell the tutor and it fixes the page. Prefer to learn in the chat, or want shorter pages to save usage? Say so.
@@ -100,6 +102,8 @@ Pages differ between learners, and one can have a mistake: tell the tutor and it
 Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
 
 You can do assignments in any tool. The tutor reads your code first and asks before it runs it.
+
+A roadmap for a role goal also names a capstone: one task that needs several concepts together. It is optional, and is offered once, when every concept it joins is at its target. It passes when the work and your defence of how its parts affect each other both pass without help. It changes no level.
 
 ### Levels and tests
 
@@ -141,7 +145,7 @@ Drills, mock rounds with a scorecard at the end, and multi-round loops across se
   specialists/  sessions/  lessons/  assignments/  tests/  interviews/
 ```
 
-Only the script writes `state.json`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The rest is Markdown, the web pages the AI writes, and your own work.
+Only the script writes `state.json`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The script also writes `course/progress.js`, the copy of your levels and proof for the course home. The rest is Markdown, the web pages the AI writes, and your own work.
 
 ## Without Python or files
 
@@ -216,7 +220,11 @@ Unit and page tests pass on macOS. The page tests cover only the page template f
 
 ### Grading consistency
 
-With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
+With claude-sonnet-5-6, three generated specialists and two graders each rated seven prepared answers: 42 of 42 results matched the expected ones, and no bad answer passed. **This covers system design only**, with prepared defence notes instead of a live learner. Two earlier rounds, with hand-run graders, did not meet the bar. The run was not repeated for version 0.4.0. Prepared answers for LLM engineering exist, but have never been run. The specialist instructions have had small changes since. The full results are in the history: `git show 006c488:spikes/2026-12-25-specialist-consistency/RESULTS.md`.
+
+### New in version 0.4.0, not tried with a live tutor
+
+The confidence buttons, warm-up, teach-back, course home with tabs, scope check and capstone have never run in a live course. The script behind them has automated tests. One lesson and several course homes were built from the written rules by an AI agent and used by script in Chrome.
 
 ### Pages made by the AI
 
@@ -260,7 +268,8 @@ These are scripted conversations in [tests/scenarios/](tests/scenarios/), run li
 
 ### Planned and not done
 
-- Grading tests for subjects other than system design.
+- A live run of the grading tests for LLM engineering.
+- A usage comparison of 0.3.5 and 0.4.0.
 - A full loop by hand, from first question to level 3 ([docs/manual-checks.md](docs/manual-checks.md)).
 - Starting a subject in Claude Code and continuing it in Codex.
 - A chat-only client.

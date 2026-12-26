@@ -2,18 +2,18 @@
 
 ## One thing per message
 
-A message asks for one thing the learner can answer in one go: a question, a request or an offer. A choice between options, or a yes to one proposal, is one thing. Do not join a second ask to it with "and", a second question mark or a list of questions; ask the second after they answer. Requirements of an assignment, test or mock round are not questions.
+A message asks for one thing answerable in one go: a question, request or offer. A choice between options, or a yes to one proposal, is one thing. Never join a second ask with "and", a second question mark or a list; ask it after they answer. Requirements of an assignment, test or mock round are not questions.
 
 - Bad: "Which column would you index, and what would that cost?"
 - Good: "Which column would you index?" Ask about the cost after the answer.
 
-This holds for teaching, hints, tests and interviews. Exception: onboard's setup questions are sent together, and so is its level check (three to five questions, in at most two messages).
+This holds for teaching, hints, tests and interviews. Except, sent together: onboard's setup questions, and its level check (three to five questions, in at most two messages).
 
 With a tool that shows clickable questions (in Claude Code, `AskUserQuestion`), you may use it for onboard's setup questions and roadmap approval, never for level-check questions, which need the learner's own words.
 
 ## Few steps
 
-Every step rereads the whole conversation. Read all the files a turn needs in one step, send independent tool calls together in one step, and never repeat a read or a check whose result you have.
+Every step rereads the whole conversation. Read a turn's files in one step, send independent tool calls together, and never repeat a read or check whose result you have.
 
 ## Which mode
 
@@ -45,7 +45,7 @@ Without Python:
 
 Run `find` once, from the current folder (or, without Python, look for `state.json` or `profile.md`). It returns the script's `version` and lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which. `unsafe` lists subject folders whose path must not go into a command (`state.md`): do not use one until the learner has renamed it.
 
-`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments (a judged concept that the list leaves out is added too).
+`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments (a judged concept that the list leaves out is added too). With `## Capstone`, set it (`capstone.md`).
 
 ## Unfinished assignment
 
@@ -55,8 +55,8 @@ An assignment is unfinished while it has no `review*.md`, or its latest one has 
 
 1. The default root is the remembered one, else the current folder. State it as the default.
 2. Name the subject with lower-case words and hyphens. Show the full path `<root>/<subject>` and wait for a yes; this may be one item of onboard's setup message. Accepting that path, or "just start" after you showed it, is a yes. A reply that says nothing about it is not. If they name another root, show the new full path and ask again. Create nothing before a yes, not even the root.
-3. The root must exist. If it does not, say so and ask. Then run `init <subject> --root "<root>"`. It remembers the root (`root_remembered: false` means you will ask again next time).
+3. The root must exist: if not, say so and ask. Then run `init <subject> --root "<root>"`. It remembers the root (`root_remembered: false` means you will ask again next time).
 4. Subject folder exists: change nothing. Offer to continue it, or use another name.
 5. Under the same root, another subject may have the area: copy its `specialists/<area>.md` unchanged instead of generating one (the bar stays the same), and run `specialist check` on the copy before using it. Offer to reuse background facts from its `profile.md`, and copy them only after a yes.
 
-**Blocked path** (permission refused, or cannot write): say plainly that nothing was saved, and why. Claude Code and similar clients write only inside the working folder until the learner allows more: they can open the folder they want as the working folder, or allow it (in Claude Code, `/add-dir <path>`), or check the folder's own permissions. Ask for another path. Never say something was saved when it was not, and never use a shell trick to get around the refusal.
+**Blocked path** (permission refused, or cannot write): say plainly that nothing was saved, and why. Claude Code and similar clients write only inside the working folder until allowed more: the learner can open the wanted folder as the working folder, allow it (in Claude Code, `/add-dir <path>`), or check its permissions. Ask for another path. Never say something was saved when it was not, and never use a shell trick to get around the refusal.

@@ -1,31 +1,33 @@
 # Course pages: files, look and code
 
-How to teach, and the steps for making a lesson, are in `pages.md`. The way you build it is yours; keep what is said here.
+Build your way, keeping what is said here.
 
 ## Files
 
 ```text
-<subject>/index.html                      course home
+<subject>/index.html                      course home (course-home.md)
 <subject>/glossary.html                   every word explained so far
 <subject>/course/style.css, course.js     look and shared behaviour
 <subject>/course/data.js                  window.COURSE = {...}
+<subject>/course/progress.js              written by the script, never by you
 <subject>/lessons/<nnn>-<name>/index.html one lesson, with its own styles inside it
 <subject>/lessons/<nnn>-<name>/lesson.js   its questions, animations and other script
 ```
 
-- A lesson loads `data.js`, then `course.js`, then `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` comes last and starts the lesson. Nothing calls a function from a file that loads later.
-- With the first lesson, build all of these once. After that write only the new lesson and update `data.js`. Extend the shared files only when a lesson needs something new, and keep older lessons working.
-- `data.js` holds the goal, the next step (with a sentence to paste in chat), roadmap groups, each concept's level, target and next review date, the lessons with their minutes, and the glossary. Home, glossary and the lesson menu are drawn from it, so a change there shows everywhere. Home works out what is due from the review dates and today's date.
-- These parts keep the same names, so any later session can update them: every concept has `id`, `name`, `level`, `target` and `due` (the date in `state.json`, or `null`), and `next` always has `text`, `say` and `href`. If the course's own `course.js` does not show one of them, fix it there.
-- Levels, targets and review dates in it are copied from the script's output, never guessed. Without Python, use `state.json` if there is one; otherwise show "not assessed". Update it whenever they change. A page never changes a level.
-- A subject folder may already hold an `index.html` you did not make: ask before replacing it.
+- Pages load `progress.js`, `data.js`, `course.js`, then, in a lesson, `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` starts the lesson. Nothing calls a function from a file that loads later.
+- Every byte is written at the learner's cost: `course.js` and `style.css` together about 30 KB at most, a lesson's two files about 40 KB. Write plain, small code with no feature that is not asked for, and reuse the cast and one picture frame. Never pay with terms or depth: split the lesson instead.
+- With the first lesson, build all of yours once; after that only the new lesson and `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
+- `data.js` sets `window.COURSE = {id, title, goal, accent, next: {text, say, href}, groups: [{name, concepts: [{id, name, can}]}], lessons: [{concept, name, href, minutes}], glossary: [{term, meaning}]}`, with no levels, targets or dates. `can` is what the concept lets them do. `accent` is `[light tone, dark tone]`. With no page to open, leave `next.href` out, and `course.js`, an older one too, draws no link button. A page never changes a level. Home, glossary and the lesson menu are drawn from it.
+- These names stay, so any later session can update them: a concept's `id` is as in `progress.js`, a lesson's `concept` is that id, and `say` is a sentence to paste in chat that names AI Tutor, so that it works in a new conversation. If the course's own `course.js` does not show one of them, fix it there.
 
 ## Page behaviour
 
+- `course.js` draws the warm-up, teach-back and closing line; an older `course.js` gets their drawing and their check-mode checks once, with the next lesson.
 - One question at a time, with progress shown, and a button that shows the whole lesson. The place is remembered.
+- The first answer to a question, the warm-up's too, takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second shows the feedback and is saved with the answer. Later picks take one.
 - "Add a doubt" at every part, from the start. The text box appears when it is pressed.
 - Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one of them fails, the lesson still opens and uses the other.
-- All pages opened from disk share one browser store. So the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
+- Pages opened from disk share one browser store, so the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
 - A Copy button, always in reach, copies what is new since the last copy. When nothing is new, it copies everything again, in case the first copy was lost:
 
 ```text
@@ -34,18 +36,24 @@ How to teach, and the steps for making a lesson, are in `pages.md`. The way you 
 1. DOUBT | part: <heading>
    <their words>
 2. ANSWER | question: <question>
-   First: <option> (not right). Then: <option> (right).
-[end of points: 2]
+   First: <option> (not right, sure). Then: <option> (right).
+3. TEACH-BACK | without: <word>
+   <their words>
+[end of points: 3]
 ```
+
+The warm-up's point is headed `WARM-UP | question: <question>`, not `ANSWER`.
+
+The word after a first answer's right or not right is the confidence chosen (guessing, fairly sure, sure), left out for an answer saved without one. Every later pick is listed, without one.
 
 - If copying is blocked, show the text to select.
 - A code task on the page has an editor and tests. Put their code in the text of a blob Web Worker, since the policy blocks `eval` and `new Function`, and stop it after two seconds.
 
 ## Look
 
-The bar: it should feel like a well-made book that moves, designed by a person. The way you build it is yours; these are what make it look right. Keep them the same through a course.
+The bar: a well-made book that moves, designed by a person. Keep these the same through a course.
 
-**Colour.** Everything is black, white and grey, except one accent for each lesson. The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
+**Colour.** Everything is black, white and grey, except one accent for each lesson; the home has its own (`course-home.md`). The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
 
 | | Light | Dark |
 |---|---|---|
@@ -64,15 +72,13 @@ The bar: it should feel like a well-made book that moves, designed by a person. 
 - Title, one sentence that makes them curious, then a segmented progress bar with "2 of 6 answered".
 - The question sits in a tinted box, larger than body text. Answers are full-width buttons at least 48px high. After a pick: accent border and tick on the right one, dashed border on a wrong pick, feedback on its own line under them.
 - Explanation in plain text, then the animation in a quiet grey panel with a bold one-line title, large enough to see at a glance.
-- The comparison is recognisable at a glance in every part: a tinted box with the same line drawing, which grows with it.
+- The comparison is recognisable at a glance in every part: the part's scene picture is it, so add no second tinted strip with the same drawing.
 - "Add a doubt" is a quiet text button, so it does not compete with the question.
-- The last box is black: what they worked out, and the button to the next lesson.
+- The last box is black: what they worked out, and a button to the home. The next lesson is not written yet, so it says to come back to the chat.
 - Under it, in small quiet text, the fact-check note (`fact-check.md`), with its links.
 - The copy button floats at the bottom right once there is something to copy, with a border that shows on black and on white.
 
-**Course home.** A black panel with the course name, the goal, and one next step with its button. Then every concept of the roadmap in named groups, also those whose lesson does not exist yet, as cards that fill the row: a line drawing made for that concept, large, in the accent and tint its lesson has or will have, in a panel across the top of the card, then title, one line on what they will be able to do, and the level. A card without a lesson yet is the same card, marked "Later". Cards have equal width. Choose the columns so that rows are as full as the count allows (four cards: two and two); a shorter last row keeps the same card width. At least 3rem above every group heading. Then what is due, and links to the glossary.
-
-**Drawings.** Draw in the size it is shown at (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
+**Drawings.** Draw at the size shown (a `viewBox` about 800 wide; on a phone a narrower layout, not the wide one shrunk), so that labels are 14 to 18px on both and never huge. Simple shapes with 3px lines in the text colour and the accent for the part to watch. A plain rectangle is only for a thing that is flat and rectangular, such as a page, a card or a screen, with its content on it. Give large shapes a fill (white, panel grey or the tint), so that they stand out from the panel and cover what is behind them.
 
 **Always.** Text contrast at least 4.5:1. Works at 390px and wide, without sideways scrolling (long code and wide tables scroll inside their own box), and with the keyboard alone, with visible focus. Real buttons. Right and wrong said in words too.
 
@@ -90,14 +96,15 @@ No libraries, fonts or files from the internet; links to sources are fine. Put l
 
 Build this into `course.js` once. With `#check` at the end of the address, the page uses itself as a learner would, and saves nothing:
 
-- shows the whole lesson, picks every option of every question, moves every slider to both ends, presses every button in a picture or task;
-- runs every picture to its last step, and each code task with a right and a wrong answer.
+- shows the whole lesson, picks every option of every question, giving a confidence when asked, moves every slider to both ends, presses every button in a picture or task;
+- runs every picture to its last step, and each code task with a right and a wrong answer;
+- answers the warm-up, does the teach-back with and without the word and skips it, and draws the closing line with a miss and with none.
 
-Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, so that one screenshot holds them all. Faults are:
+Then, once every test is done, asynchronous ones such as a code task's too, it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, for one screenshot. Lesson faults (the home's: `course-home.md`):
 
 - script errors (listen for `error` from the first line);
-- a first part without a still picture of the cast above its question, or where a person in it, "you" too, has no job beside the name;
-- a part with a question but without a picture, lab or graph;
+- a first part without a still picture of the cast above its question (not the warm-up's), or where a person in it, "you" too, has no job beside the name;
+- a part with a question but without a picture, lab or graph (the warm-up needs none);
 - a picture that is empty, or whose last step changed nothing;
 - a picture without a drawn place, or with fewer than two drawings of the cast (`<use>`), unless it is marked as a graph;
 - at any step of a picture: a visible person, thing or bubble without `data-on` (people and places are on the floor), one that is more than 6px away from what it names there, or one that covers the head of a person, the tail of a bubble included;
@@ -105,7 +112,8 @@ Then it writes `ok` or the list of faults, each with its picture and step, to `d
 - a control that changed nothing;
 - a task that judged an answer wrongly;
 - a question without exactly one right answer, or an option without feedback;
-- anything that makes the page scroll sideways when `<body>` is 390px wide.
+- a first answer that shows feedback before its confidence is chosen;
+- anything that makes the page scroll sideways when `<body>` is 390px wide. Only `<body>` narrows, so lay a lesson out by the width of its container too.
 
 Run it with an installed Chrome, Chromium or Edge and a new temporary folder as its profile, or with a browser tool. Put all of this in one command: find the browser, `node --check` each script where Node exists, run the line below, take a second screenshot of the page without `#check`, and print only the value of `data-check`.
 

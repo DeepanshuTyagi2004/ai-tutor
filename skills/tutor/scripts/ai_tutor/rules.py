@@ -16,6 +16,12 @@ DEFAULT_TARGET = 3
 BRIEF_LEVELS = (2, 3, 4)  # levels an assignment brief can be set at
 TEST_LEVELS = (1, 2, 3, 4)
 UNSTATED_BRIEF_LEVEL = 2  # for assignments recorded without a level
+# Named in the output when needed. The condition keeps an agent from reading the
+# file again only to learn that the capstone was already offered.
+CAPSTONE_RULES = (
+    "references/capstone.md, unless ## Capstone in roadmap.md has an Offered or "
+    "Declined line and no Waiting line"
+)
 INTERVALS = (2, 7, 21, 60)  # days until the next review, by review step
 
 KINDS = ("recall", "exercise", "assignment", "defence", "test")  # not "diagnostic"
@@ -586,6 +592,125 @@ def resolve_misconception(state, id, text):
     found.remove(text)
 
 
+# --- the capstone ---------------------------------------------------------
+# One optional task over several concepts. It changes no level and no evidence,
+# and the state has no `capstone` key until one is set.
+
+
+def _sound_capstone(state: dict) -> None:
+    """Refuse to change a damaged capstone, so that nothing in it is lost."""
+    if "capstone" in state and _capstone_damage(state):
+        raise TutorError(
+            "The capstone in state.json is damaged: run `validate` to find the "
+            "problem."
+        )
+
+
+def set_capstone(state, name, concepts, session) -> None:
+    """Set the capstone, or replace one that has no attempt yet."""
+    _sound_capstone(state)
+    if not name.strip():
+        raise TutorError("A capstone needs a name.")
+    if len(concepts) < 2 or len(set(concepts)) != len(concepts):
+        raise TutorError("A capstone needs two or more different concepts.")
+    for id in concepts:
+        _concept(state, id)
+    _check_latest_session(state, session, "Set a capstone")
+    if state.get("capstone", {}).get("attempts"):
+        raise TutorError(
+            "The capstone already has an attempt, so it cannot be replaced."
+        )
+    state["capstone"] = {
+        "name": name,
+        "concepts": list(concepts),
+        "set": session,
+        "attempts": [],
+    }
+
+
+def record_capstone(
+    state, integration, defence, source, session, today, assisted=False,
+    same=str.__eq__,
+) -> dict:
+    """Record one attempt and return it. It passes when both results pass and no
+    help was given. `same` says whether two sources are one file."""
+    for result in (integration, defence):
+        if result not in RESULTS:
+            raise TutorError("A result must be one of: %s." % ", ".join(RESULTS))
+    _check_latest_session(state, session, "Record a capstone attempt")
+    if "capstone" not in state:
+        raise TutorError("There is no capstone. Set one with `capstone set`.")
+    _sound_capstone(state)
+    found = capstone_status(state)
+    # This also keeps a source from passing twice: nothing follows a pass.
+    if found["passed"]:
+        passed = next(a for a in state["capstone"]["attempts"] if a["passed"])
+        raise TutorError(
+            "The capstone already passed, from %s. It takes no new attempt."
+            % passed["source"]
+        )
+    for earlier in state["capstone"]["attempts"]:
+        if earlier["assisted"] != bool(assisted) and same(earlier["source"], source):
+            if earlier["assisted"]:
+                raise TutorError(
+                    "%s is already recorded with --assisted, and a source keeps "
+                    "that. Run this again with --assisted, or save new work to a "
+                    "new review file." % source
+                )
+            raise TutorError(
+                "%s is already recorded without --assisted, and a source keeps "
+                "that. Only new work in a new review file can be recorded." % source
+            )
+    if found["missing"]:
+        raise TutorError(
+            "The capstone is not ready. Bring these concepts to their target "
+            "first: %s." % ", ".join(repr(id) for id in found["missing"])
+        )
+    attempt = {
+        "integration": integration,
+        "defence": defence,
+        "assisted": bool(assisted),
+        "passed": _passes(integration, defence, assisted),
+        "source": source,
+        "date": today.isoformat(),
+        "session": session,
+    }
+    state["capstone"]["attempts"].append(attempt)
+    return attempt
+
+
+def _passes(integration, defence, assisted) -> bool:
+    return integration == defence == "pass" and not assisted
+
+
+def capstone_status(state) -> "dict | None":
+    """What the capstone still needs. None when there is none or it is damaged."""
+    if "capstone" not in state or _capstone_damage(state):
+        return None
+    capstone, concepts = state["capstone"], _sound(state)["concepts"]
+    missing = [
+        id
+        for id in capstone["concepts"]
+        if id not in concepts or concepts[id]["level"] < concepts[id]["target"]
+    ]
+    return {
+        "name": capstone["name"],
+        "concepts": capstone["concepts"],
+        "ready": not missing,
+        "passed": any(a["passed"] for a in capstone["attempts"]),
+        "missing": missing,
+        "attempts": len(capstone["attempts"]),
+    }
+
+
+def capstone_offer(state) -> "dict | None":
+    """capstone_status, naming the rules to read when it can be worked on."""
+    found = capstone_status(state)
+    if found and found["ready"] and not found["passed"]:
+        found["read"] = CAPSTONE_RULES
+    return found
+
+
 # --- validation and status ------------------------------------------------
 # state.json can be edited by hand, so nothing here assumes a value's type.
 
@@ -723,6 +848,63 @@ def loops(requires: dict) -> list:
     return found
 
 
+_CAPSTONE_FIELDS = {
+    "name": _is_text,
+    "concepts": lambda v: _is_texts(v) and len(set(v)) == len(v) >= 2,
+    "set": _is_session,
+    "attempts": lambda v: isinstance(v, list),
+}
+
+_ATTEMPT_FIELDS = {
+    "integration": lambda v: v in RESULTS,
+    "defence": lambda v: v in RESULTS,
+    "assisted": lambda v: type(v) is bool,
+    "passed": lambda v: type(v) is bool,
+    "source": _is_text,
+    "date": _is_date,
+    "session": _is_session,
+}
+
+
+def _capstone_damage(state: dict) -> list:
+    """Problems that stop the capstone from being used."""
+    capstone = state["capstone"]
+    problems = _bad_fields("The capstone", capstone, _CAPSTONE_FIELDS)
+    if problems:
+        return problems
+    problems = [
+        "The capstone names the unknown concept %r." % id
+        for id in capstone["concepts"]
+        if id not in state["concepts"]
+    ]
+    for number, attempt in enumerate(capstone["attempts"], 1):
+        owner = "Capstone attempt %d" % number
+        found = _bad_fields(owner, attempt, _ATTEMPT_FIELDS)
+        if not found and attempt["passed"] != _passes(
+            attempt["integration"], attempt["defence"], attempt["assisted"]
+        ):
+            found = ["%s has a passed that does not fit its results." % owner]
+        problems.extend(found)
+    return problems
+
+
+def _capstone_problems(state: dict, sessions: set) -> list:
+    """The damage, or else any session the capstone names that does not exist."""
+    problems = _capstone_damage(state)
+    if problems:
+        return problems
+    capstone = state["capstone"]
+    named = [("The capstone", capstone["set"])] + [
+        ("Capstone attempt %d" % number, attempt["session"])
+        for number, attempt in enumerate(capstone["attempts"], 1)
+    ]
+    return [
+        "%s has the unknown session %s." % (owner, session)
+        for owner, session in named
+        if session not in sessions
+    ]
+
+
 def validate(state) -> list:
     """Every problem found in the state. Sources are checked by the caller."""
     problems, sessions = [], set()
@@ -780,7 +962,40 @@ def validate(state) -> list:
             problems.append(
                 "%s has the unknown session %s." % (owner, record["session"])
             )
+    if "capstone" in state:
+        problems.extend(_capstone_problems(state, sessions))
     return problems
+
+
+def _sound(state) -> dict:
+    """The state without its damaged entries, which validate() reports."""
+    return {
+        "sessions": [s for s in state["sessions"] if _is_session(s)],
+        "evidence": [
+            e for e in state["evidence"] if not _bad_fields("", e, _EVIDENCE_FIELDS)
+        ],
+        "concepts": {
+            id: c
+            for id, c in state["concepts"].items()
+            if not _concept_problems(id, c)
+        },
+    }
+
+
+def _needed_level(concept) -> int:
+    """The level at which a concept counts as met. 2 for a missing or damaged one."""
+    return 2 if concept is None else min(2, concept["target"])
+
+
+def _unmet(sound: dict, concept: dict) -> list:
+    """The prerequisites of this concept that are not met."""
+    concepts = sound["concepts"]
+    return [
+        id
+        for id in concept["requires"]
+        if id not in concepts
+        or concepts[id]["level"] < _needed_level(concepts[id])
+    ]
 
 
 def status(state, today) -> dict:
@@ -788,20 +1003,8 @@ def status(state, today) -> dict:
     warnings = validate(state)
     concepts = state["concepts"]
     # Damaged entries are reported above and left out of the calculations.
-    sound = {
-        "sessions": [s for s in state["sessions"] if _is_session(s)],
-        "evidence": [
-            e for e in state["evidence"] if not _bad_fields("", e, _EVIDENCE_FIELDS)
-        ],
-        "concepts": {
-            id: c for id, c in concepts.items() if not _concept_problems(id, c)
-        },
-    }
+    sound = _sound(state)
     with_evidence = {e["concept"] for e in sound["evidence"]}
-
-    def met(id):
-        concept = sound["concepts"].get(id)
-        return concept is not None and concept["level"] >= min(2, concept["target"])
 
     listed, available, due = {}, [], []
     for id, concept in concepts.items():
@@ -814,7 +1017,7 @@ def status(state, today) -> dict:
             promotion_gap=promotion_gap(sound, id),
             test_ready=test_ready(sound, id),
         )
-        unmet = [required for required in concept["requires"] if not met(required)]
+        unmet = _unmet(sound, concept)
         started = concept["level"] > 0 or id in with_evidence
         if concept["level"] < concept["target"] and (started or not unmet):
             available.append(id)
@@ -830,10 +1033,70 @@ def status(state, today) -> dict:
         ):
             due.append((concept["due"], id))
     due.sort()
-    return {
+    found = {
         "concepts": listed,
         "due_now": [{"concept": id, "due": day} for day, id in due[:3]],
         "due_total": len(due),
         "available": available,
         "warnings": warnings,
     }
+    capstone = capstone_offer(state)
+    if capstone is not None:
+        found["capstone"] = capstone
+    return found
+
+
+# --- the course home ------------------------------------------------------
+
+
+def _proof(record: dict) -> dict:
+    """What one passed record shows."""
+    kind, level = record["kind"], record.get("level")
+    if kind == "diagnostic":
+        level = record["used_for_level"]
+    elif record["due_review"]:
+        kind = "review"
+    return {
+        "kind": kind,
+        "level": level,
+        "assisted": record["assisted"],
+        "date": record["date"],
+        "source": record["source"],
+    }
+
+
+def course_progress(state: dict) -> dict:
+    """What the course home shows for each sound concept."""
+    sound = _sound(state)
+    passed = [
+        e
+        for e in sound["evidence"]
+        # A placement at level 0 used nothing and shows nothing.
+        if e["result"] == "pass"
+        and not (e["kind"] == "diagnostic" and e["used_for_level"] is None)
+    ]
+    with_evidence = {e["concept"] for e in sound["evidence"]}
+    concepts = {}
+    for id, concept in sound["concepts"].items():
+        # Level 0 is always below the target.
+        locked = concept["level"] == 0 and id not in with_evidence
+        concepts[id] = {
+            "name": concept["name"],
+            "level": concept["level"],
+            "target": concept["target"],
+            "due": concept["due"],
+            "test_ready": test_ready(sound, id),
+            "needs": [
+                {
+                    "id": required,
+                    "level": _needed_level(sound["concepts"].get(required)),
+                }
+                for required in (_unmet(sound, concept) if locked else [])
+            ],
+            "proof": [_proof(e) for e in passed if e["concept"] == id],
+        }
+    found = {"concepts": concepts}
+    capstone = capstone_status(state)
+    if capstone is not None:
+        found["capstone"] = capstone
+    return found

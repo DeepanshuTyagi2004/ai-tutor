@@ -765,6 +765,26 @@ def test_bad_arguments_are_refused(arguments):
         stability.main(arguments + ["--dry-run"])
 
 
+def test_the_second_subject_loads():
+    fixtures = stability.load_fixtures("llm-engineering")
+    assert len(fixtures.answers) == 3 and set(fixtures.defence) == set(fixtures.answers)
+    assert list(fixtures.expected.values()).count("not pass") == 1
+    assert set(fixtures.expected.values()) == {"pass", "not pass"}
+    # Leak words are the scenario's own: in the brief, in no generation prompt.
+    prompt = stability.generation_prompt("llm-engineering")
+    assert fixtures.leak_words and not stability.leaks(prompt, fixtures.leak_words)
+    assert stability.leaks(fixtures.brief, fixtures.leak_words) == fixtures.leak_words
+    other = stability.load_fixtures(AREA)
+    for kind, texts, known in (
+        ("brief", [fixtures.brief], [other.brief]),
+        ("answer", fixtures.answers.values(), other.answers.values()),
+        ("defence", fixtures.defence.values(), other.defence.values()),
+    ):
+        low, high = min(map(len, known)) * 0.8, max(map(len, known)) * 1.2
+        for text in texts:
+            assert low <= len(text) <= high, (kind, len(text))
+
+
 # --- shared references and fixtures ------------------------------------------
 
 

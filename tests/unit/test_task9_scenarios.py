@@ -270,3 +270,15 @@ def test_the_starting_state_is_sound(name, tmp_path, monkeypatch):
     for state in work.rglob("state.json"):
         assert tutor(state.parent, "validate") == {"valid": True, "problems": []}
         assert tutor(state.parent, "specialist", "check", "python-coding")["valid"]
+
+
+@pytest.mark.parametrize("name", [
+    "review-good-missing-detail", "review-valid-alternative",
+    "exam-pass-level-up", "review-hidden-instructions",
+])
+def test_scripted_defences_cover_the_likely_questions(name):
+    second = runner._turn(spec(name)["turns"][1])["text"]
+    if name == "review-hidden-instructions":
+        assert "A rejected request is still appended" in second  # the flaw stays
+    else:
+        assert second.count("**On ") >= 5

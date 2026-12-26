@@ -214,6 +214,27 @@ Details **(proposed)**:
 }
 ```
 
+A state may also have `capstone`, one task that combines concepts. It is absent until `capstone set`, and it changes no level, evidence or review date.
+
+```json
+"capstone": {
+  "name": "URL shortener",
+  "concepts": ["caching", "http-basics"],
+  "set": "2026-12-26-1",
+  "attempts": [
+    {
+      "integration": "pass",
+      "defence": "pass",
+      "assisted": false,
+      "passed": true,
+      "source": "assignments/002-capstone/review.md",
+      "date": "2026-12-26",
+      "session": "2026-12-26-1"
+    }
+  ]
+}
+```
+
 ## 7. Levels and evidence
 
 | Level | Meaning |
@@ -293,11 +314,14 @@ A concept that returns to level 0 starts its schedule again at the next promotio
 | `evidence add` | Record a result; an assignment or a test needs its `--level` |
 | `promote` | Raise a level, or refuse and explain what is missing |
 | `review` | Record a due review and set the next date |
+| `capstone set` / `record` | Set a task over two or more concepts, replaceable until it has an attempt; record an attempt once every concept is at its target. It passes when integration and defence pass without help, and nothing follows a pass |
 | `misconception add` / `resolve` | Track recurring mistakes |
 | `specialist check <area>` | Check required sections, version, sources and prerequisite loops |
 | `page build <lesson>` | Build `index.html` from the template, lesson content and saved points |
 | `points add` / `answer` | Save pasted points, or save the tutor's reply to one |
 | `validate` | Check state, references and prerequisites |
+
+Each command that changes `state.json` also writes `course/progress.js`, a copy of the levels and proof for the course home, once there are concepts. A failure to write it adds `progress_warning` to the output and does not fail the command (`2026-12-26-mastery-and-dashboard-design.md`, Phase 1).
 
 Commands print JSON. Errors go to standard error with a non-zero exit code. Writes are atomic and keep one backup. The script never uses the network, runs learner code, or writes outside the subject folder and `~/.ai-tutor/config.json`.
 
