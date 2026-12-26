@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Command-line interface for AI Tutor. Prints JSON to standard output."""
 import argparse
+import functools
 import json
 import os
 import sys
@@ -130,12 +131,23 @@ def capstone_set(args):
     return {"capstone": capstone}
 
 
+def _same_file(folder, first, second):
+    """True for one file, also under a spelling that differs, such as in case."""
+    if first == second:
+        return True
+    try:
+        return os.path.samefile(Path(folder) / first, Path(folder) / second)
+    except (OSError, ValueError):  # such as a source that is gone
+        return False
+
+
 def capstone_record(args):
     with store.edit(Path(args.folder)) as state:
         source = _source(args.folder, args.source)
         attempt = rules.record_capstone(
             state, args.integration, args.defence, source, args.session,
             store.today(), assisted=args.assisted,
+            same=functools.partial(_same_file, args.folder),
         )
     return attempt
 

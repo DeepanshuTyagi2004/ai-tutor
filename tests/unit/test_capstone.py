@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 from test_course import add_concept, begin, place, progress, record, saved
@@ -166,8 +167,32 @@ def test_a_source_passes_once(subject):
 def test_a_source_keeps_its_assisted_status(subject, first, again, wanted):
     session = ready(subject)
     attempt(subject, session, "review.md", "fail", "fail", *first)
-    assert wanted in refused(subject, session, "review.md", *again)
+    said = refused(subject, session, "review.md", *again)
+    assert wanted in said
+    # An attempt recorded as unaided is never to be run again as unaided.
+    assert ("Run this again" in said) == bool(first)
+    assert "new review file" in said
     attempt(subject, session, "review.md", "fail", "fail", *first)
+
+
+@pytest.mark.parametrize("first, again", [(("--assisted",), ()), ((), ("--assisted",))])
+def test_another_spelling_keeps_the_assisted_status(subject, first, again):
+    session = ready(subject)
+    attempt(subject, session, "review.md", "fail", "fail", *first)
+    try:
+        os.link(str(subject / "review.md"), str(subject / "other.md"))
+    except OSError:
+        pytest.skip("hard links are not allowed here")
+    args = attempt_args(subject, session, "other.md", "pass", "pass", again)
+    assert "assisted" in fails(subject, *args)
+    attempt(subject, session, "other.md", "fail", "fail", *first)
+
+
+def test_a_source_that_is_gone_is_no_error(subject):
+    session = ready(subject)
+    attempt(subject, session, "first.md", "fail", "fail", "--assisted")
+    (subject / "first.md").unlink()
+    assert attempt(subject, session, "second.md")["passed"] is True
 
 
 def test_validate_names_a_missing_capstone_source(subject):

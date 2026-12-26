@@ -629,10 +629,11 @@ def set_capstone(state, name, concepts, session) -> None:
 
 
 def record_capstone(
-    state, integration, defence, source, session, today, assisted=False
+    state, integration, defence, source, session, today, assisted=False,
+    same=str.__eq__,
 ) -> dict:
     """Record one attempt and return it. It passes when both results pass and no
-    help was given."""
+    help was given. `same` says whether two sources are one file."""
     for result in (integration, defence):
         if result not in RESULTS:
             raise TutorError("A result must be one of: %s." % ", ".join(RESULTS))
@@ -649,12 +650,16 @@ def record_capstone(
             % passed["source"]
         )
     for earlier in state["capstone"]["attempts"]:
-        if earlier["source"] == source and earlier["assisted"] != bool(assisted):
-            flag = "with" if earlier["assisted"] else "without"
+        if earlier["assisted"] != bool(assisted) and same(earlier["source"], source):
+            if earlier["assisted"]:
+                raise TutorError(
+                    "%s is already recorded with --assisted, and a source keeps "
+                    "that. Run this again with --assisted, or save new work to a "
+                    "new review file." % source
+                )
             raise TutorError(
-                "%s is already recorded %s --assisted, and a source keeps that. "
-                "Run this again %s --assisted, or save new work to a new review "
-                "file." % (source, flag, flag)
+                "%s is already recorded without --assisted, and a source keeps "
+                "that. Only new work in a new review file can be recorded." % source
             )
     if found["missing"]:
         raise TutorError(

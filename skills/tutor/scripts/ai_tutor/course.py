@@ -12,7 +12,7 @@ from .store import TutorError
 
 MARK = "// Written by AI Tutor (tutor.py) from state.json. Do not edit."
 
-_HEADING = re.compile(r"#{1,6}\s+(.*)")
+_HEADING = re.compile(r"#\s+(.*)")
 _NUMBER = re.compile(r"Assignment\s+[0-9]+\s*:")
 
 
@@ -47,6 +47,7 @@ def _open_assignment(base: Path, home: Path) -> "dict | None":
     return {
         "title": title,
         "level": int(level) if level in ("2", "3", "4") else None,
+        "capstone": header.get("Capstone", "").lower() == "yes",
         "concepts": [
             word for word in re.split(r"[\s,]+", header.get("Concepts", ""))
             if store.is_id(word)

@@ -266,20 +266,34 @@ def test_an_open_assignment_is_listed_by_the_home_command(subject):
     assert open_assignments(subject) == [{
         "title": "Rate limit the API",
         "level": 2,
+        "capstone": False,
         "concepts": ["a", "b"],
         "source": "assignments/001-rate-limit/brief.md",
     }]
     assert (subject / "state.json").read_bytes() == before
 
 
-def test_a_capstone_brief_has_no_level(subject):
+def test_a_capstone_brief_is_marked_and_has_no_level(subject):
     begin(subject, "a")
     assign(
         subject, "002-all", "\ufeff# Assignment 002: Join them\nCapstone: yes\nConcepts: a\n"
     )
     ok(subject, "home")
     listed = open_assignments(subject)
-    assert [(a["title"], a["level"]) for a in listed] == [("Join them", None)]
+    assert [(a["title"], a["level"], a["capstone"]) for a in listed] == [
+        ("Join them", None, True)
+    ]
+
+
+def test_the_title_is_the_level_1_heading(subject):
+    begin(subject, "a")
+    assign(subject, "001-late", "## Objectives\n# Assignment 001: Late title\n")
+    assign(subject, "002-none", "## Objectives\n### Assignment 002: Too deep\n#Tag\n")
+    ok(subject, "home")
+    listed = open_assignments(subject)
+    assert [(a["title"], a["level"], a["capstone"]) for a in listed] == [
+        ("Late title", None, False)
+    ]
 
 
 def test_reviewed_voided_and_unreadable_assignments_are_not_listed(subject):
