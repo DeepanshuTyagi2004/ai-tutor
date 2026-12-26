@@ -1,6 +1,6 @@
 # Course pages: files, look and code
 
-Build your way within these rules.
+Build your way, keeping what is said here.
 
 ## Files
 
@@ -15,17 +15,17 @@ Build your way within these rules.
 ```
 
 - Pages load `progress.js`, `data.js`, `course.js`, then, in a lesson, `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` starts the lesson. Nothing calls a function from a file that loads later.
-- Build all of yours with the first lesson; later only the new lesson and `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
+- With the first lesson, build all of yours once; after that only the new lesson and `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
 - `data.js` sets `window.COURSE = {id, title, goal, accent, next: {text, say, href}, groups: [{name, concepts: [{id, name, can}]}], lessons: [{concept, name, href, minutes, drawing}], glossary: [{term, meaning}]}`, with no levels, targets or dates. `can` is what the concept lets them do. A page never changes a level. Home, glossary and the lesson menu are drawn from it.
-- These names stay, so later sessions can update them: a concept's `id` is as in `progress.js`, a lesson's `concept` is that id, and `say` is a sentence to paste in chat. If the course's `course.js` does not show one, fix it there.
+- These names stay, so any later session can update them: a concept's `id` is as in `progress.js`, a lesson's `concept` is that id, and `say` is a sentence to paste in chat. If the course's own `course.js` does not show one of them, fix it there.
 
 ## Page behaviour
 
-- `course.js` draws the warm-up, teach-back and closing line; extend an older `course.js` once, with the next lesson.
+- `course.js` draws the warm-up, teach-back and closing line; an older `course.js` gets their drawing and their check-mode checks once, with the next lesson.
 - One question at a time, with progress shown, and a button that shows the whole lesson. The place is remembered.
 - The first answer to a question takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second shows the feedback and is saved with the answer. Later picks take one.
-- "Add a doubt" at every part, from the start. Its text box appears on press.
-- Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one fails, the lesson opens with the other.
+- "Add a doubt" at every part, from the start. The text box appears when it is pressed.
+- Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one of them fails, the lesson still opens and uses the other.
 - Pages opened from disk share one browser store, so the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
 - A Copy button, always in reach, copies what is new since the last copy. When nothing is new, it copies everything again, in case the first copy was lost:
 
@@ -41,16 +41,18 @@ Build your way within these rules.
 [end of points: 3]
 ```
 
-After a first answer's right or not right comes the chosen confidence (guessing, fairly sure, sure), for both; leave it out for an answer saved without one.
+The warm-up's point is headed `WARM-UP | question: <question>`, not `ANSWER`.
 
-- If copying is blocked, show text to select.
+The word after a first answer's right or not right is the confidence chosen (guessing, fairly sure, sure): give it for both, and leave it out for an answer saved without one.
+
+- If copying is blocked, show the text to select.
 - A code task on the page has an editor and tests. Put their code in the text of a blob Web Worker, since the policy blocks `eval` and `new Function`, and stop it after two seconds.
 
 ## Look
 
-The bar: a well-made book that moves, designed by a person. Keep these through a course.
+The bar: a well-made book that moves, designed by a person. Keep these the same through a course.
 
-**Colour.** Black, white and grey, plus one accent per lesson; the home has its own (`course-home.md`). The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
+**Colour.** Everything is black, white and grey, except one accent for each lesson; the home has its own (`course-home.md`). The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
 
 | | Light | Dark |
 |---|---|---|
@@ -81,7 +83,7 @@ The bar: a well-made book that moves, designed by a person. Keep these through a
 
 ## Safety
 
-Every page's `<head>` has this, keeping it offline:
+Every page has this in its `<head>`, which keeps it offline:
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline'; style-src file: 'unsafe-inline'; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
@@ -91,7 +93,7 @@ No libraries, fonts or files from the internet; links to sources are fine. Put l
 
 ## Check mode
 
-Build into `course.js` once. With `#check` ending the address, the page uses itself as a learner would, and saves nothing:
+Build this into `course.js` once. With `#check` at the end of the address, the page uses itself as a learner would, and saves nothing:
 
 - shows the whole lesson, picks every option of every question, giving a confidence when asked, moves every slider to both ends, presses every button in a picture or task;
 - runs every picture to its last step, and each code task with a right and a wrong answer;
@@ -100,7 +102,7 @@ Build into `course.js` once. With `#check` ending the address, the page uses its
 Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, for one screenshot. Lesson faults (the home's: `course-home.md`):
 
 - script errors (listen for `error` from the first line);
-- a first part without a still picture of the cast above its question, or where a person in it, "you" too, has no job beside the name;
+- a first part without a still picture of the cast above its question (not the warm-up's), or where a person in it, "you" too, has no job beside the name;
 - a part with a question but without a picture, lab or graph (the warm-up needs none);
 - a picture that is empty, or whose last step changed nothing;
 - a picture without a drawn place, or with fewer than two drawings of the cast (`<use>`), unless it is marked as a graph;
@@ -112,7 +114,7 @@ Then it writes `ok` or the list of faults, each with its picture and step, to `d
 - a first answer that shows feedback before its confidence is chosen;
 - anything that makes the page scroll sideways when `<body>` is 390px wide.
 
-Run it with a browser tool, or an installed Chrome, Chromium or Edge with a new temporary folder as profile. In one command: find the browser, `node --check` each script where Node exists, run the line below, take a second screenshot of the page without `#check`, and print only the value of `data-check`.
+Run it with an installed Chrome, Chromium or Edge and a new temporary folder as its profile, or with a browser tool. Put all of this in one command: find the browser, `node --check` each script where Node exists, run the line below, take a second screenshot of the page without `#check`, and print only the value of `data-check`.
 
 ```text
 <browser> --headless=new --user-data-dir=<temporary folder> --virtual-time-budget=20000 --window-size=1280,2400 --screenshot=<temporary folder>/pictures.png --dump-dom "file://<lesson>/index.html#check"
