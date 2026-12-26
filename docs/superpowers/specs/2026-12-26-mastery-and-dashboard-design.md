@@ -40,7 +40,7 @@ The script writes `course/progress.js` after each command that changes `state.js
 
 - `concepts`: for each id, `name`, `level`, `target`, `due`, `test_ready`, `needs` and `proof`.
 - `needs`: for a concept that is locked, the unmet prerequisites as `{"id", "level"}`, where `level` is 2 or the prerequisite's target if lower. Otherwise empty. Locked means below target, not started, with an unmet prerequisite, the rule `available` uses.
-- `assignments`: the open ones, `{"title", "level", "capstone", "concepts", "source"}`, the title from the `# ` heading, read from the folders in `assignments/` with a `brief.md`, no `Voided:` line in `help.md`, and no latest `review*.md` that has both `## Final ratings` and a `Recorded:` line. The `home` command writes the file once a brief is saved. They are never in `state.json`.
+- `assignments`: the open ones, `{"title", "level", "capstone", "concepts", "source"}`, the title from the `# ` heading, read from the folders in `assignments/` with a `brief.md`, no `Voided:` line in `help.md`, and no latest `review*.md` that has both `## Final ratings` and a `Recorded:` line. The `home` command writes the file once a brief is saved, and again once a review is marked recorded or the assignment is voided. They are never in `state.json`.
 - `proof`: passed records, oldest first, as `{"kind", "level", "assisted", "date", "source"}`. `level` is `null` for kinds without one. A passed due review has the kind `review`. A placement at level 0 is left out.
 
 Rules:
@@ -51,7 +51,7 @@ Rules:
 - A `progress.js` that does not start with the script's comment is not replaced. A `course` folder that leads outside the subject folder is not written to.
 - Without Python there is no such file, and the home shows "not assessed".
 
-`data.js` keeps what the agent writes: goal, next step, groups, lessons, glossary, and what each concept lets them do. Levels, targets and dates leave it.
+`data.js` keeps what the agent writes: goal, next step, groups, lessons, glossary, what each concept lets them do, and which lessons were skipped. A skipped lesson leaves its concept in the plan, with its practice and tests. Levels, targets and dates leave it.
 
 **Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` and the home's check to the home page only, not old lessons, and lets `course.js` take levels from it. The new look is offered once, when `progress.js` is added, and waits for a yes; a no is kept in `profile.md`. Until then it updates `data.js` as before, and the home's check looks only for script errors and sideways scrolling.
 
@@ -69,13 +69,13 @@ The home is sorted by kind of work, in tabs. An earlier draft drew a card for ea
 
 | Tab | Rows |
 |---|---|
-| Lessons | The lessons in roadmap groups, without Set aside, the next one marked. A concept with no lesson and below target says "After <names>" or "Not written yet" |
+| Lessons | The lessons in roadmap groups, without Set aside, the next one marked. A concept with no lesson and below target says "Skipped", "After <names>" or "Not written yet" |
 | Exercises | Passed ones, linked to their records |
 | Assignments | Open ones, linked to the brief, then passed ones |
-| Tests | Level tests that can be taken now, each with a copy button (at level 0 marked "after the lesson"), then passed ones |
-| Progress | Every concept: four pips with the target marked, also said in words, "Due", and the proof of kinds with no tab until a later passed test. The capstone follows the groups under its own heading |
+| Tests | Level tests that can be taken now, each with a copy button (at level 0 marked "after the lesson", unless it was skipped), then passed ones |
+| Progress | Every concept: four pips with the target marked, also said in words, "Due" (also on a set-aside one), and the proof of kinds with no tab until a later passed test. The capstone follows the groups under its own heading |
 
-A concept at level 0 is never due. The strip and its count cover the concepts in the plan, not those set aside or in no group.
+A concept at level 0 is never due. The strip and its count cover every due concept, also one set aside or in no group, as the chat offers those too.
 
 - Copy buttons show the text to select when copying is blocked.
 - Check mode covers the home page too.

@@ -12,13 +12,15 @@ The output of `status` or `promote` names this file when the capstone is ready a
 
 ## Set it
 
+If `warnings` from the status, or `problems` from `validate`, name the capstone, it is damaged, not unset: tell them, do not set it, change nothing in it, and go on teaching.
+
 `## Capstone` holds its name and the concepts it joins, two or more, all in the numbered list. Set it right after the roadmap is approved, if it has that heading. An older or adopted course with none set: set it on finding that, first agreeing the joined concepts with them if the roadmap does not name them. `T` and the session are as in `state.md`; write the name yourself, with only letters, digits, spaces and hyphens.
 
 ```text
 T capstone set "<name>" --concepts <concept> <concept> --session 2026-12-26-1 --folder "<subject>"
 ```
 
-A named concept that is set aside or dropped stays missing. While there is no attempt, replace the capstone after a yes: run the command again, update `## Capstone` and remove any old `Offered`, `Declined` or `Waiting` line. After an attempt it cannot be replaced, so tell them.
+A named concept that is set aside or dropped still counts when it is at its target, as they have shown it. Below target it stays missing until they bring it back. While there is no attempt, replace the capstone after a yes: run the command again, update `## Capstone` and remove any old `Offered`, `Declined` or `Waiting` line. After an attempt it cannot be replaced, so tell them.
 
 In a course with pages whose home does not show the capstone, add it (`course-home.md`); a home with the old look gets it only after their yes to the new one.
 
@@ -47,7 +49,7 @@ Never `evidence add` or `promote` for it. Save the whole review, then:
 T capstone record --integration pass --defence partial --source assignments/<nnn>-<name>/review.md --session 2026-12-26-1 --folder "<subject>"
 ```
 
-Put the two real results in, this attempt's review file, and `--assisted` for an attempt that `review` counts as assisted. A failed or assisted attempt is recorded too. Then add `Recorded: <session id>` to that file. If `state.json` already has that file under `capstone.attempts`, as after an interrupted review, record nothing and only add the missing line.
+Put the two real results in, this attempt's review file, and `--assisted` for an attempt that `review` counts as assisted. A failed or assisted attempt is recorded too. Then add `Recorded: <session id>` to that file and, in a course with pages, run `T home --folder "<subject>"`. If `state.json` already has that file under `capstone.attempts`, as after an interrupted review, record nothing and only add the missing line.
 
 If the script refuses:
 

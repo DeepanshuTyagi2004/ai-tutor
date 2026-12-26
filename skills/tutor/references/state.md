@@ -38,7 +38,7 @@ Write `--name` values and misconception texts yourself, with only letters, digit
 
 ## Damaged state
 
-If a command says `state.json` is damaged, tell the learner and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`. If the backup is missing or damaged too, change nothing and say so.
+If a command says `state.json` is damaged, tell the learner and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`, then `home`. If the backup is missing or damaged too, change nothing and say so.
 
 ## Rules the script enforces
 
