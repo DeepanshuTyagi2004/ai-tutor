@@ -22,6 +22,7 @@ T evidence add <concept> --kind test --level 2 --result pass --source tests/<nnn
 T promote <concept> --session 2026-12-26-1 --folder "<subject>"
 T review <concept> --result pass --source sessions/2026-12-28-1-<concept>-review-1.md --session 2026-12-28-1 --folder "<subject>"
 T status --folder "<subject>"
+T home --folder "<subject>"
 T misconception add <concept> "<what they get wrong>" --folder "<subject>"
 T misconception resolve <concept> "<what they get wrong>" --folder "<subject>"
 T specialist check <area> --folder "<subject>"

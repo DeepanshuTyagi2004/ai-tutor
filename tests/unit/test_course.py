@@ -234,3 +234,90 @@ def test_the_file_is_plain_ascii(subject):
     content.decode("ascii")
     assert b"</script" not in content
     assert progress(subject)["a"]["name"] == "Cach\u00e9 </script>"
+
+
+def open_assignments(folder):
+    """The open assignments that progress.js lists."""
+    text = (folder / "course" / "progress.js").read_text("ascii")
+    start = text.index("window.PROGRESS = ") + len("window.PROGRESS = ")
+    return json.loads(text[start:-2])["assignments"]
+
+
+def assign(folder, name, brief, **files):
+    home = folder / "assignments" / name
+    home.mkdir(parents=True)
+    files["brief"] = brief
+    for stem, text in files.items():
+        (home / (stem + ".md")).write_text(text, encoding="utf-8")
+    return home
+
+
+BRIEF = (
+    "# Assignment 001: Rate limit the API\n\n"
+    "Level: 2\nVariant: no\nConcepts: a, b\n\n## Objectives\nLevel: 4\n"
+)
+
+
+def test_an_open_assignment_is_listed_by_the_home_command(subject):
+    begin(subject, "a", "b")
+    before = (subject / "state.json").read_bytes()
+    assign(subject, "001-rate-limit", BRIEF, help="2026-12-26: hint: use a window\n")
+    assert ok(subject, "home") == {}
+    assert open_assignments(subject) == [{
+        "title": "Rate limit the API",
+        "level": 2,
+        "concepts": ["a", "b"],
+        "source": "assignments/001-rate-limit/brief.md",
+    }]
+    assert (subject / "state.json").read_bytes() == before
+
+
+def test_a_capstone_brief_has_no_level(subject):
+    begin(subject, "a")
+    assign(
+        subject, "002-all", "\ufeff# Assignment 002: Join them\nCapstone: yes\nConcepts: a\n"
+    )
+    ok(subject, "home")
+    listed = open_assignments(subject)
+    assert [(a["title"], a["level"]) for a in listed] == [("Join them", None)]
+
+
+def test_reviewed_voided_and_unreadable_assignments_are_not_listed(subject):
+    begin(subject, "a")
+    assign(subject, "001-done", BRIEF, review="pass")
+    assign(subject, "002-void", BRIEF, help="x\nVoided: 2026-12-26, solution explained\n")
+    assign(subject, "003-untitled", "Level: 2\nConcepts: a\n")
+    assign(subject, "004-empty-title", "# Assignment 004:\nLevel: 2\n")
+    assign(subject, "005-binary", "x").joinpath("brief.md").write_bytes(b"\xff\xfe# x")
+    (subject / "assignments" / "006-folder" / "brief.md").mkdir(parents=True)
+    (subject / "assignments" / "007-no-brief").mkdir()
+    (subject / "assignments" / "notes.md").write_text("notes", encoding="utf-8")
+    assert "progress_warning" not in ok(subject, "home")
+    assert open_assignments(subject) == []
+
+
+def test_links_out_of_the_subject_are_not_followed(subject, tmp_path):
+    begin(subject, "a")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "brief.md").write_text(BRIEF, encoding="utf-8")
+    (outside / "help.md").write_text("hint\n", encoding="utf-8")
+    home = subject / "assignments"
+    home.mkdir(exist_ok=True)
+    try:
+        (home / "001-folder").symlink_to(outside, target_is_directory=True)
+        (home / "002-brief").mkdir()
+        (home / "002-brief" / "brief.md").symlink_to(outside / "brief.md")
+        assign(subject, "003-help", BRIEF)
+        (home / "003-help" / "help.md").symlink_to(outside / "help.md")
+    except OSError:
+        pytest.skip("symlinks are not allowed here")
+    assert "progress_warning" not in ok(subject, "home")
+    assert open_assignments(subject) == []
+
+
+def test_a_subject_without_assignments_lists_none(subject):
+    begin(subject, "a")
+    shutil.rmtree(str(subject / "assignments"), ignore_errors=True)
+    ok(subject, "home")
+    assert open_assignments(subject) == []

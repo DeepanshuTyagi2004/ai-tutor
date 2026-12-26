@@ -1,8 +1,10 @@
 """course/progress.js, a copy of the state that the course home page loads.
 
-state.json stays the only record: the file is never read back as data.
+It also lists the open assignments, from their folders. state.json stays the
+only record: the file is never read back as data.
 """
 import json
+import re
 from pathlib import Path
 
 from . import rules, store
@@ -10,13 +12,76 @@ from .store import TutorError
 
 MARK = "// Written by AI Tutor (tutor.py) from state.json. Do not edit."
 
+_HEADING = re.compile(r"#{1,6}\s+(.*)")
+_NUMBER = re.compile(r"Assignment\s+[0-9]+\s*:")
+
+
+def _read(base: Path, path: Path) -> str:
+    """The text of a file in the subject folder, never of one outside it."""
+    path.resolve().relative_to(base)
+    return store._retry(path.read_bytes).decode("utf-8-sig", "strict")
+
+
+def _open_assignment(base: Path, home: Path) -> "dict | None":
+    """One assignment folder, or None if it is not open or cannot be read."""
+    home.resolve().relative_to(base)
+    if (home / "review.md").exists():
+        return None
+    help_file = home / "help.md"
+    if help_file.exists() and any(
+        line.startswith("Voided:") for line in _read(base, help_file).splitlines()
+    ):
+        return None
+    lines = _read(base, home / "brief.md").splitlines()
+    heading = next(filter(None, map(_HEADING.match, lines)), None)
+    title = _NUMBER.sub("", heading.group(1), 1).strip() if heading else ""
+    if not title:
+        return None
+    header = {}
+    for line in lines:
+        if line.startswith("## "):
+            break
+        name, _, value = line.partition(":")
+        header[name] = value.strip()
+    level = header.get("Level")
+    return {
+        "title": title,
+        "level": int(level) if level in ("2", "3", "4") else None,
+        "concepts": [
+            word for word in re.split(r"[\s,]+", header.get("Concepts", ""))
+            if store.is_id(word)
+        ],
+        "source": (home / "brief.md").relative_to(base).as_posix(),
+    }
+
+
+def _open_assignments(base: Path) -> list:
+    """The assignments with a brief and no review or voiding."""
+    try:
+        folder = base / "assignments"
+        folder.resolve().relative_to(base)
+        homes = sorted(folder.iterdir())
+    except (OSError, ValueError, RuntimeError):
+        return []
+    found = []
+    for home in homes:
+        try:
+            item = _open_assignment(base, home)
+        except (OSError, ValueError, RuntimeError):
+            continue
+        if item:
+            found.append(item)
+    return found
+
 
 def _write(folder: Path, state: dict) -> None:
     base = Path(folder).resolve()
     course = (base / "course").resolve()
     course.relative_to(base)  # a link must not lead the write outside
     path = course / "progress.js"
-    text = json.dumps(rules.course_progress(state), allow_nan=False)
+    found = rules.course_progress(state)
+    found["assignments"] = _open_assignments(base)
+    text = json.dumps(found, allow_nan=False)
     # "<" is escaped so that no name can close a script element.
     text = "%s\nwindow.PROGRESS = %s;\n" % (MARK, text.replace("<", "\\u003c"))
     course.mkdir(exist_ok=True)

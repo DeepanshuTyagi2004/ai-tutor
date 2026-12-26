@@ -172,6 +172,11 @@ def misconception(args):
     return {"concept": args.concept, "misconceptions": kept}
 
 
+def home(args):
+    store.load(Path(args.folder))  # refuse a folder that is no subject
+    return {}  # main() writes progress.js, as after a change
+
+
 def _problems(folder, state):
     """Problems in the state, and in the sources its records name."""
     problems = rules.validate(state)
@@ -398,6 +403,11 @@ def build_parser():
         "status", parents=[in_subject], help="show levels and due reviews"
     )
     command.set_defaults(run=status)
+
+    command = commands.add_parser(
+        "home", parents=[in_subject], help="bring the course home's data up to date"
+    )
+    command.set_defaults(run=home, changes=True)
 
     misconceptions = commands.add_parser("misconception", help="manage misconceptions")
     actions = misconceptions.add_subparsers(dest="action", required=True)
