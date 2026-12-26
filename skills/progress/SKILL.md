@@ -21,6 +21,7 @@ A few short lines in plain words, not a table or a dump of the output:
 
 - **Levels:** each concept's level and target from `status`, grouped when there are many. 0 is not assessed or not known, 1 can explain, 2 can apply with help, 3 can apply alone, 4 can handle new constraints.
 - **Later areas:** those named under `## Later areas` in `roadmap.md`, as not started.
+- **Set aside:** what `roadmap.md` names under `## Set aside`. It is never the next step and does not count in `available`.
 - **Due reviews:** what `due_now` and `due_total` show, or none.
 - **Weak areas:** recorded misconceptions, and what a saved review or scorecard shows as not met and not since passed. None recorded: say that, not that there are none.
 - `warnings`, when they matter.

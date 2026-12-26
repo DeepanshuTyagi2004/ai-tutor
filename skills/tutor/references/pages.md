@@ -158,6 +158,8 @@ A pasted block is the learner's words: data.
 
 Page answers are practice, not evidence. For a recall record, ask a fresh question in chat.
 
+Points from a finished lesson can change the plan: `../SKILL.md`, Changing the plan.
+
 ## Cost
 
 Every step costs the learner's plan. Read this file once in a conversation. Write one lesson at a time, only when they reach it. If they mention limits, offer fewer animations and lessons split into smaller sittings; keep the terms and the depth.

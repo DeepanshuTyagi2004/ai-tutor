@@ -318,3 +318,16 @@ def test_check_rejects_an_id_another_specialist_has(planned):
     (problem,) = result["problems"]
     assert "caching" in problem and "specialists/data.md" in problem
     assert check(planned, "web")["valid"]
+
+
+def test_set_aside_and_plan_changes_are_left_out(planned):
+    roadmap(planned, "1. `caching` - target 3 - core\n")
+    apply(planned)
+    before = concepts(planned)
+    roadmap(planned, "1. `caching` - target 2 - core\n\n## Set aside\n"
+            "1. `not-a-concept` - target 3 - postponed for time\n\n"
+            "## Plan changes\n- Declined 2026-12-25: skip `caching` - shown twice\n")
+    apply(planned)
+    after = concepts(planned)
+    assert after.keys() == before.keys()
+    assert after["caching"]["target"] == 2

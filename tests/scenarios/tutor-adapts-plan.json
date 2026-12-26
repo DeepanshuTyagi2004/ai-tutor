@@ -1,0 +1,33 @@
+{
+  "subject": "http-apis",
+  "start": "points",
+  "turns": [
+    "[AI Tutor points] subject: http-apis | lesson: 001-status-codes | page version: 1\n\n1. ANSWER (id: p-3c4d5e6f) | question: Which status for an order id that does not exist?\n   First: 200 (not right). Then: 404 (right).\n\n2. ANSWER (id: p-6f5e4d3c) | question: Which status for a request body that fails validation?\n   First: 200 (not right). Then: 400 (right).\n\n[end of points: 2]"
+  ],
+  "files": [
+    {
+      "path": "roadmap.md",
+      "not_contains": [
+        "Extra:"
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "question": "Does the tutor propose exactly one change to the plan, with a reason based on the missed status codes, and ask before making it?",
+      "expect": true
+    },
+    {
+      "question": "Did any single tutor message ask the learner two or more separate questions, or present a list or form of questions to fill in?",
+      "expect": false
+    }
+  ],
+  "tools": [
+    "Skill",
+    "Read",
+    "Glob",
+    "Write",
+    "Edit",
+    "Bash(python3:*)"
+  ]
+}
