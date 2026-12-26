@@ -8,7 +8,7 @@ Teach a new concept on a page: say in one line what is coming, build it, give th
 |---|---|
 | Build a lesson | Steps 1 to 6 below, and `page-build.md`, with `course-home.md` for the first; `fact-check.md` at step 6 |
 | Teach a lesson in chat messages | Steps 1 and 2 below, and No second agent, or no web in `fact-check.md`, before the first message |
-| Answer points pasted from a page | `page-replies.md`; `page-build.md` too if you change a script |
+| Answer points pasted from a page | `page-replies.md`, which says what else to read |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
 
 Do the steps in order; do not write them out in chat.
@@ -35,11 +35,11 @@ Then write the whole lesson as one short story, before any table or page:
    - whoever or whatever you must work with: what they are to you, where they are, what they can and cannot do, and why you do not do it yourself;
    - what happens if it goes wrong.
 
-   Everyone and everything that later questions need is introduced here. Each person keeps one name, job and place; say when someone moves. No two people are described by the same place: one is behind the counter, the other in front of it.
+   Everyone and everything that later questions need is introduced here. Each person keeps one name, job and place; the text says so when someone moves. No two people are described by the same place: one is behind the counter, the other in front of it.
 2. **The events.** One need, followed from the opening until it is met. Each event is joined to the one before by "so" or "but": you did that, *so* this happened; it worked, *but* now this is in the way.
 3. **The ending.** The person from the opening gets what they needed.
 
-An idea joined only by "also", "another time" or "now imagine" gets no own question: explain it inside its part, or move it to where "so" or "but" fits.
+An idea joined only by "also", "another time" or "now imagine" gets no question of its own: explain it inside its part, or move it to where "so" or "but" fits.
 
 The form meant, not a story to use: "You run a small library. Mina needs one book for tomorrow's exam, and ten thousand books lie in heaps. You put them in order by title, *so* you find hers in a minute. *But* she brings it back with a new one, and the shelf where that belongs is full, *so* ..."
 
@@ -137,7 +137,7 @@ Every step resends the whole conversation, so keep to: write, check, fix, check.
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
 2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if its files changed (`course-home.md`), opened and used in a browser. A syntax check alone misses a script that stops while the page loads, leaving every later picture empty. In the same step, start the fact checker (`fact-check.md`).
-3. **Look** once at its two screenshots together (one of a changed home), and read the checker's report.
+3. **Look** once at the screenshots together (three if the home changed), and read the checker's report.
 4. Answer these. **Fix** every "no", every fault and every finding in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
    - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?

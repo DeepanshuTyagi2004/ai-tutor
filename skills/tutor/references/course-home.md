@@ -10,7 +10,7 @@
 
 Say levels in words: no percentage, points or streak. The home, drawings included, has one accent: the first lesson's, kept as `accent` in `data.js`.
 
-**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and a quiet button that copies `next.say`. Y is every concept in the groups except Set aside. On the black header the main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
+**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and beside that button a quiet one that copies `next.say`. Y is every concept in the groups except Set aside. On the black header the main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
 
 **Due strip,** right under the header, in the accent: the names of the three due longest, with more than three due "and M more", and a button that copies "Give me my due reviews". It, and N in the header, cover all of `PROGRESS`, also what no group lists. Due means a `level` above 0 and `due` today or earlier by the learner's own date, never UTC. Nothing due: no strip.
 
@@ -24,9 +24,9 @@ Say levels in words: no percentage, points or streak. The home, drawings include
 
 Any card that is due also has an accent pill, "Due".
 
-**Proof.** A card with a lesson or `proof` entries has a button. It, or a click on the card anywhere but the title, a link in the list or selected text, opens a list: the lesson, then each entry of `proof`, every one a pass, with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). In words by `kind`: recall, exercise, assignment, defence, test ("Level 2 test"), diagnostic ("Placed at level 2"), review ("Review passed"). `level` may be null: then name none. A lesson and no entries: "Nothing recorded yet." The title links straight to the lesson, if there is one.
+**Proof.** A card with a lesson or `proof` entries has a button. It, or a click on the card anywhere but the title, a link in the list or selected text, opens a list: all its lessons, then each entry of `proof`, every one a pass, with its date, "with help" if `assisted`, linked to `source` (a path from the subject folder). In words by `kind`: recall, exercise, assignment, defence, test ("Level 2 test"), diagnostic ("Placed at level 2"), review ("Review passed"). `level` may be null: then name none. A lesson and no entries: "Nothing recorded yet." The title links straight to the first lesson, if there is one.
 
-**Drawings.** Only a card whose lesson exists has one, as drawing costs the learner's plan: that lesson's `drawing`, large, in a panel across the top of the card.
+**Drawings.** Only a card whose lesson exists has one, as drawing costs the learner's plan: the first lesson's `drawing`, large, in a panel across the top of the card.
 
 **Layout.** At most three columns, chosen for each group so that rows are as full as the count allows (four cards: two and two). Cards in a group have equal width, also in a shorter last row. At least 3rem above every group heading. Link the glossary at the end.
 
@@ -45,9 +45,9 @@ With `#check`, the home draws itself as it is, then puts its first concept not s
 - a copy button that yields other text;
 - sideways scrolling with `<body>` 390px wide.
 
-Only when `course.js`, `style.css` or `index.html` changed, run it on `file://<subject>/index.html#check` in the lesson check's command, and make the second screenshot the home without `#check`.
+Only when `course.js`, `style.css` or `index.html` changed, run it on `file://<subject>/index.html#check` in the lesson check's command, with a third screenshot, of the home without `#check`.
 
 ## Older courses and files
 
-- An older course keeps levels in `data.js`. Once `progress.js` exists, at your next change to the course or a level, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
+- An older course keeps levels in `data.js`. Once `progress.js` exists, the next time you change the course, or a level changes, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
 - Ask before replacing an `index.html` in the subject folder that you did not make.
