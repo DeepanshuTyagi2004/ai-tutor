@@ -2,7 +2,7 @@
 
 AI Tutor is a plugin that turns an AI coding client into a tutor that remembers your subject. It teaches, sets exercises and assignments, tests you for each level, and runs interview practice. It is made of nine skills and one Python script, and your notes and levels are saved in a folder you choose.
 
-> **Preview.** The script has automated tests. The pages the AI writes for you have none: they were tried in ten live courses. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
+> **Preview.** The script has automated tests. The pages the AI writes for you have none: they were tried in thirteen live courses. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
 
 It works from general rules, so the subject can be anything. Most testing so far was on engineering subjects.
 
@@ -80,7 +80,7 @@ claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bas
 
 This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed.
 
-Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. With version 0.3.0 lessons are deeper and are tested in a browser before you get them: three such setups or first lessons cost about $0.62 to $0.89. The first lesson costs the most, because it also builds the look and the course home.
+Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. From version 0.3 lessons are deeper and are tested in a browser before you get them: six such setups or first lessons cost about $0.62 to $0.97. The first lesson costs the most, because it also builds the look and the course home.
 
 ## How it works
 

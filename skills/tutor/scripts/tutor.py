@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True  # write nothing inside the installed plugin
 
 from ai_tutor import pages, roadmap, rules, specialist, store  # noqa: E402
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 
 def version(args):
