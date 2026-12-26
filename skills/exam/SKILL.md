@@ -79,7 +79,7 @@ For each concept:
 
 with this conversation's session (`session new` if it has none), and `promote` while its `promotion_gap` is empty (`state.md`). Then set `Status: done`. If the course has pages, answer the doubts in the test's `waiting.md`, if there is one, on their lesson page, and keep the course home current (both as `state.md` says).
 
-Tell them each result with its reason, show the rubric, and give the new level or what is still missing. After a `partial` or `fail` the level stays: offer the weak criteria as practice (a short exercise or a new lesson part), and say from `promotion_gap` what a retake needs. A retake is a new test with a new problem.
+Tell them each result with its reason, show the rubric, and give the new level or what is still missing. After a pass, add one line that sets a saved record from the start (a diagnostic, a failed attempt, a recorded misconception) against what this test proved. With no such record, name only what is proved. Invent no struggle. After a `partial` or `fail` the level stays: offer the weak criteria as practice (a short exercise or a new lesson part), and say from `promotion_gap` what a retake needs. A retake is a new test with a new problem.
 
 ## 6. Disputes
 

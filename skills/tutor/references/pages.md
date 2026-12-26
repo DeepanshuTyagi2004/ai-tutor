@@ -23,11 +23,11 @@ Do the steps in order; do not write them out in chat.
 ## Step 2. Write the story
 
 - **The comparison** is one everyday scene, with people and objects this learner knows, that lasts the whole lesson.
-- **The real case** is the same event in the subject, and says who each person is there ("you are the one typing; Mina is the user who sent the request"). A name in code or on a screen, such as a login, belongs to someone already introduced: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. When the subject has its own place, such as a body or an engine, its case is introduced in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
+- **The real case** is the same event in the subject, and says who each person is there ("you are the one typing; Mina is the user who sent the request"). A name in code or on a screen, such as a login, belongs to someone already introduced: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. A subject with its own place, such as a body or an engine, has its case in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
 
 Every main idea needs a match in the comparison; if one has none, widen the scene, never add a second.
 
-Then write the whole lesson as one short story, before any table or page:
+Then, before any table or page, write the lesson as one short story:
 
 1. **The opening**, five to eight short sentences, in this order:
    - you: your job, and where you are ("You are the librarian. You sit behind the front desk.");
@@ -43,11 +43,11 @@ An idea joined only by "also", "another time" or "now imagine" gets no question 
 
 The form meant, not a story to use: "You run a small library. Mina needs one book for tomorrow's exam, and ten thousand books lie in heaps. You put them in order by title, *so* you find hers in a minute. *But* she brings it back with a new one, and the shelf where that belongs is full, *so* ..."
 
-**The cast.** Draw each place, person and object of the scene once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head with eyes and a mouth, hair or a hat, clothes, and arms that can hold something; a shop has a door, a sign and a counter), so that someone can name it with no text near it. One that changes gets a second drawing: empty and full, sealed and open. Every picture is made from this cast.
+**The cast.** Draw each place, person and object of the scene once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head with eyes and a mouth, hair or a hat, clothes, and arms that can hold something; a shop has a door, a sign and a counter), nameable with no text near it. One that changes gets a second drawing: empty and full, sealed and open. Every picture is made from this cast.
 
 ## Step 3. Fill in the plan table
 
-One row for each event of the story. Fill all six columns before writing any page. Keep it and the step 1 list in a comment at the lesson's top.
+One row per story event. Fill all six columns before writing any page. Keep it and the step 1 list in a comment at the lesson's top.
 
 | Column | What goes in it |
 |---|---|
@@ -58,7 +58,7 @@ One row for each event of the story. Fill all six columns before writing any pag
 | Real case | What changes in it, with actual values |
 | Picture | Who and what from the cast is there, what they do, what is different at the end, and which real name goes beside which of them |
 
-Now read only Problem, Question and Right answer, from the top. **They must tell one story that someone who knows nothing of the subject can follow and answer.** Rewrite a row when:
+Now read only Problem, Question and Right answer, top down. **They must tell one story that someone who knows nothing of the subject can follow and answer.** Rewrite a row when:
 
 - its problem would make sense without the row above;
 - its question or an option uses a word from the Real name column of this row or a later one;
@@ -70,6 +70,8 @@ Now read only Problem, Question and Right answer, from the top. **They must tell
 The last two rows are different. One shows the whole scene and the finished real case side by side. Then, since every term is known, one question and one task in real terms use all of them.
 
 ## Step 4. Write each part in this order
+
+**Warm-up.** From the second lesson on, one question before the opening, about 30 seconds. It sets a concept they learned earlier against the new situation, in everyday words (the new term is not taught yet), so that they must tell the two apart. Options and feedback as below. No picture, not in the plan table or progress count, not a due review.
 
 1. **What is going on**, three to five sentences in the scene, enough to answer the question without scrolling up:
    - what you just did, and what came of it;
@@ -98,11 +100,15 @@ Where the comparison stops being true, say so, and go on with the real thing.
 
 A detail behind a detail may sit in a part that opens on request, but stays on the page.
 
-**Words.** Short sentences, common words. Explain a new term where it first appears and put it in the glossary. Simple words do not mean fewer terms: they need the real names for books, work and interviews. After about three short paragraphs comes something to answer, try, watch or read as a list.
+**Words.** Short sentences, common words. Explain a new term where it first appears and add it to the glossary. Simple words do not mean fewer terms: they need the real names for books, work and interviews. After about three short paragraphs comes something to answer, try, watch or read as a list.
 
 **The task.** Each lesson has at least one thing they make or work out, larger than picking an option. Before it: what it is for, what goes in, what comes out, one worked example. JavaScript can be written and tested on the page; for other code they use their own tools.
 
+**Teach it back.** After the last question and task: "Explain this to a teammate in two sentences without using <word>", <word> being the lesson's main real name. The page says when they use it and lets them go on. Skipped, nothing is copied and the lesson still counts as finished.
+
 **The end.** What they worked out alone, and what comes next.
+
+**Before and after.** Each question carries one short line, what someone who answers it can now do; mark the hardest question. Once all are answered (the warm-up aside), the page builds one line from first answers: for the first question they missed, what they chose first and that question's line; with none missed, the hardest question's line, without a contrast. It says "practised", never "proved".
 
 ## Step 5. Make the pictures
 
@@ -121,7 +127,7 @@ Each part with a question has its own picture or lab, from its table row. Show a
   4. **Spoken words** are in a bubble close above the speaker, with a short tail that ends just above the head, marked with the speaker in the same way. Written words are on the note itself, at most about six; the rest goes in the line of text.
 
   Faces and words stay uncovered.
-- **Real names come second.** When the scene has played, each real name is added to the name of the person or object it belongs to and never replaces it ("you: your code", "the expert: model"), in the same group, so that it moves with them. Names of people and places stand in one row under the floor line. The name of a thing is on a filled tag along the top edge of that thing, no wider than the thing, drawn in front of everything behind it. Code and data stay in the text, or on the thing that carries them.
+- **Real names come second.** After the scene plays, each real name is added to the name of the person or object it belongs to and never replaces it ("you: your code", "the expert: model"), in the same group, so that it moves with them. Names of people and places stand in one row under the floor line. The name of a thing is on a filled tag along the top edge of that thing, no wider than the thing, drawn in front of everything behind it. Code and data stay in the text, or on the thing that carries them.
 - **Amounts are shown as the thing itself** piling up, filling or running out. A graph is for comparing numbers over time or between cases, and stands next to the thing.
 - One idea in each picture, none for decoration.
 - **A line of text** says what is happening at each step.
@@ -133,22 +139,22 @@ Each part with a question has its own picture or lab, from its table row. Show a
 
 ## Step 6. Build, open and check
 
-Every step resends the whole conversation, so keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
+Every step resends the whole conversation, so: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
 2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page, and the home if its files changed (`course-home.md`), opened and used in a browser. A syntax check alone misses a script that stops while the page loads, leaving every later picture empty. In the same step, start the fact checker (`fact-check.md`).
-3. **Look** once at the screenshots together (three if the home changed), and read the checker's report.
+3. **Look** once at the screenshots together (three if the home changed) and the checker's report.
 4. Answer these. **Fix** every "no", every fault and every finding in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
    - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?
    - After the opening alone, can a stranger say who "you" are, who each other person is to you, where everyone stands and who wants what? Is that still true in every later part, in the explanations and in the names in the code?
    - From this page alone, could they answer the specialist's interview questions for what it covers, with a reason and an example?
-   - Is everything on the list from step 1 there, and every special word explained before it is used?
+   - Is everything on step 1's list there, and every special word explained before it is used?
    - With all text covered, can you name every person and object in each picture and say what happened? At the first, middle and last step, does everything rest on something, is every name beside its owner, and no face or word covered? Does it fill its panel, and does everything glide?
    - Do the lesson and home page look designed: clear space, nothing touching, no part that looks like a plain web page?
-5. Send changed facts back to the checker as `fact-check.md` says, and put its note at the end of the lesson. Run the check command after the last change to the lesson.
-6. Give the link only when every check says `ok` and every finding is dealt with. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
+5. Send changed facts back to the checker as `fact-check.md` says, and put its note at the end of the lesson. Run the check command after the lesson's last change.
+6. Give the link only when every check says `ok` and every finding and gap is dealt with. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else went unchecked.
 
 ## Cost
 
-Every step costs the learner's plan. Read this file once per conversation. Write one lesson at a time, only when they reach it. Each new lesson's fact checker uses more of their plan. If they mention limits, offer fewer animations and smaller sittings; keep terms and depth.
+Every step costs the learner's plan. Read this file once a conversation. Write one lesson at a time, only when they reach it. Each new lesson's fact checker uses more of their plan. If they mention limits, offer fewer animations and smaller sittings; keep terms and depth.
