@@ -17,7 +17,7 @@ Do the steps in order. Do not write them out in chat.
 - **Who:** what they know, what they do in life or work, what went wrong before.
 - **Everything to cover:** list every term and detail that someone at the concept's **target level** knows, not only their level now. Use the specialist's levels, misconceptions and interview questions. All of it goes in. What does not fit in one sitting becomes another lesson, never a thinner one: the page says which part this is and what the next one covers.
 - **How much of each:** more for what is new, abstract or went wrong; one quick question for what they already know. An experienced learner starts at the hard part. A wish for short explanations means short sentences and small steps, not fewer details.
-- **Facts:** open a source for what you are not sure of (`teaching.md`, Resources). Label made-up numbers as made up.
+- **Facts:** open one web page for what you are not sure of (`teaching.md`, Resources), not another skill or a whole manual. Label made-up numbers as made up.
 
 ## Step 2. Write the story
 
@@ -36,11 +36,11 @@ An idea that can only be joined by "also", "another time" or "now imagine" gets 
 
 The form meant, not a story to use: "You run a small library. Mina needs one book for tomorrow's exam, and ten thousand books lie in heaps. You put them in order by title, *so* you find hers in a minute. *But* she brings it back with a new one, and the shelf where that belongs is full, *so* ..."
 
-**The cast.** List the place, the people and the objects of the scene, and draw each one once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head, a body and arms that can hold something; a shop has a door, a sign and a counter), so that someone can name it with no text near it. A person or object that changes gets a second drawing: empty and full, sealed and open. Every picture in the lesson is made from this cast.
+**The cast.** List the place, the people and the objects of the scene, and draw each one once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head with eyes and a mouth, hair or a hat, clothes, and arms that can hold something; a shop has a door, a sign and a counter), so that someone can name it with no text near it. A person or object that changes gets a second drawing: empty and full, sealed and open. Every picture in the lesson is made from this cast.
 
 ## Step 3. Fill in the plan table
 
-One row for each event of the story. Every cell is filled before you write any page. Keep the table, with the list from step 1, as a comment at the top of the lesson.
+One row for each event of the story, with all six columns. Every cell is filled before you write any page. Keep the table, with the list from step 1, as a comment at the top of the lesson.
 
 | Column | What goes in it |
 |---|---|
@@ -55,6 +55,7 @@ Now read only Problem, Question and Right answer, from the top. **They must tell
 
 - its problem would make sense without the row above;
 - its question or an option uses a word from the Real name column of this row or a later one;
+- its problem does not stand between the person from the opening and what they need: it is about saving yourself work, about other people, or about doing the same many times. Explain that idea inside the part where it first matters;
 - it has a place, person, request or example that the opening did not introduce, or jumps to another time or case;
 - someone who has read only the opening and this row could not say who wants what, and why the question comes up now.
 
@@ -97,10 +98,10 @@ A detail behind a detail can go in a part that opens on request, but it is on th
 
 ## Step 5. Make the pictures
 
-Most parts have something that moves or can be tried. Anything that happens in steps, repeats, grows, flows or depends on a setting is shown happening, never written as a chain of arrows. Text alone is for parts with nothing to see.
+Every part with a question has its own picture or lab, the one in its row of the table. Anything that happens in steps, repeats, grows, flows or depends on a setting is shown happening, never written as a chain of arrows.
 
 - **It is a small scene from the story**, also when the part explains something technical. It has:
-  1. the place: a floor, a table, a wall, a street;
+  1. the place this part happens in, drawn: the counter, the office, the street with the house;
   2. the cast on it, large: the main ones fill at least a third of the height;
   3. the actual words or numbers on the things that carry them: the sentence on the letter, the price on the bill;
   4. one thing that someone does: writes, hands over, opens, throws away, looks up;
@@ -112,7 +113,7 @@ Most parts have something that moves or can be tried. Anything that happens in s
   4. **Spoken words** are in a bubble close above the speaker, with a short tail that ends just above the head, marked with the speaker in the same way. Written words are on the note itself, at most about six; the rest goes in the line of text.
 
   Faces and words stay uncovered.
-- **Real names come second.** When the scene has played, each real name appears beside the person or object it belongs to ("the expert: model"), in the same group, so that it moves with them. Code and data stay in the text, or on the thing that carries them.
+- **Real names come second.** When the scene has played, each real name appears with the person or object it belongs to ("the expert: model"), in the same group, so that it moves with them. Names of people and places stand in one row under the floor line. The name of a thing is on a filled tag along the top edge of that thing, no wider than the thing, drawn in front of everything behind it. Code and data stay in the text, or on the thing that carries them.
 - **Amounts are shown as the thing itself** piling up, filling or running out. A graph is for comparing numbers over time or between cases, and stands next to the thing.
 - One idea in each picture, none for decoration.
 - **A line of text** says what is happening at each step.
@@ -124,10 +125,12 @@ Most parts have something that moves or can be tried. Anything that happens in s
 
 ## Step 6. Build, open and check
 
-1. Write the lesson's files in one step, update `data.js` (`page-build.md`, Files), and do not read back what you just wrote.
-2. `node --check` each `.js` file, where Node exists.
-3. **Open the page and use it**, with a browser tool or the command in `page-build.md`, Check mode. `node --check` does not find a script that stops while the page loads, and then every later picture is empty. Look at the picture of the page once.
-4. Answer these. A "no" is fixed before they see it:
+Every step sends the whole conversation again, so this is four steps: write, check, fix, check.
+
+1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
+2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty.
+3. **Look** at the two screenshots it made, together, once.
+4. Answer these. **Fix** every "no" and every fault in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
    - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?
    - From this page alone, could they answer the specialist's interview questions for what it covers, with a reason and an example?

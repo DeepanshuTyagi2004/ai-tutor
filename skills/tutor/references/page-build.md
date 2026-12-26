@@ -92,21 +92,21 @@ Build this into `course.js` once. With `#check` at the end of the address, the p
 - shows the whole lesson, picks every option of every question, moves every slider to both ends, presses every button in a picture or task;
 - runs every picture to its last step, and each code task with a right and a wrong answer.
 
-Then it writes `ok` or the list of faults to `document.documentElement.dataset.check`. Faults are:
+Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, so that one screenshot holds them all. Faults are:
 
 - script errors (listen for `error` from the first line);
+- a part with a question but without a picture, lab or graph;
 - a picture that is empty, or whose last step changed nothing;
-- a picture with fewer than two drawings of the cast (`<use>`), unless it is marked as a graph;
-- at any step of a picture: a visible person, thing or bubble without `data-on` (people and places are on the floor), one that is more than 6px away from what it names there, or one that covers the head of a person;
+- a picture without a drawn place, or with fewer than two drawings of the cast (`<use>`), unless it is marked as a graph;
+- at any step of a picture: a visible person, thing or bubble without `data-on` (people and places are on the floor), one that is more than 6px away from what it names there, or one that covers the head of a person, the tail of a bubble included;
+- a name wider than its tag, or one that overlaps another name;
 - a control that changed nothing;
 - a task that judged an answer wrongly;
 - a question without exactly one right answer, or an option without feedback;
 - anything that makes the page scroll sideways when `<body>` is 390px wide.
 
-Without a browser tool, use an installed Chrome, Chromium or Edge, with a new temporary folder as its profile:
+Run it with an installed Chrome, Chromium or Edge and a new temporary folder as its profile, or with a browser tool. Put all of this in one command: find the browser, `node --check` each script where Node exists, run the line below, take a second screenshot of the page without `#check`, and print only the value of `data-check`.
 
 ```text
-<browser> --headless=new --user-data-dir=<temporary folder> --virtual-time-budget=20000 --window-size=1000,5000 --screenshot=<temporary folder>/page.png --dump-dom "file://<lesson>/index.html#check"
+<browser> --headless=new --user-data-dir=<temporary folder> --virtual-time-budget=20000 --window-size=1280,2400 --screenshot=<temporary folder>/pictures.png --dump-dom "file://<lesson>/index.html#check"
 ```
-
-Read only `data-check` from the output, not the whole page.
