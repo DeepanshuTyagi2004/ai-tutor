@@ -57,6 +57,8 @@ If the script refuses:
 - Not ready any more (a review failed or a target rose since the brief): keep the final ratings, write `Recorded: waiting`, add `- Waiting <YYYY-MM-DD>: <review file>` under `## Capstone` in `roadmap.md` and tell them what is missing.
 - Already passed: say so and write `Recorded: none`, as for a voided attempt.
 
+After either `Recorded:` line, too, run `T home` in a course with pages.
+
 A `## Correction` that makes both results `pass`: run `capstone record` once more with the same file and the same `--assisted` status, never `evidence add`, even though the file is already under `attempts`. Then treat it as any pass.
 
 After a fail, say which joint broke. Before they start on a revision, say that it is practice and cannot pass, and offer a new problem.
