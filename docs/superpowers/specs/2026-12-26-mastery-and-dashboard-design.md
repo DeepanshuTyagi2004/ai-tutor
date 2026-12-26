@@ -53,7 +53,7 @@ Rules:
 
 `data.js` keeps what the agent writes: goal, next step, groups, lessons, glossary, and what each concept lets them do. Levels, targets and dates leave it.
 
-**Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` and the home's check to the home page only, not old lessons, and lets `course.js` take levels from it. The new look waits for a yes. Until then it updates `data.js` as before, and the home's check looks only for script errors and sideways scrolling.
+**Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` and the home's check to the home page only, not old lessons, and lets `course.js` take levels from it. The new look is offered once, when `progress.js` is added, and waits for a yes; a no is kept in `profile.md`. Until then it updates `data.js` as before, and the home's check looks only for script errors and sideways scrolling.
 
 **Confidence.** A lesson question takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second click shows the feedback. Only the first answer asks for it. The copied block says it: `First: <option> (not right, sure).`
 
@@ -72,10 +72,10 @@ The home is sorted by kind of work, in tabs. An earlier draft drew a card for ea
 | Lessons | The lessons in roadmap groups, without Set aside, the next one marked. A concept with no lesson and below target says "After <names>" or "Not written yet" |
 | Exercises | Passed ones, linked to their records |
 | Assignments | Open ones, linked to the brief, then passed ones |
-| Tests | Level tests that can be taken now, each with a copy button, then passed ones |
-| Progress | Every concept: four pips with the target marked, also said in words, "Due", and the proof of kinds with no tab. The capstone is the last row |
+| Tests | Level tests that can be taken now, each with a copy button (at level 0 marked "after the lesson"), then passed ones |
+| Progress | Every concept: four pips with the target marked, also said in words, "Due", and the proof of kinds with no tab until a later passed test. The capstone follows the groups under its own heading |
 
-A concept at level 0 is never due. Due in the strip counts everything due, also what no group lists.
+A concept at level 0 is never due. The strip and its count cover the concepts in the plan, not those set aside or in no group.
 
 - Copy buttons show the text to select when copying is blocked.
 - Check mode covers the home page too.
