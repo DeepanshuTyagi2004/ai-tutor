@@ -13,18 +13,19 @@ A **miss** is a wrong first choice, a doubt that shows they have it wrong, a hin
 | They have used two or more ideas of a coming concept correctly without help, and missed none. For the next part of this concept: at least four first choices, all right, with no doubt or hint | Skip or shorten that lesson, and offer the level test |
 | Two doubts that go past the target, or a changed goal | Another target, or other concepts |
 
-- **Time:** time left is the weeks to the deadline times the weekly hours. For work left, count about 2 hours for each numbered concept below target that you have not taught and 1 for each you have, or their own pace if the session notes show it; later areas come on top. Call both rough ("about 30 hours of work, about 8 left") and give no finish date. No deadline: no time check. No weekly hours, or a date that has passed: ask once.
+- **Time:** time left is the weeks to the deadline times the weekly hours. For work left, count about 2 hours for each numbered concept below target that you have not taught and 1 for each you have or whose lesson is skipped, or their own pace if the session notes show it; later areas come on top. Call both rough ("about 30 hours of work, about 8 left") and give no finish date. No deadline: no time check. No weekly hours, or a date that has passed: ask once.
 - **One proposal** at a time, in one or two plain sentences, the change and why: "You missed status codes twice, so I'd add a short lesson on them. Shall I?" One reason may move several concepts. If more than one row applies, take the highest one not declined. If none does, say nothing about the plan.
 - **Prerequisites** stay before what needs them. A concept that a kept one requires is never skipped or postponed: shorten it. Shortening gives each term they have shown one quick question and leaves none out.
-- **The test:** their yes to a proposal that offers it is asking for it (`ai-tutor:exam`). Skipping a lesson raises no level.
+- **The test:** their yes to a proposal that offers it is asking for it (`ai-tutor:exam`). Skipping a lesson raises no level. Once they have failed a test of a skipped one, remove its `Skip lesson` line and `skipped` mark, and offer the lesson.
 
 Change nothing without a clear yes. Then save it in `roadmap.md`, with any new `## ` heading below the numbered list:
 
 - Order: move the numbered lines.
 - A concept that is not in the course yet: if no specialist lists it, add it there first (`ai-tutor:specialist`). Then add its numbered line and run `roadmap apply` (`state.md`), or it is never offered.
 - Target: change the line, and run `concept set-target` (`state.md`).
-- Skip, postpone or drop: move the line, or the later area's name, to `## Set aside`, with which of the three, and why. Keep at least one numbered line. A concept named under `## Capstone`: read `capstone.md`.
+- Postpone or drop a concept: move the line, or the later area's name, to `## Set aside`, with which of the two, and why. Keep at least one numbered line. A concept named under `## Capstone`: read `capstone.md`.
+- Skip a lesson: the numbered line stays, and under `## Plan changes` goes ``- Skip lesson: `concept` - <what they showed>``. Make no lesson for that concept. Its next step is practice or its level test, offered even at level 0, up to its target.
 - Extra or shorter lesson: under `## Plan changes`, ``- Extra: `concept` - <idea>`` or ``- Shorten: `concept` - <what they showed>``. Remove the line once that lesson is made. An extra one comes before the next new concept. After it, its misconception counts again only with a new miss. When they later use the idea correctly without help, run `misconception resolve` (`state.md`).
 - A no: ``- Declined <YYYY-MM-DD>: <change> - <reason>`` under `## Plan changes`. Do not propose it again without something new since that date: another miss or correct use, or for time a new date or hours, or a gap that grew by another quarter.
 
-Also put the new next step in the session note. If the course has pages, update `course/data.js` (`page-build.md`, Files): the next step, order, and a group named Set aside. Without Python, edit `roadmap.md` the same way and run no command. In chat-only mode, keep all of this in the chat and in any progress summary.
+Also put the new next step in the session note. If the course has pages, update `course/data.js` (`page-build.md`, Files): the next step, order, a group named Set aside, and `skipped: true` on a concept whose lesson is skipped. If `course.js` has the tabs but does not handle `skipped`, bring its home part up to `course-home.md` first. Without Python, edit `roadmap.md` the same way and run no command. In chat-only mode, keep all of this in the chat and in any progress summary.

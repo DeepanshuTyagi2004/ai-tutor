@@ -14,6 +14,7 @@ MARK = "// Written by AI Tutor (tutor.py) from state.json. Do not edit."
 
 _HEADING = re.compile(r"#\s+(.*)")
 _NUMBER = re.compile(r"Assignment\s+[0-9]+\s*:")
+_REVIEW = re.compile(r"review(?:-([0-9]+))?\.md")
 
 
 def _read(base: Path, path: Path) -> str:
@@ -22,15 +23,31 @@ def _read(base: Path, path: Path) -> str:
     return store._retry(path.read_bytes).decode("utf-8-sig", "strict")
 
 
+def _finished(base: Path, home: Path) -> bool:
+    """Whether the latest review is complete and recorded (modes.md)."""
+    reviews = [
+        (int(found.group(1) or 1), path)
+        for path in home.iterdir()
+        for found in [_REVIEW.fullmatch(path.name)]
+        if found
+    ]
+    if not reviews:
+        return False
+    lines = _read(base, max(reviews)[1]).splitlines()
+    return any(line.rstrip() == "## Final ratings" for line in lines) and any(
+        line.startswith("Recorded:") for line in lines
+    )
+
+
 def _open_assignment(base: Path, home: Path) -> "dict | None":
     """One assignment folder, or None if it is not open or cannot be read."""
     home.resolve().relative_to(base)
-    if (home / "review.md").exists():
-        return None
     help_file = home / "help.md"
     if help_file.exists() and any(
         line.startswith("Voided:") for line in _read(base, help_file).splitlines()
     ):
+        return None
+    if _finished(base, home):
         return None
     lines = _read(base, home / "brief.md").splitlines()
     heading = next(filter(None, map(_HEADING.match, lines)), None)
@@ -57,7 +74,7 @@ def _open_assignment(base: Path, home: Path) -> "dict | None":
 
 
 def _open_assignments(base: Path) -> list:
-    """The assignments with a brief and no review or voiding."""
+    """The assignments with a brief, not voided and not finished."""
     try:
         folder = base / "assignments"
         folder.resolve().relative_to(base)
@@ -103,7 +120,8 @@ def update(folder: Path) -> "str | None":
     try:
         with store.locked(Path(folder) / store.STATE_FILE):
             state = store.load(folder)
-            if state["concepts"]:
+            # An emptied course keeps its home, so its old file is redone.
+            if state["concepts"] or (Path(folder) / "course" / "progress.js").exists():
                 _write(folder, state)
     except (TutorError, OSError) as error:
         return "course/progress.js was not updated: %s" % error

@@ -42,7 +42,7 @@ Show **no corrected code or design** before the defence, not even a small fix.
 
 ## 4. Defence
 
-`unclear` and `fail` criteria first. Ask at least one question per concept, even when everything meets. Do not put the answer in the question. They may say you misread the work: check again. A request to be told the answer: the voiding rule applies (`teaching.md`; warn first, and after their yes add `Voided: <date>, solution explained` to `help.md` and record nothing). Save each question as you ask it, and each answer as it comes, under `## Defence`.
+`unclear` and `fail` criteria first. Ask at least one question per concept, even when everything meets. Do not put the answer in the question. They may say you misread the work: check again. A request to be told the answer: the voiding rule applies (`teaching.md`; warn first, and after their yes add `Voided: <date>, solution explained` to `help.md`, record nothing and, in a course with pages, run `T home --folder "<subject>"`). Save each question as you ask it, and each answer as it comes, under `## Defence`.
 
 ## 5. Final
 
@@ -58,7 +58,7 @@ On a resubmission, record only the concepts that had not passed before.
 2. Each of those concepts whose result is `pass` and whose defence questions they answered correctly without help: also `--kind defence --result pass`, same source and flags, without `--level`. A concept that did not pass gets no defence pass: you have just shown them the problem.
 3. `promote` each concept as `state.md` says while its `promotion_gap` is empty.
 4. Tell them in plain words the level and what comes next, from `promotion_gap`: an assignment is practice. Offer the level test (`ai-tutor:exam`) as `state.md` says.
-5. Add the line `Recorded: <session id>` to the review file. With nothing to record (voided, or no script), add `Recorded: none`.
+5. Add the line `Recorded: <session id>` to the review file. With nothing to record (voided, or no script), add `Recorded: none`. Then, in a course with pages, run `T home --folder "<subject>"`, so that the course home stops listing the assignment as open.
 
 ## 7. Disputes and repeats
 

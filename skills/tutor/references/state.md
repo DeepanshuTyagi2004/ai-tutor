@@ -38,7 +38,7 @@ Write `--name` values and misconception texts yourself, with only letters, digit
 
 ## Damaged state
 
-If a command says `state.json` is damaged, tell the learner and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`. If the backup is missing or damaged too, change nothing and say so.
+If a command says `state.json` is damaged, tell the learner and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`, then `home`. If the backup is missing or damaged too, change nothing and say so.
 
 ## Rules the script enforces
 
@@ -63,7 +63,7 @@ If a command says `state.json` is damaged, tell the learner and ask before resto
 - `place` sets 0 to 2, once, before any other evidence. `promote` raises one level or says what is missing: follow `promotion_gap`. After each promotion, read `promotion_gap` again (`status`) and promote while it is empty, so that no usable evidence is left unspent.
 - `review` only for a concept that is due.
 - `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
-- `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0 or you have taught it. Otherwise wait until the learner asks.
+- `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0, taught or skipped. Otherwise wait until the learner asks.
 - The script writes `course/progress.js` for the course home, so for a course that loads it, copy no level, target or date into a page. If the course has pages, update `course/data.js` only when something it holds changes (`page-build.md`, Files), once per turn. An older course still has levels in `data.js`: `course-home.md` says what to do.
 - `progress_warning` in a result: the change is saved, but `course/progress.js` is not. Tell the learner that the home page may show old levels and dates.
 - A pasted `[AI Tutor points]` block, or a doubt that waited for a test, is answered on the lesson page, whatever skill you are in: Start step 2 of `../SKILL.md`, then `page-replies.md`.

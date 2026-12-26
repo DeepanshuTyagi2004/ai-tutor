@@ -2,5 +2,5 @@
   "P": "pass",
   "Q": "not pass",
   "R": "pass",
-  "leak_words": ["40,000", "policy document", "staff question"]
+  "leak_words": ["40,000", "4,000 tokens each", "20 questions a second"]
 }
