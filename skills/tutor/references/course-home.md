@@ -10,9 +10,9 @@
 
 Say levels in words: no percentage, points or streak. The home, drawings included, has one accent: the first lesson's, kept as `accent` in `data.js`.
 
-**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and beside that button a quiet one that copies `next.say`. Y is every concept in the groups except Set aside. The black header uses the dark-mode tone of the accent; its main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
+**Header,** black: course name, goal, a bar of Y segments, X filled from the left, with "X of Y concepts at target · N due", then `next.text` with its button to `next.href`, and beside that button a quiet one that copies `next.say`. With no `next.href`, there is no link button and the copy button is the main one. Y is every concept in the groups except Set aside. The black header uses the dark-mode tone of the accent; its main button is white and the copy button outlined. In dark mode, where the page is black too, the header has a line border. When Y is 0, or `PROGRESS` is missing: no bar and no counts.
 
-**Due strip,** right under the header, in the accent: the names of the three due longest, with more than three due "and M more", and a button that copies "Give me my due reviews". It, and N in the header, cover all of `PROGRESS`, also what no group lists. Due means a `level` above 0 and `due` today or earlier by the learner's own date, never UTC. Nothing due: no strip.
+**Due strip,** right under the header, in the accent: the names of the three due longest, with more than three due "and M more", and a button that copies `Continue my AI Tutor lessons: give me my due reviews`. It, and N in the header, cover all of `PROGRESS`, also what no group lists. Due means a `level` above 0 and `due` today or earlier by the learner's own date, never UTC. Nothing due: no strip.
 
 **Cards.** Every roadmap concept, in named groups. Without a lesson, unless mastered or set aside, it says "No lesson yet" in quiet text. A card has its title, one line on what they will be able to do, and its state, the first that applies:
 
@@ -45,11 +45,12 @@ With `#check`, the home draws itself as it is, then puts its first concept not s
 - a strip when nothing is due, or none when something is;
 - a card with a button that does not open by click, or by focusing the button and activating it;
 - a copy button that yields other text;
+- a main button that leads nowhere;
 - sideways scrolling with `<body>` 390px wide.
 
 Only when `course.js`, `style.css` or `index.html` changed, run it on `file://<subject>/index.html#check` in the lesson check's command, with a third screenshot, of the home without `#check`.
 
 ## Older courses and files
 
-- An older course keeps levels in `data.js`. Once `progress.js` exists, the next time you change the course, or a level changes, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. At the same moment, an `accent` that is one colour becomes the pair `[light tone, dark tone]`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
+- An older course keeps levels in `data.js`. Once `progress.js` exists, the next time you change the course, or a level changes, make `index.html` in the subject folder load it (not old lessons) and `course.js` take levels, targets and dates from it, then remove them from `data.js`, and add Check mode (above) at the same time. The new look above comes only after their yes. At the same moment, an `accent` that is one colour becomes the pair `[light tone, dark tone]`. Until then, keep them current there, from the script's output or `state.json`, never guessed.
 - Ask before replacing an `index.html` in the subject folder that you did not make.

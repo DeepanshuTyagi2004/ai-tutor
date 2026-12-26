@@ -45,7 +45,7 @@ Without Python:
 
 Run `find` once, from the current folder (or, without Python, look for `state.json` or `profile.md`). It returns the script's `version` and lists subjects here, else under the remembered root, and `remembered_root`. Several match: ask which. `unsafe` lists subject folders whose path must not go into a command (`state.md`): do not use one until the learner has renamed it.
 
-`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments (a judged concept that the list leaves out is added too).
+`find` lists only folders with `state.json`. A folder with `profile.md` and none was started without Python: run `init <subject> --root "<root>" --adopt` (`state.md`), then record its `roadmap.md`: `session new`, then one `roadmap apply` (`state.md`), with `--place` and `--source` if a diagnostic file holds judgments (a judged concept that the list leaves out is added too). With `## Capstone`, set it (`capstone.md`).
 
 ## Unfinished assignment
 

@@ -1,6 +1,6 @@
 ---
 name: tutor
-description: Use when the learner explicitly asks to learn a subject, to be taught or tutored, to start or continue a learning session, or to prepare for a role or interview with a tutor, or pastes an "[AI Tutor points]" block. Not for one-off questions, code reviews or ordinary coding work.
+description: Use when the learner explicitly asks to learn a subject, to be taught or tutored, to start or continue a learning session or do their due reviews, or to prepare for a role or interview with a tutor, or pastes an "[AI Tutor points]" block. Not for one-off questions, code reviews or ordinary coding work.
 ---
 
 # Tutor
@@ -23,8 +23,9 @@ Read a reference once, only when its row applies. Read a turn's files together i
 | `references/pages.md` | Before teaching a new concept: how to make a lesson, step by step |
 | `references/page-replies.md` | When they paste points from a page |
 | `references/page-build.md` | With `pages.md`, before building a lesson page, or to change `course/data.js`: files, look and code |
-| `references/course-home.md` | With the first lesson, to change `course.js`, `style.css` or `index.html`, or when a course's pages do not load `progress.js` |
+| `references/course-home.md` | With the first lesson, to change `course.js`, `style.css` or `index.html`, or when `index.html` does not load `progress.js`; not for `data.js` alone |
 | `references/plan-changes.md` | After a lesson (pasted points can change the plan), before the next new concept, or when they ask to change the plan |
+| `references/capstone.md` | When output or a step names it, or to set, offer or grade a capstone |
 | `references/scope-check.md` | When they ask for a scope check |
 | `references/safety.md` | Before running learner code, or a security or paid exercise |
 
@@ -41,7 +42,7 @@ If they say they are in a real interview or assessment now, or a take-home one i
 
 ## Resume
 
-1. Read `profile.md`, `roadmap.md` and the latest `sessions/` note, look in `tests/` and `interviews/` for a record with `Status: open`, and in `assignments/` for an unfinished one (`modes.md`). Run `session new`; it returns the status, so no separate `status`. Where `promotion_gap` is already empty, `promote` and tell them.
+1. Read `profile.md`, `roadmap.md` and the latest `sessions/` note, look in `tests/` and `interviews/` for a record with `Status: open`, and in `assignments/` for an unfinished one (`modes.md`). Run `session new`; it returns the status, so no separate `status`. Where `promotion_gap` is already empty, `promote` and tell them. `## Capstone` in `roadmap.md` but no `capstone` in the status means it was never set: read `references/capstone.md` and set it.
 2. Offer due reviews first (`due_now`, at most three). The learner may skip. The review of a concept under an open test waits until that test ends. Ask a fresh variation of one, unassisted. After the answer, save it to a new file, then run `review` with that file. After a hint or "just tell me" the result is `partial` or `fail`, never `pass`.
 3. Then a level test (`ai-tutor:exam`): continue one left open in `tests/`, or offer one as `state.md` says, unless its `promotion_gap` says from the next session on.
 4. Then offer once to continue an open interview record (`ai-tutor:interview`). A `to do` round in `interviews/loop.md` goes there only when they want interview practice.

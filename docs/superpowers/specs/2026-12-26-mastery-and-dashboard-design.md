@@ -52,7 +52,7 @@ Rules:
 
 `data.js` keeps what the agent writes: goal, next step, groups, lessons, glossary, and what each concept lets them do. Levels, targets and dates leave it.
 
-**Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` to the home page and lets `course.js` take levels from it. Until then it updates `data.js` as before.
+**Existing courses** keep their pages. When the agent next changes such a course, it adds `progress.js` and the home's check to the home page only, not old lessons, and lets `course.js` take levels from it. The new look waits for a yes. Until then it updates `data.js` as before.
 
 **Confidence.** A lesson question takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second click shows the feedback. Only the first answer asks for it. The copied block says it: `First: <option> (not right, sure).`
 
@@ -60,8 +60,8 @@ Rules:
 
 Black, white, grey and one course accent. No shadows, no gradients.
 
-- **Header (black):** course name, goal, a segmented bar with "X of Y concepts at target, N due", the next step with its button, and a quiet button that copies `next.say`. Y counts the concepts in the roadmap groups except Set aside.
-- **Due strip:** directly under the header, high contrast, with the names and a button that copies "Give me my due reviews". Absent when nothing is due. Due is worked out from `due` and the learner's local date, not UTC.
+- **Header (black):** course name, goal, a segmented bar with "X of Y concepts at target, N due", the next step with its button (with no page to open, the copy button is the main one), and a quiet button that copies `next.say`. Y counts the concepts in the roadmap groups except Set aside.
+- **Due strip:** directly under the header, high contrast, with the names and a button that copies "Continue my AI Tutor lessons: give me my due reviews". Absent when nothing is due. Due is worked out from `due` and the learner's local date, not UTC.
 - **Cards**, one state each:
 
 | State | When | Look |

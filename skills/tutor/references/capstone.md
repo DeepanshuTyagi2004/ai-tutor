@@ -8,11 +8,11 @@ If `## Capstone` in `roadmap.md` has a `Waiting` line and the output names this 
 
 ## Offer it
 
-The output of `status` or `promote` names this file when the capstone is ready and not passed. If `## Capstone` in `roadmap.md` has an `Offered` or `Declined` line, do not offer it unless they ask. Otherwise offer it once, in one line, as optional, and add `- Offered <YYYY-MM-DD>` under that heading. A no changes that line to `- Declined <YYYY-MM-DD>`. From `ai-tutor:progress`, which only reports, never offer or record.
+The output of `status` or `promote` names this file when the capstone is ready and not passed. If `## Capstone` in `roadmap.md` has an `Offered` or `Declined` line, do not offer it unless they ask. Otherwise offer it once, in one line, as optional, after step 4 of Resume (`tutor`) and never beside another ask, and add `- Offered <YYYY-MM-DD>` under that heading. A no changes that line to `- Declined <YYYY-MM-DD>`. From `ai-tutor:progress`, which only reports, never offer or record.
 
 ## Set it
 
-`## Capstone` holds its name and the concepts it joins, two or more, all in the numbered list. Set it right after the roadmap is approved, if it has that heading. An older course: at the offer or when they ask. `T` and the session are as in `state.md`; write the name yourself, with only letters, digits, spaces and hyphens.
+`## Capstone` holds its name and the concepts it joins, two or more, all in the numbered list. Set it right after the roadmap is approved, if it has that heading. An older or adopted course with none set: set it on finding that, first agreeing the joined concepts with them if the roadmap does not name them. `T` and the session are as in `state.md`; write the name yourself, with only letters, digits, spaces and hyphens.
 
 ```text
 T capstone set "<name>" --concepts <concept> <concept> --session 2026-12-26-1 --folder "<subject>"

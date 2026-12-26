@@ -16,8 +16,8 @@ Build your way, keeping what is said here.
 
 - Pages load `progress.js`, `data.js`, `course.js`, then, in a lesson, `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` starts the lesson. Nothing calls a function from a file that loads later.
 - With the first lesson, build all of yours once; after that only the new lesson and `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
-- `data.js` sets `window.COURSE = {id, title, goal, accent, next: {text, say, href}, groups: [{name, concepts: [{id, name, can}]}], lessons: [{concept, name, href, minutes, drawing}], glossary: [{term, meaning}]}`, with no levels, targets or dates. `can` is what the concept lets them do. `accent` is `[light tone, dark tone]`. A page never changes a level. Home, glossary and the lesson menu are drawn from it.
-- These names stay, so any later session can update them: a concept's `id` is as in `progress.js`, a lesson's `concept` is that id, and `say` is a sentence to paste in chat. If the course's own `course.js` does not show one of them, fix it there.
+- `data.js` sets `window.COURSE = {id, title, goal, accent, next: {text, say, href}, groups: [{name, concepts: [{id, name, can}]}], lessons: [{concept, name, href, minutes, drawing}], glossary: [{term, meaning}]}`, with no levels, targets or dates. `can` is what the concept lets them do. `accent` is `[light tone, dark tone]`. With no page to open, leave `next.href` out. A page never changes a level. Home, glossary and the lesson menu are drawn from it.
+- These names stay, so any later session can update them: a concept's `id` is as in `progress.js`, a lesson's `concept` is that id, and `say` is a sentence to paste in chat that names AI Tutor, so that it works in a new conversation. If the course's own `course.js` does not show one of them, fix it there.
 
 ## Page behaviour
 

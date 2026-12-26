@@ -8,7 +8,7 @@ def test_the_home_rules_name_every_state():
     text = HOME.read_text(encoding="utf-8")
     wanted = (
         "At target", "Needs:", "Set aside", "Not assessed", "**Locked**", "**Proof.**",
-        "next.say", "Give me my due reviews", "own date", "No lesson yet",
+        "next.say", "Continue my AI Tutor lessons: give me my due reviews", "own date", "No lesson yet",
     )
     missing = [word for word in wanted if word not in text]
     assert not missing, missing
