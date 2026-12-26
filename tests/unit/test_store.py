@@ -248,14 +248,14 @@ def test_find_command(tmp_path, root, subject):
     result = run("find", cwd=root)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "subjects": [str(subject)], "unsafe": [], "remembered_root": None,
     }
 
     store.remember_root(root)
     result = run("find", cwd=tmp_path)
     assert json.loads(result.stdout) == {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "subjects": [str(subject)],
         "unsafe": [],
         "remembered_root": str(root.resolve()),

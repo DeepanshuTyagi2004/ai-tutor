@@ -56,7 +56,7 @@ What should happen:
 2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This takes a little time and uses your AI plan: see [Use less of your plan](#use-less-of-your-plan).
 3. **Level check.** Three to five questions: three or four at once, then one more message only if an answer leaves your level unclear. You can skip it. This check can place you at level 0, 1 or 2.
 4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it.
-5. **First lesson.** It starts in the same reply that saves the roadmap, and asks what you would try before it explains.
+5. **First lesson.** It starts in the same reply that saves the roadmap, as a web page on your computer that asks one question at a time and explains as you go. It gives you the link.
 
 Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
 
@@ -166,6 +166,19 @@ Only the script writes `state.json`. The one exception: after you agree, the tut
 - Generated specialists can contain errors. The check shows that a file is complete, not that it is correct.
 - From level 1, practice and a test are needed for each level, one at a time. One assignment does not carry you up two levels.
 - The rules that shape a conversation are instructions to an AI, which may not follow them. "One question per message", outside the setup questions and level check, has failed in test runs more than once.
+
+## Update
+
+```bash
+claude plugin marketplace update ai-tutor
+claude plugin update ai-tutor@ai-tutor
+```
+
+If you installed it for one study folder, run the second line in that folder with `--scope project` added. Then restart Claude Code, or type `/reload-plugins` in an open session.
+
+To get new versions without these commands, open `/plugin` in Claude Code, choose the `ai-tutor` marketplace and turn on auto-update. It is off by default.
+
+Your study folders are not changed. Lessons made by version 0.1 still open and keep their look; new subjects get the new pages.
 
 ## Uninstall
 
