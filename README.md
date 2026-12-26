@@ -141,7 +141,7 @@ Drills, mock rounds with a scorecard at the end, and multi-round loops across se
   specialists/  sessions/  lessons/  assignments/  tests/  interviews/
 ```
 
-Only the script writes `state.json`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The rest is Markdown, the web pages the AI writes, and your own work.
+Only the script writes `state.json`. The one exception: after you agree, the tutor restores a damaged `state.json` from its backup. The script also writes `course/progress.js`, the copy of your levels and proof for the course home. The rest is Markdown, the web pages the AI writes, and your own work.
 
 ## Without Python or files
 

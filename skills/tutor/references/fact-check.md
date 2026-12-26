@@ -1,6 +1,6 @@
 # Fact check of a lesson
 
-A second agent, which did not write the lesson, checks its facts against sources. Wrong facts are fixed before the learner gets the link. One checker for each lesson.
+A second agent, which did not write the lesson, checks its facts against sources. One checker for each lesson. Fix wrong facts before the learner gets the link.
 
 The writer reads all of this but For the checker. The checker reads For the checker only.
 
@@ -82,7 +82,7 @@ Never write "verified" or "error-free", and never name a page that nobody opened
 
 ## No second agent, or no web
 
-This covers a client that cannot start an agent, an agent that fails or returns nothing, and no web access. Chat-only mode and Codex follow the same rule: use a second agent where the client has one.
+For a client that cannot start an agent, an agent that fails or returns nothing, or no web access. Chat-only mode and Codex too: use a second agent where the client has one.
 
 - **No second agent:** make a separate pass yourself. Read the saved lesson from the top as For the checker says, with its sources and limits.
 - **A second agent but no web:** let it check by reasoning and by running code.

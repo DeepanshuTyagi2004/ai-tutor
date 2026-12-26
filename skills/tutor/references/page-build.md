@@ -1,6 +1,6 @@
 # Course pages: files, look and code
 
-How to teach, and the steps for making a lesson, are in `pages.md`. The way you build it is yours; keep what is said here.
+`pages.md` says how to teach and make a lesson. Build it your way, keeping what is said here.
 
 ## Files
 
@@ -9,20 +9,23 @@ How to teach, and the steps for making a lesson, are in `pages.md`. The way you 
 <subject>/glossary.html                   every word explained so far
 <subject>/course/style.css, course.js     look and shared behaviour
 <subject>/course/data.js                  window.COURSE = {...}
+<subject>/course/progress.js              written by the script, never by you
 <subject>/lessons/<nnn>-<name>/index.html one lesson, with its own styles inside it
 <subject>/lessons/<nnn>-<name>/lesson.js   its questions, animations and other script
 ```
 
-- A lesson loads `data.js`, then `course.js`, then `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` comes last and starts the lesson. Nothing calls a function from a file that loads later.
-- With the first lesson, build all of these once. After that write only the new lesson and update `data.js`. Extend the shared files only when a lesson needs something new, and keep older lessons working.
-- `data.js` holds the goal, the next step (with a sentence to paste in chat), roadmap groups, each concept's level, target and next review date, the lessons with their minutes, and the glossary. Home, glossary and the lesson menu are drawn from it, so a change there shows everywhere. Home works out what is due from the review dates and today's date.
-- These parts keep the same names, so any later session can update them: every concept has `id`, `name`, `level`, `target` and `due` (the date in `state.json`, or `null`), and `next` always has `text`, `say` and `href`. If the course's own `course.js` does not show one of them, fix it there.
-- Levels, targets and review dates in it are copied from the script's output, never guessed. Without Python, use `state.json` if there is one; otherwise show "not assessed". Update it whenever they change. A page never changes a level.
+- Pages load `progress.js`, `data.js`, `course.js`, then, in a lesson, `lesson.js`, in that order at the end of `<body>`. `course.js` only defines what lessons use and draws the home page; `lesson.js` starts the lesson. Nothing calls a function from a file that loads later.
+- With the first lesson, build all of yours once. After that write only the new lesson and update `data.js`. Extend shared files only when a lesson needs something new, keeping older lessons working.
+- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}}`. Home takes levels, targets and due dates from it, and shows "not assessed" where it, or the concept, is missing. A date is due from that day on, by the learner's local date, not UTC. A page never changes a level.
+- `data.js` holds the goal, the next step, roadmap groups, what each concept lets them do, the lessons with their minutes, and the glossary; no levels, targets or dates. Home, glossary and the lesson menu are drawn from it.
+- These names stay, so any later session can update them: every concept has `id` (as in `progress.js`) and `name`, and `next` always has `text`, `say` (a sentence to paste in chat) and `href`. If the course's own `course.js` does not show one of them, fix it there.
+- An older course keeps levels in `data.js`. Once `progress.js` exists, at your next change to the course, a level included, make its pages load it and `course.js` take levels, targets and dates from it, then remove them from `data.js`. Until then, keep them current there.
 - A subject folder may already hold an `index.html` you did not make: ask before replacing it.
 
 ## Page behaviour
 
 - One question at a time, with progress shown, and a button that shows the whole lesson. The place is remembered.
+- The first answer to a question takes two clicks: an option, then *Guessing*, *Fairly sure* or *Sure*. The second shows the feedback and is saved with the answer. Later picks take one.
 - "Add a doubt" at every part, from the start. The text box appears when it is pressed.
 - Answers and doubts are saved as they are typed, in IndexedDB and `localStorage` both. On load take the newer. If one of them fails, the lesson still opens and uses the other.
 - All pages opened from disk share one browser store. So the database is named `ai-tutor-<subject folder>-<course id>`, with a short random `id` you write once in `data.js` (two folders can have the same name), and each key holds the subject, the lesson and a fixed id written in the lesson for that part, question or option. Never use a position as the id: a question added later would move their answers. Chrome sometimes gives a page opened from disk an empty `localStorage`, so never overwrite or clear what you did not read.
@@ -34,7 +37,7 @@ How to teach, and the steps for making a lesson, are in `pages.md`. The way you 
 1. DOUBT | part: <heading>
    <their words>
 2. ANSWER | question: <question>
-   First: <option> (not right). Then: <option> (right).
+   First: <option> (not right, sure). Then: <option> (right).
 [end of points: 2]
 ```
 
@@ -43,7 +46,7 @@ How to teach, and the steps for making a lesson, are in `pages.md`. The way you 
 
 ## Look
 
-The bar: it should feel like a well-made book that moves, designed by a person. The way you build it is yours; these are what make it look right. Keep them the same through a course.
+The bar: a well-made book that moves, designed by a person. These make it look right; keep them the same through a course.
 
 **Colour.** Everything is black, white and grey, except one accent for each lesson. The accent marks only what matters: the right answer, progress, the moving part of a picture. Main buttons are black.
 
@@ -90,7 +93,7 @@ No libraries, fonts or files from the internet; links to sources are fine. Put l
 
 Build this into `course.js` once. With `#check` at the end of the address, the page uses itself as a learner would, and saves nothing:
 
-- shows the whole lesson, picks every option of every question, moves every slider to both ends, presses every button in a picture or task;
+- shows the whole lesson, picks every option of every question, giving a confidence when asked, moves every slider to both ends, presses every button in a picture or task;
 - runs every picture to its last step, and each code task with a right and a wrong answer.
 
 Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, so that one screenshot holds them all. Faults are:
@@ -105,6 +108,7 @@ Then it writes `ok` or the list of faults, each with its picture and step, to `d
 - a control that changed nothing;
 - a task that judged an answer wrongly;
 - a question without exactly one right answer, or an option without feedback;
+- a first answer that shows feedback before its confidence is chosen;
 - anything that makes the page scroll sideways when `<body>` is 390px wide.
 
 Run it with an installed Chrome, Chromium or Edge and a new temporary folder as its profile, or with a browser tool. Put all of this in one command: find the browser, `node --check` each script where Node exists, run the line below, take a second screenshot of the page without `#check`, and print only the value of `data-check`.

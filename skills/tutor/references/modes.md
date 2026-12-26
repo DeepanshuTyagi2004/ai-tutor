@@ -2,7 +2,7 @@
 
 ## One thing per message
 
-A message asks for one thing the learner can answer in one go: a question, a request or an offer. A choice between options, or a yes to one proposal, is one thing. Do not join a second ask to it with "and", a second question mark or a list of questions; ask the second after they answer. Requirements of an assignment, test or mock round are not questions.
+A message asks for one thing answerable in one go: a question, request or offer. A choice between options, or a yes to one proposal, is one thing. Never join a second ask with "and", a second question mark or a list; ask it after they answer. Requirements of an assignment, test or mock round are not questions.
 
 - Bad: "Which column would you index, and what would that cost?"
 - Good: "Which column would you index?" Ask about the cost after the answer.
@@ -13,7 +13,7 @@ With a tool that shows clickable questions (in Claude Code, `AskUserQuestion`), 
 
 ## Few steps
 
-Every step rereads the whole conversation. Read all the files a turn needs in one step, send independent tool calls together in one step, and never repeat a read or a check whose result you have.
+Every step rereads the whole conversation. Read a turn's files in one step, send independent tool calls together, and never repeat a read or check whose result you have.
 
 ## Which mode
 
@@ -59,4 +59,4 @@ An assignment is unfinished while it has no `review*.md`, or its latest one has 
 4. Subject folder exists: change nothing. Offer to continue it, or use another name.
 5. Under the same root, another subject may have the area: copy its `specialists/<area>.md` unchanged instead of generating one (the bar stays the same), and run `specialist check` on the copy before using it. Offer to reuse background facts from its `profile.md`, and copy them only after a yes.
 
-**Blocked path** (permission refused, or cannot write): say plainly that nothing was saved, and why. Claude Code and similar clients write only inside the working folder until the learner allows more: they can open the folder they want as the working folder, or allow it (in Claude Code, `/add-dir <path>`), or check the folder's own permissions. Ask for another path. Never say something was saved when it was not, and never use a shell trick to get around the refusal.
+**Blocked path** (permission refused, or cannot write): say plainly that nothing was saved, and why. Claude Code and similar clients write only inside the working folder until allowed more: the learner can open the wanted folder as the working folder, allow it (in Claude Code, `/add-dir <path>`), or check its permissions. Ask for another path. Never say something was saved when it was not, and never use a shell trick to get around the refusal.

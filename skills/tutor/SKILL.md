@@ -5,7 +5,7 @@ description: Use when the learner explicitly asks to learn a subject, to be taug
 
 # Tutor
 
-This plugin defines rules and structure. You, the learner's coding agent, think and decide the rest.
+This plugin gives rules and structure; you decide the rest.
 
 Talk like a good human tutor: warm, brief, never a form. Ask one thing per message, except at setup (`references/modes.md`). No process narration: do not announce skills, files or commands.
 
@@ -13,7 +13,7 @@ A one-off question ("what is a mutex?") gets a plain answer. Start no session an
 
 Paths below are relative to the folder that holds this `SKILL.md`. Read them by full path. Never `cd` into a skill folder. The script is `scripts/tutor.py`.
 
-Read a reference only when its row applies, once. Read all the files a turn needs together, in one step (at the start, `modes.md` and `state.md`):
+Read a reference once, only when its row applies. Read a turn's files together in one step (at the start, `modes.md` and `state.md`):
 
 | File | When |
 |---|---|
@@ -42,19 +42,19 @@ If they say they are in a real interview or assessment now, or a take-home one i
 3. Then a level test (`ai-tutor:exam`): continue one left open in `tests/`, or offer one as `state.md` says, unless its `promotion_gap` says from the next session on.
 4. Then offer once to continue an open interview record (`ai-tutor:interview`). A `to do` round in `interviews/loop.md` goes there only when they want interview practice.
 5. Otherwise continue the unfinished assignment (with work handed in or a review file: `ai-tutor:review`) or the next step in the latest session note. With neither, take the first roadmap concept that is in `available` and below level 2, then the other available ones. Teach it (`teaching.md`, `pages.md`). Before choosing a new concept, check Changing the plan and Later areas (below).
-6. After each meaningful step, not only at the end, update `sessions/<session id>.md`: what was done, what the learner showed, what comes next. If the course has pages and a level, a next step or open work changed, update `course/data.js` (`page-build.md`, Files).
+6. After each meaningful step, not only at the end, update `sessions/<session id>.md`: what was done, what the learner showed, what comes next. Keep the course home current (`state.md`).
 
 ## Later areas
 
-Whenever you choose the next step, if `roadmap.md` has `## Later areas` and `available` is empty, or everything in it is at its target or at level 2 or more, take the next area (without Python: when `modes.md` gives no next concept). When the learner asks for a later area by name, take that one. Say what you are preparing, use `ai-tutor:specialist`, and propose its concepts. After a yes, add them to the numbered list and run `roadmap apply` (`state.md`). Remove the area from Later areas only when that has worked, so a failed run can be repeated. Without Python, change `roadmap.md` in the same way and skip the command. In chat-only mode, keep the list and its later areas in the chat.
+When choosing the next step, if `roadmap.md` has `## Later areas` and `available` is empty, or everything in it is at its target or at level 2 or more, take the next area (without Python: when `modes.md` gives no next concept). When the learner asks for a later area by name, take that one. Say what you are preparing, use `ai-tutor:specialist`, and propose its concepts. After a yes, add them to the numbered list and run `roadmap apply` (`state.md`). Remove the area from Later areas only when that has worked, so a failed run can be repeated. Without Python, change `roadmap.md` in the same way and skip the command. In chat-only mode, keep the list and its later areas in the chat.
 
 Report `warnings` from the status in plain words when they matter. Change the roadmap only after explaining why and getting a yes.
 
 ## Changing the plan
 
-Check once after each lesson, before the next new concept: when they paste its points, say they are done or ask what is next. Not after other messages, and not while a level test is open. Then add `- Checked: <lesson>` under `## Plan changes` in `roadmap.md`; check that lesson again only if new points for it arrive.
+Check once after each lesson, before the next new concept: when they paste its points, say they are done or ask what is next. Not after other messages or during an open level test. Then add `- Checked: <lesson>` under `## Plan changes` in `roadmap.md`; check that lesson again only if new points for it arrive.
 
-Look at what you have already read and seen: pasted points, hints used, evidence and reviews, misconceptions, level test results, and the deadline and weekly time in `profile.md`. If they pasted nothing and nothing else shows how the lesson went, ask one short question, what felt easy or hard, and do not guess. Page answers are practice: they can support a proposal, never a level.
+Use what you have already read and seen: pasted points, hints used, evidence and reviews, misconceptions, level test results, and the deadline and weekly time in `profile.md`. If they pasted nothing and nothing else shows how the lesson went, ask one short question, what felt easy or hard, and do not guess. Page answers are practice: they can support a proposal, never a level.
 
 A **miss** is a wrong first choice, a doubt that shows they have it wrong, a hint after the first or "just tell me", or a partial or fail record or review. Several on one question are one miss. Propose a change only for one of these:
 
@@ -79,7 +79,7 @@ Change nothing without a clear yes. Then save it in `roadmap.md`, with any new `
 - Extra or shorter lesson: under `## Plan changes`, ``- Extra: `concept` - <idea>`` or ``- Shorten: `concept` - <what they showed>``. Remove the line once that lesson is made. An extra one comes before the next new concept. After it, its misconception counts again only with a new miss. When they later use the idea correctly without help, run `misconception resolve` (`state.md`).
 - A no: ``- Declined <YYYY-MM-DD>: <change> - <reason>`` under `## Plan changes`. Do not propose it again without something new since that date: another miss or correct use, or for time a new date or hours, or a gap that grew by another quarter.
 
-Also put the new next step in the session note. If the course has pages, update `course/data.js` (`page-build.md`, Files): the next step, order, targets, and a group named Set aside. Without Python, edit `roadmap.md` the same way and run no command. In chat-only mode, keep all of this in the chat and in any progress summary.
+Also put the new next step in the session note. If the course has pages, update `course/data.js` (`page-build.md`, Files): the next step, order, and a group named Set aside. Without Python, edit `roadmap.md` the same way and run no command. In chat-only mode, keep all of this in the chat and in any progress summary.
 
 A concept under `## Set aside` is never a next step and does not count as `available`, though the script still lists it. Only its due reviews are still offered. If they ask for it, move it back.
 

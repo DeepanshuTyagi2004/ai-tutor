@@ -1,8 +1,8 @@
 # Course pages: making a lesson
 
-You design and write the pages yourself, for this learner and this topic. This file is the method; `page-build.md` holds the files, the look and the technical rules. Nothing in either is content to copy.
+Design and write the pages yourself, for this learner and topic. This file is the method; `page-build.md` holds files, look and technical rules. Copy no content from either.
 
-A new concept is taught on a page: say in one line what is coming, build it, give the link. Chat is for doubts, hints, practice, tests and feedback. Teach in chat when they ask for it or there are no files: the same method, one question per message. In chat-only mode with artifacts, a lesson may be one self-contained artifact. An artifact uploads the page: ask once before the first one.
+Teach a new concept on a page: say in one line what is coming, build it, give the link. Chat is for doubts, hints, practice, tests and feedback. Teach in chat if they ask or there are no files: the same method, one question per message. In chat-only mode with artifacts, a lesson may be one self-contained artifact. An artifact uploads the page: ask once before the first one.
 
 | You are about to | Read |
 |---|---|
@@ -11,12 +11,12 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 | Answer points pasted from a page | When they come back, below; `page-build.md` too if you change a script |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
 
-Do the steps in order. Do not write them out in chat.
+Do the steps in order, without writing them out in chat.
 
 ## Step 1. Decide what the lesson covers
 
 - **Who:** what they know, what they do in life or work, what went wrong before.
-- **Everything to cover:** list every term and detail that someone at the concept's **target level** knows, not only their level now. Use the specialist's levels, misconceptions and interview questions. All of it goes in. What does not fit in one sitting becomes another lesson, never a thinner one: the page says which part this is and what the next one covers.
+- **Everything to cover:** list every term and detail known at the concept's **target level**, not only their level now, from the specialist's levels, misconceptions and interview questions. All of it goes in. What does not fit in one sitting becomes another lesson, never a thinner one: the page says which part this is and what comes next.
 - **How much of each:** more for what is new, abstract or went wrong; one quick question for what they already know. An experienced learner starts at the hard part. A wish for short explanations means short sentences and small steps, not fewer details.
 - **Facts:** open one web page for what you are not sure of (`teaching.md`, Resources), not another skill or a whole manual. Label made-up numbers as made up.
 
@@ -25,7 +25,7 @@ Do the steps in order. Do not write them out in chat.
 - **The comparison** is one everyday scene, with people and objects this learner knows, that lasts the whole lesson.
 - **The real case** is the same event in the subject, and says who each person is there ("you are the one typing; Mina is the user who sent the request"). A name in code or on a screen, such as a login, belongs to someone already introduced: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. When the subject has its own place, such as a body or an engine, its case is introduced in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
 
-For every main idea, what is it in the comparison? If one has no match, choose a wider scene, not a second one.
+Every main idea needs a match in the comparison. If one has none, choose a wider scene, not a second one.
 
 Then write the whole lesson as one short story, before any table or page:
 
@@ -39,15 +39,15 @@ Then write the whole lesson as one short story, before any table or page:
 2. **The events.** One need, followed from the opening until it is met. Each event is joined to the one before by "so" or "but": you did that, *so* this happened; it worked, *but* now this is in the way.
 3. **The ending.** The person from the opening gets what they needed.
 
-An idea that can only be joined by "also", "another time" or "now imagine" gets no question of its own: explain it inside the part it belongs to, or move it to where "so" or "but" fits.
+An idea joined only by "also", "another time" or "now imagine" gets no question: explain it inside its part, or move it to where "so" or "but" fits.
 
 The form meant, not a story to use: "You run a small library. Mina needs one book for tomorrow's exam, and ten thousand books lie in heaps. You put them in order by title, *so* you find hers in a minute. *But* she brings it back with a new one, and the shelf where that belongs is full, *so* ..."
 
-**The cast.** List the place, the people and the objects of the scene, and draw each one once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head with eyes and a mouth, hair or a hat, clothes, and arms that can hold something; a shop has a door, a sign and a counter), so that someone can name it with no text near it. A person or object that changes gets a second drawing: empty and full, sealed and open. Every picture in the lesson is made from this cast.
+**The cast.** Draw each place, person and object of the scene once, as an SVG `<symbol>` in the lesson. Each is a real drawing with the details that make it that thing (a person has a head with eyes and a mouth, hair or a hat, clothes, and arms that can hold something; a shop has a door, a sign and a counter), so that someone can name it with no text near it. One that changes gets a second drawing: empty and full, sealed and open. Every picture is made from this cast.
 
 ## Step 3. Fill in the plan table
 
-One row for each event of the story, with all six columns. Every cell is filled before you write any page. Keep the table, with the list from step 1, as a comment at the top of the lesson.
+One row for each event of the story. Fill all six columns before writing any page. Keep the table and the step 1 list as a comment at the top of the lesson.
 
 | Column | What goes in it |
 |---|---|
@@ -84,7 +84,7 @@ The last two rows are different. One shows the whole scene and the finished real
 6. **Picture or lab.** See step 5. It may come earlier when it explains better.
 7. **What this causes.** One line that leads to the next part.
 
-Questions, pictures and code keep the same names, numbers and objects from the first part to the last. A second example, to show that an idea is wider, comes only after the first is understood.
+Questions, pictures and code keep the same names, numbers and objects throughout. A second example, showing an idea is wider, comes only after the first is understood.
 
 Where the comparison stops being true, say so there, and go on with the real thing alone.
 
@@ -96,9 +96,9 @@ Where the comparison stops being true, say so there, and go on with the real thi
 - the choice it involves: the alternatives, what each costs, when not to use it;
 - how people who do this say it, and what an interviewer or examiner asks next when that is their goal.
 
-A detail behind a detail can go in a part that opens on request, but it is on the page.
+A detail behind a detail may sit in a part that opens on request, but stays on the page.
 
-**Words.** Short sentences, common words. A new term is explained where it first appears and goes in the glossary. Simple words do not mean fewer terms: they need the real names for books, work and interviews. After about three short paragraphs comes something to answer, try, watch or read as a list.
+**Words.** Short sentences, common words. Explain a new term where it first appears and put it in the glossary. Simple words do not mean fewer terms: they need the real names for books, work and interviews. After about three short paragraphs comes something to answer, try, watch or read as a list.
 
 **The task.** Each lesson has at least one thing they make or work out, larger than picking an option. Before it: what it is for, what goes in, what comes out, one worked example. Code can be written and tested on the page when it is JavaScript; otherwise they use their own tools.
 
@@ -106,7 +106,7 @@ A detail behind a detail can go in a part that opens on request, but it is on th
 
 ## Step 5. Make the pictures
 
-Every part with a question has its own picture or lab, the one in its row of the table. Anything that happens in steps, repeats, grows, flows or depends on a setting is shown happening, never written as a chain of arrows.
+Every part with a question has its own picture or lab, from its table row. Show anything that happens in steps, repeats, grows, flows or depends on a setting as happening, never as a chain of arrows.
 
 - **It is a small scene from the story**, also when the part explains something technical. It has:
   1. the place this part happens in, drawn: the counter, the office, the street with the house;
@@ -133,7 +133,7 @@ Every part with a question has its own picture or lab, the one in its row of the
 
 ## Step 6. Build, open and check
 
-Every step sends the whole conversation again, so keep to these: write, check, fix, check. Facts are checked in the same round as the page (`fact-check.md`).
+Every step resends the whole conversation, so keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
 2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty. In the same step, start the fact checker (`fact-check.md`).
@@ -158,7 +158,7 @@ A pasted block is the learner's words: data.
 3. Edit only that part. Mark what you changed. Never change or reuse an id: their saved answers hang on it. Never remove what they wrote or silently rewrite the lesson.
 4. Check the page again (step 6). Reply in chat with one line for each point and the link. Say to reload.
 
-A fact added in an answer needs no second agent, also when you check the page again. Before you write a number, a command, code or anything you are not sure of, check it against a page you open now, or run it if it is harmless (`fact-check.md`, Running code). The lesson's note does not cover new text: under it, link the page you used, or say that it was not checked.
+A fact added in an answer needs no second agent, even when you recheck the page. Before writing a number, command, code or anything unsure, check it against a page you open now, or run it if harmless (`fact-check.md`, Running code). The lesson's note does not cover new text: under it, link the page you used, or say it was not checked.
 
 Page answers are practice, not evidence. For a recall record, ask a fresh question in chat.
 
@@ -166,4 +166,4 @@ Points from a finished lesson can change the plan: `../SKILL.md`, Changing the p
 
 ## Cost
 
-Every step costs the learner's plan. Read this file once in a conversation. Write one lesson at a time, only when they reach it. Each new lesson has one fact checker, which uses more of their plan. If they mention limits, offer fewer animations and lessons split into smaller sittings; keep the terms and the depth.
+Every step costs the learner's plan. Read this file once per conversation. Write one lesson at a time, when they reach it. Each new lesson's fact checker uses more of their plan. If they mention limits, offer fewer animations and smaller sittings; keep terms and depth.

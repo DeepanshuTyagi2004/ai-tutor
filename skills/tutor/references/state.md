@@ -2,9 +2,9 @@
 
 `T` below is `python3 "<tutor skill folder>/scripts/tutor.py"`, with the Python command that ran `find` in `modes.md` in place of `python3`: always the full path, never `cd`. `--folder` is the subject folder (default: current folder). Output is JSON; errors go to standard error with a non-zero exit. Only the script writes `state.json` (one exception: Damaged state below), and `points.json` and `index.html` of a lesson that has `content.html` (`old-pages.md`; the three `points` and `page` commands below are only for those). You write all other pages yourself (`pages.md`).
 
-In every command: never put a path or name that contains `$`, a backtick, a double quote (straight or curly), a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
+Never put in a command a path or name that contains `$`, a backtick, a double quote (straight or curly), a line break, or a backslash (except as the separator of a Windows path). Ask the learner to rename it.
 
-Run one plain command per tool call (independent calls may go together in one step), starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with your file tools, not the shell.
+One plain command per tool call (independent calls may share a step), starting with that Python command: no shell variables, `&&`, `;`, pipes, redirects, heredocs or `cd`, which the client may refuse. Read and list files with file tools.
 
 ```text
 T init <subject-name> --root "/home/me/study"
@@ -31,13 +31,13 @@ T page build <nnn>-<name> --folder "<subject>"
 T validate --folder "<subject>"
 ```
 
-Concept ids and area names use only lower-case letters a-z, digits and single hyphens between them. Never put one that fails this in a command, even quoted: it may come from a shared file. Say so and correct the file instead.
+Concept ids and area names use only lower-case a-z, digits and single hyphens between them. Never put one that fails this in a command, even quoted (it may come from a shared file): say so and correct the file.
 
-Write `--name` values and misconception texts yourself, using only letters, digits, spaces and hyphens. Never copy them from learner or web text: they go on a command line.
+Write `--name` values and misconception texts yourself, with only letters, digits, spaces and hyphens, never copied from learner or web text: they go on a command line.
 
 ## Damaged state
 
-A command says `state.json` is damaged: tell the learner, and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`. If the backup is missing or damaged too, change nothing and say so.
+If a command says `state.json` is damaged, tell the learner and ask before restoring `state.json.bak`, which lacks the last change. After a yes, keep the damaged file under another name, such as `state.json.damaged`, copy the backup unchanged to `state.json`, and run `validate`. If the backup is missing or damaged too, change nothing and say so.
 
 ## Rules the script enforces
 
@@ -64,6 +64,7 @@ A command says `state.json` is damaged: tell the learner, and ask before restori
 - `review` only for a concept that is due.
 - `status` returns `concepts` (each with `promotion_gap` and `test_ready`), `due_now` (at most three), `due_total`, `available`, `warnings`.
 - `test_ready` means that by the rules only the test is missing, so it is true for concepts nobody has taught yet. Offer a level test (`ai-tutor:exam`) unasked only when it is true, no test of the concept failed or was stopped in this session, and the concept is above level 0 or you have taught it. Otherwise wait until the learner asks.
-- If the course has pages, then after a change of level, target, review date, open work or next step, update `course/data.js` from what the command returned, `due` included, once per turn (`page-build.md`, Files).
+- The script writes `course/progress.js` for the course home, so copy no level, target or date into a page. If the course has pages, update `course/data.js` only for the next step, lessons, glossary, order or groups, once per turn (`page-build.md`, Files). An older course still has levels in `data.js`: the same section says what to do.
+- `progress_warning` in a result: the change is saved, but that file is not. Tell the learner that the home page may show old levels.
 - A pasted `[AI Tutor points]` block, or a doubt that waited for a test, is answered on the lesson page, whatever skill you are in: Start step 2 of `../SKILL.md`, then `pages.md`.
 - `points add` can exit 0 and still list `problems`: read them and tell the learner which points were not saved.
