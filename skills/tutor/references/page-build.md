@@ -95,6 +95,7 @@ Build this into `course.js` once. With `#check` at the end of the address, the p
 Then it writes `ok` or the list of faults, each with its picture and step, to `document.documentElement.dataset.check`, and shows only the pictures, two side by side, each at its last step, so that one screenshot holds them all. Faults are:
 
 - script errors (listen for `error` from the first line);
+- a first part without a still picture of the cast above its question, or where a person in it, "you" too, has no job beside the name;
 - a part with a question but without a picture, lab or graph;
 - a picture that is empty, or whose last step changed nothing;
 - a picture without a drawn place, or with fewer than two drawings of the cast (`<use>`), unless it is marked as a graph;
