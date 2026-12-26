@@ -71,7 +71,7 @@ Black, white, grey and one course accent. No shadows, no gradients.
 | Locked | `needs` not empty | Dashed border, "Needs: <name> level <n>" |
 | Set aside | in the Set aside group | Quiet text, no pips |
 
-Due is an accent pill added to any of the first two.
+Due is an accent pill added to any card. N in the header counts everything due, also what no group lists, the same as the strip. A concept at level 0 is never due.
 
 - **Opening a card** shows its proof: the lesson, passed assignment reviews, level tests and reviews with dates, each linked to its file. The title stays a direct link to the lesson. Nothing recorded: it says so.
 - Copy buttons show the text to select when copying is blocked.
