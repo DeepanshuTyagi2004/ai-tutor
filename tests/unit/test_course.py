@@ -4,8 +4,10 @@ import shutil
 
 import pytest
 from test_promotion import fails, ok, subject  # noqa: F401  (subject is a fixture)
+from test_roadmap import roadmap, specialist
 
-from ai_tutor import course
+import tutor
+from ai_tutor import course, rules
 
 
 def progress(folder):
@@ -153,6 +155,36 @@ def test_a_failed_write_keeps_the_evidence(subject):
     result = record(subject, session, "a", "recall", "pass", "answer.md")
     assert "progress.js" in result["progress_warning"]
     assert [e["source"] for e in saved(subject)["evidence"]] == ["answer.md"]
+
+
+def test_an_unforeseen_error_is_only_a_warning(subject, monkeypatch, capsys):
+    session = begin(subject, "a")
+    (subject / "answer.md").write_text("work", encoding="utf-8")
+
+    def broken(state):
+        raise KeyError("surprise")
+
+    monkeypatch.setattr(rules, "course_progress", broken)
+    code = tutor.main([
+        "evidence", "add", "a", "--kind", "recall", "--result", "pass",
+        "--source", "answer.md", "--session", session, "--folder", str(subject),
+    ])
+    assert code == 0
+    warning = json.loads(capsys.readouterr().out)["progress_warning"]
+    assert "progress.js" in warning and "KeyError" in warning
+    assert [e["source"] for e in saved(subject)["evidence"]] == ["answer.md"]
+
+
+def test_promote_and_roadmap_apply_update_the_file(subject):
+    session = begin(subject, "a")
+    record(subject, session, "a", "test", "pass", "test.md", "--level", "1")
+    ok(subject, "promote", "a", "--session", session)
+    assert progress(subject)["a"]["level"] == 1
+
+    specialist(subject, "web", [("b", "none")])
+    roadmap(subject, "1. `b` - the next one\n")
+    ok(subject, "roadmap", "apply", "--session", session)
+    assert "b" in progress(subject)
 
 
 def test_someone_elses_file_is_kept(subject):

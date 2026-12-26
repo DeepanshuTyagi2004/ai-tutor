@@ -21,7 +21,7 @@ def _write(folder: Path, state: dict) -> None:
     text = "%s\nwindow.PROGRESS = %s;\n" % (MARK, text.replace("<", "\\u003c"))
     course.mkdir(exist_ok=True)
     if path.exists():
-        old = path.read_bytes()
+        old = store._retry(path.read_bytes)
         if old.split(b"\n", 1)[0].rstrip(b"\r") != MARK.encode("ascii"):
             raise TutorError("%s was not written by AI Tutor, so it is kept." % path)
         if old == text.encode("ascii"):
@@ -39,6 +39,10 @@ def update(folder: Path) -> "str | None":
             state = store.load(folder)
             if state["concepts"]:
                 _write(folder, state)
-    except (TutorError, OSError, ValueError, RuntimeError) as error:
+    except (TutorError, OSError) as error:
         return "course/progress.js was not updated: %s" % error
+    except Exception as error:  # nothing may escape after the state is saved
+        return "course/progress.js was not updated: unexpected %s: %s" % (
+            type(error).__name__, error
+        )
     return None
