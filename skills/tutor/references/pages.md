@@ -22,13 +22,19 @@ Do the steps in order. Do not write them out in chat.
 ## Step 2. Write the story
 
 - **The comparison** is one everyday scene, with people and objects this learner knows, that lasts the whole lesson.
-- **The real case** is the same event in the subject: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. When the subject has its own place, such as a body or an engine, its case is introduced in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
+- **The real case** is the same event in the subject, and says who each person is there ("you are the one typing; Mina is the user who sent the request"). A name in code or on a screen, such as a login, belongs to someone already introduced: the same people, the same request, the same numbers. When Mina looks for one book among ten thousand in the scene, the program looks up that book for Mina among ten thousand rows. When the subject has its own place, such as a body or an engine, its case is introduced in the opening too, and both move forward together. It starts simple or broken, and every part changes it.
 
 For every main idea, what is it in the comparison? If one has no match, choose a wider scene, not a second one.
 
 Then write the whole lesson as one short story, before any table or page:
 
-1. **The opening**, four to six sentences: who "you" are and what you do; who needs something from you, by name, and what exactly; who or what you must work with to give it, how that works, and why you do it that way; what happens if it goes wrong. Everyone and everything that later questions need is introduced here.
+1. **The opening**, five to eight short sentences, in this order:
+   - you: your job, and where you are ("You are the librarian. You sit behind the front desk.");
+   - the person who needs something: name, what they are to you, where they are, what they want and why ("Mina, a student, stands in front of your desk. She needs one book for tomorrow's exam.");
+   - whoever or whatever you must work with: what they are to you, where they are, what they can and cannot do, and why you do not do it yourself;
+   - what happens if it goes wrong.
+
+   Everyone and everything that later questions need is introduced here. Each person keeps one name, one job and one place; when someone moves, the text says so. No two people are described by the same place: one is behind the counter, the other in front of it.
 2. **The events.** One need, followed from the opening until it is met. Each event is joined to the one before by "so" or "but": you did that, *so* this happened; it worked, *but* now this is in the way.
 3. **The ending.** The person from the opening gets what they needed.
 
@@ -56,6 +62,7 @@ Now read only Problem, Question and Right answer, from the top. **They must tell
 - its problem would make sense without the row above;
 - its question or an option uses a word from the Real name column of this row or a later one;
 - its problem does not stand between the person from the opening and what they need: it is about saving yourself work, about other people, or about doing the same many times. Explain that idea inside the part where it first matters;
+- it says "you", "they" or a name, and a reader could not tell at once who that is, what they are to the others and where they stand;
 - it has a place, person, request or example that the opening did not introduce, or jumps to another time or case;
 - someone who has read only the opening and this row could not say who wants what, and why the question comes up now.
 
@@ -68,10 +75,10 @@ The last two rows are different. One shows the whole scene and the finished real
    - what happens now because of that, shown with the actual words, letter or number;
    - what the person from the opening needs at this moment.
 
-   Part 1 has the whole opening here.
+   Part 1 has the whole opening here, and right under it, before the question, a still picture of the scene: everyone in their place, each with name and job, "you" too ("you: librarian", "Mina: student").
 2. **Question.** Three or four options, all in the scene's words. Wrong ones are mistakes people really make. The right one is not the longest and not always in the same place. Every option has its own feedback, about the thinking behind it.
 3. **What happens in the scene.** The answer, and why it works.
-4. **The same in real terms.** Match piece to piece ("the note is the request"), and give the real name.
+4. **The same in real terms.** Match piece to piece ("the note is the request"), and give the real name. People are named as in the opening, with the same job and place.
 5. **The real case in full.** See Depth.
 6. **Picture or lab.** See step 5. It may come earlier when it explains better.
 7. **What this causes.** One line that leads to the next part.
@@ -113,7 +120,7 @@ Every part with a question has its own picture or lab, the one in its row of the
   4. **Spoken words** are in a bubble close above the speaker, with a short tail that ends just above the head, marked with the speaker in the same way. Written words are on the note itself, at most about six; the rest goes in the line of text.
 
   Faces and words stay uncovered.
-- **Real names come second.** When the scene has played, each real name appears with the person or object it belongs to ("the expert: model"), in the same group, so that it moves with them. Names of people and places stand in one row under the floor line. The name of a thing is on a filled tag along the top edge of that thing, no wider than the thing, drawn in front of everything behind it. Code and data stay in the text, or on the thing that carries them.
+- **Real names come second.** When the scene has played, each real name is added to the name of the person or object it belongs to and never replaces it ("you: your code", "the expert: model"), in the same group, so that it moves with them. Names of people and places stand in one row under the floor line. The name of a thing is on a filled tag along the top edge of that thing, no wider than the thing, drawn in front of everything behind it. Code and data stay in the text, or on the thing that carries them.
 - **Amounts are shown as the thing itself** piling up, filling or running out. A graph is for comparing numbers over time or between cases, and stands next to the thing.
 - One idea in each picture, none for decoration.
 - **A line of text** says what is happening at each step.
@@ -133,6 +140,7 @@ Every step sends the whole conversation again, so this is four steps: write, che
 4. Answer these. **Fix** every "no" and every fault in one step, with the check command at the end of it:
    - Would a friend with this learner's background enjoy the first question and be able to answer it?
    - Read only what is going on, the question and the right answer of each part, as written on the page. Is it one event from opening to ending, with the same people and the same need, each part caused by the one before? Does any person, business, order or request turn up without having been introduced?
+   - After the opening alone, can a stranger say who "you" are, who each other person is to you, where everyone stands and who wants what? Is that still true in every later part, in the explanations and in the names in the code?
    - From this page alone, could they answer the specialist's interview questions for what it covers, with a reason and an example?
    - Is everything on the list from step 1 there, and every special word explained before it is used?
    - With all text covered, can you name every person and object in each picture and say what happened? At the first, middle and last step, does everything rest on something, is every name beside its owner, and no face or word covered? Does it fill its panel, and does everything glide?
