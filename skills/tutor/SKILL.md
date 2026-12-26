@@ -73,6 +73,7 @@ A **miss** is a wrong first choice, a doubt that shows they have it wrong, a hin
 Change nothing without a clear yes. Then save it in `roadmap.md`, with any new `## ` heading below the numbered list:
 
 - Order: move the numbered lines.
+- A concept that is not in the course yet: if no specialist lists it, add it there first (`ai-tutor:specialist`). Then add its numbered line and run `roadmap apply` (`state.md`), or it is never offered.
 - Target: change the line, and run `concept set-target` (`state.md`).
 - Skip, postpone or drop: move the line, or the later area's name, to `## Set aside`, with which of the three, and why. Keep at least one numbered line.
 - Extra or shorter lesson: under `## Plan changes`, ``- Extra: `concept` - <idea>`` or ``- Shorten: `concept` - <what they showed>``. Remove the line once that lesson is made. An extra one comes before the next new concept. After it, its misconception counts again only with a new miss. When they later use the idea correctly without help, run `misconception resolve` (`state.md`).
@@ -80,7 +81,7 @@ Change nothing without a clear yes. Then save it in `roadmap.md`, with any new `
 
 Also put the new next step in the session note. If the course has pages, update `course/data.js` (`page-build.md`, Files): the next step, order, targets, and a group named Set aside. Without Python, edit `roadmap.md` the same way and run no command. In chat-only mode, keep all of this in the chat and in any progress summary.
 
-A concept under `## Set aside` is never a next step and does not count as `available`, though the script still lists it. Its reviews stay. If they ask for it, move it back.
+A concept under `## Set aside` is never a next step and does not count as `available`, though the script still lists it. Only its due reviews are still offered. If they ask for it, move it back.
 
 ## Route
 

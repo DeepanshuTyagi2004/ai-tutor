@@ -7,6 +7,7 @@ A new concept is taught on a page: say in one line what is coming, build it, giv
 | You are about to | Read |
 |---|---|
 | Build a lesson | Steps 1 to 6 below, and `page-build.md`; `fact-check.md` at step 6 |
+| Teach a lesson in chat messages | Steps 1 and 2 below, and No second agent, or no web in `fact-check.md`, before the first message |
 | Answer points pasted from a page | When they come back, below; `page-build.md` too if you change a script |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
 

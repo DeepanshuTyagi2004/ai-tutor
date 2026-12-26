@@ -15,7 +15,7 @@ Specialist: <full path of specialists/<area>.md>
 Today: <YYYY-MM-DD>
 ```
 
-Add nothing: no summary, no reasons, no doubts or confidence of yours, nothing about the learner. Do not send `data.js` or any other file of the subject folder, which hold the learner's goal and levels. If it cannot open files, paste the text of these files into the message.
+Add nothing: no summary, no reasons, no doubts or confidence of yours, nothing about the learner. Do not send `data.js` or any other file of the subject folder, which hold the learner's goal and levels. If it cannot open files, or there are none (a chat-only artifact), send text in place of the paths: For the checker, the whole lesson, and what you have of the specialist. Mark where each starts and ends.
 
 ## For the checker
 
