@@ -21,7 +21,7 @@ Once you have taught a concept that is at level 0, offer its level 1 test (`ai-t
 
 ## Pages and points
 
-A new concept is taught on a page: `pages.md`. It also says what to do with a pasted `[AI Tutor points]` block.
+A new concept is taught on a page: `pages.md`. For a pasted `[AI Tutor points]` block: `page-replies.md`.
 
 ## Resources and citations
 

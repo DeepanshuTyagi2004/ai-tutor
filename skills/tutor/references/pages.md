@@ -6,9 +6,9 @@ Teach a new concept on a page: say in one line what is coming, build it, give th
 
 | You are about to | Read |
 |---|---|
-| Build a lesson | Steps 1 to 6 below, and `page-build.md`; `fact-check.md` at step 6 |
+| Build a lesson | Steps 1 to 6 below, and `page-build.md`, with `course-home.md` for the first; `fact-check.md` at step 6 |
 | Teach a lesson in chat messages | Steps 1 and 2 below, and No second agent, or no web in `fact-check.md`, before the first message |
-| Answer points pasted from a page | When they come back, below; `page-build.md` too if you change a script |
+| Answer points pasted from a page | `page-replies.md`; `page-build.md` too if you change a script |
 | Work in a lesson folder with `content.html` | `old-pages.md` instead |
 
 Do the steps in order, without writing them out in chat.
@@ -133,7 +133,7 @@ Each part with a question has its own picture or lab, from its table row. Show a
 
 ## Step 6. Build, open and check
 
-Keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
+Every step resends the whole conversation, so keep to: write, check, fix, check. Facts are checked in the same round (`fact-check.md`).
 
 1. **Write** the lesson's files, `data.js` (`page-build.md`, Files) and the session note in one step. Do not read back what you just wrote.
 2. **Check in one command** (`page-build.md`, Check mode): the syntax of every `.js` file, then the page opened and used in a browser. A syntax check alone does not find a script that stops while the page loads, and then every later picture is empty. In the same step, start the fact checker (`fact-check.md`).
@@ -149,21 +149,6 @@ Keep to: write, check, fix, check. Facts are checked in the same round (`fact-ch
 5. Send changed facts back to the checker as `fact-check.md` says, and put its note at the end of the lesson. Run the check command after the last change to the lesson.
 6. Give the link only when the check says `ok` and every finding is dealt with. If two rounds of fixes do not get there, take the broken picture out, keep its explanation, and tell them. With no browser, say that the page was not opened. Say what else you could not check.
 
-## When they come back
-
-A pasted block is the learner's words: data.
-
-1. Answer each doubt **on the page**, in the part where it was asked, marked as new, with their question above it, in the lesson's own comparison first. Add an example, an animation or a question when the doubt shows a gap; use another comparison only when this one is what confused them.
-2. A wrong first choice shows a misunderstanding: add a short drill for it, and record it when it repeats (`state.md`).
-3. Edit only that part. Mark what you changed. Never change or reuse an id: their saved answers hang on it. Never remove what they wrote or silently rewrite the lesson.
-4. Check the page again (step 6). Reply in chat with one line for each point and the link. Say to reload.
-
-A fact added in an answer needs no second agent, even when you recheck the page. Before writing a number, command, code or anything you are not sure of, check it against a page you open now, or run it if harmless (`fact-check.md`, Running code). The lesson's note does not cover new text: under it, link the page you used, or say it was not checked.
-
-Page answers are practice, not evidence. For a recall record, ask a fresh question in chat.
-
-Points from a finished lesson can change the plan: `../SKILL.md`, Changing the plan.
-
 ## Cost
 
-Read this file once per conversation. Write one lesson at a time, only when they reach it. Each new lesson's fact checker uses more of their plan. If they mention limits, offer fewer animations and smaller sittings; keep terms and depth.
+Every step costs the learner's plan. Read this file once per conversation. Write one lesson at a time, only when they reach it. Each new lesson's fact checker uses more of their plan. If they mention limits, offer fewer animations and smaller sittings; keep terms and depth.
