@@ -92,6 +92,33 @@ def _open_assignments(base: Path) -> list:
     return found
 
 
+def home_note(folder: Path) -> "str | None":
+    """What to do about a home whose tabs follow earlier rules, else None.
+
+    The agent writes the home, so only its text shows which rules it follows:
+    the current ones use `test_wait`. A home without tabs has its own offer in
+    course-home.md. Said here, not in a reference, so that only those courses
+    pay for reading it.
+    """
+    base = Path(folder).resolve()
+    try:
+        text = "".join(
+            _read(base, path)
+            for path in (base / "course" / "course.js", base / "index.html")
+            if path.exists()
+        )
+    except (OSError, ValueError):
+        return None
+    if "tablist" not in text or "test_wait" in text:
+        return None
+    return (
+        "The course home was drawn by earlier rules. Once, in this session, after "
+        "what the learner asked for: read references/course-home.md, correct the "
+        "due strip, `skipped` and `test_wait` in course/course.js, and run the "
+        "home's check. Keep the look and everything else."
+    )
+
+
 def _write(folder: Path, state: dict) -> None:
     base = Path(folder).resolve()
     course = (base / "course").resolve()

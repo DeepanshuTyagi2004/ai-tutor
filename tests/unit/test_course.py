@@ -62,7 +62,8 @@ def test_levels_targets_and_dates_match_the_state(subject):
     assert set(written) == {"a", "b"}
     for id, item in written.items():
         assert set(item) == {
-            "name", "level", "target", "due", "test_ready", "needs", "proof"
+            "name", "level", "target", "due", "test_ready", "test_wait", "needs",
+            "proof",
         }
         for field in ("name", "level", "target", "due"):
             assert item[field] == state[id][field]
@@ -399,3 +400,52 @@ def test_a_subject_without_assignments_lists_none(subject):
     shutil.rmtree(str(subject / "assignments"), ignore_errors=True)
     ok(subject, "home")
     assert open_assignments(subject) == []
+
+
+def test_a_test_that_must_wait_says_so_until_the_next_session(subject):
+    session = begin(subject, "a")
+    place(subject, session, "a", 2)
+    assert progress(subject)["a"]["test_wait"] is False  # practice comes first
+    record(subject, session, "a", "assignment", "pass", "work.md", "--level", "3")
+    waiting = progress(subject)["a"]
+    assert waiting["test_ready"] is True and waiting["test_wait"] is True
+    ok(subject, "session", "new")
+    waiting = progress(subject)["a"]
+    assert waiting["test_ready"] is True and waiting["test_wait"] is False
+
+
+TABS = 'home.setAttribute("role", "tablist"); draw(window.PROGRESS);'
+
+
+def write_home(folder, script, page=""):
+    (folder / "course").mkdir(exist_ok=True)
+    (folder / "course" / "course.js").write_text(script, encoding="utf-8")
+    (folder / "index.html").write_text(page, encoding="utf-8")
+
+
+def test_a_new_session_asks_to_update_a_home_with_earlier_tabs(subject):
+    begin(subject, "a")
+    write_home(subject, TABS)
+    asked = ok(subject, "session", "new")["course_home"]
+    assert "course-home.md" in asked and "test_wait" in asked
+    assert "course_home" not in ok(subject, "status")  # once per conversation
+    write_home(subject, TABS + " if (c.test_wait) say();")
+    assert "course_home" not in ok(subject, "session", "new")
+
+
+def test_tabs_drawn_in_index_html_are_found_too(subject):
+    begin(subject, "a")
+    write_home(subject, "draw(window.PROGRESS);", '<div role="tablist"></div>')
+    assert "course_home" in ok(subject, "session", "new")
+
+
+@pytest.mark.parametrize("script", [None, "draw(window.COURSE);", b"\xff\xfe tablist"])
+def test_other_homes_are_left_alone(subject, script):
+    # No pages, the look of 0.3.5 (it has its own offer), or unreadable.
+    begin(subject, "a")
+    if isinstance(script, bytes):
+        write_home(subject, "")
+        (subject / "course" / "course.js").write_bytes(script)
+    elif script:
+        write_home(subject, script)
+    assert "course_home" not in ok(subject, "session", "new")

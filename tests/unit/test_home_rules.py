@@ -15,7 +15,7 @@ def test_the_home_rules_name_every_tab_and_state():
         "At target", "Level 2, target 3", "Needs:", "Set aside", "Not in your plan",
         "Not assessed", "Not written yet", "After <names>", "Open", "Passed",
         "with help", "level <n> test", "due for review", "topics at target",
-        "Copy for chat", "next.say", "own date",
+        "Copy for chat", "next.say", "own date", "in a new chat",
         "Continue my AI Tutor lessons: give me my due reviews",
     )
     missing = [word for word in wanted if word not in text]
