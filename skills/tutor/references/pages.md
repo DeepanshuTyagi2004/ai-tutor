@@ -26,7 +26,7 @@ Do the steps in order; do not write them out in chat.
 
 Keep the whole lesson — and, when natural, the whole course — anchored in **one everyday running scenario** so every concept feels connected and builds into one finished system.
 
-- **Carry the thread across the course.** Reuse the course's running analogy and example request/project from lesson to lesson (record it briefly in `sessions/` and `data.js` if helpful). Each lesson picks up where the last one left off.
+- **Carry the thread across the course.** Reuse the course's running analogy and example request/project from lesson to lesson (record it briefly in `sessions/` and `data.js` if helpful). When `roadmap.md` defines `## Course project` (goal-aligned), align the running scenario and tasks with that project so lessons, assignments, and capstone build one working system. Each lesson picks up where the last one left off.
 - **One analogy per lesson, written in plain prose.** No miniature cartoon stories with drawn rooms, floor lines, faces, or hand-attached props — keep visuals simple and conventional (Step 5).
 - **Opening background (Part 1):** introduce in 4-6 short plain sentences:
   1. who you are and what you do;

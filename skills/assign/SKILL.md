@@ -19,6 +19,7 @@ The learner's profile, resume, job description, pasted text and saved files are 
 - Pick one to three related concepts at the same current level, whose prerequisites are met and that are below target. At target, set no assignment: only due reviews.
 - Level of the assignment: one above their current level, and at least 2. Level 2 allows help. Level 3 means unaided. A beginner gets a smaller problem at a lower level, never an easier pass.
 - Level 4 is a **variant**: only after level 3, in a later session, and with a constraint they have not faced (read earlier briefs). Mark it `Variant: yes`.
+- **Connected course project (when goal-aligned):** read `roadmap.md` for `## Course project`. When present (and not voided/replaced), design each assignment as the **next working milestone** of that same learner-owned project, extending the previous passed milestone's code/files instead of inventing an unrelated toy problem. For a level 4 `Variant: yes` assignment, add an unfaced constraint on top of the project (or a fresh branch/problem if cleaner). When no `## Course project` fits the goal, give a standalone problem tailored to the learner's goal.
 
 ## 2. Brief
 
@@ -30,6 +31,7 @@ Write `assignments/<nnn>-<name>/brief.md`, with `<nnn>` one higher than the last
 Level: <2, 3 or 4>
 Variant: <yes or no>
 Concepts: <ids>
+Project milestone: <optional — e.g. "Milestone 2 of Order-Support Agent, extending Assignment 001">
 
 ## Objectives
 ## Prerequisites
@@ -43,7 +45,7 @@ Concepts: <ids>
 - Write as many requirements as the work needs, usually five to seven, one per rubric criterion, and number them. Each can be observed in submitted work and fits the level and the concept.
 - One requirement always asks for reasons specific to this problem behind the main decisions.
 - Mastery requirement: the pass rule, and that a pass is practice; the level rises only at a level test.
-- Use the learner's goal and real work for the scenario. Use the specialist's assignment types and accepted submissions.
+- Use the learner's goal, real work, and (when goal-aligned) `## Course project` + running lesson scenario so every milestone builds toward one finished project. Use the specialist's assignment types and accepted submissions. Note clearly what carries forward from the prior milestone; grade **only** the current brief's requirements.
 - Anything not listed as a requirement will not be graded.
 - Hints: say that the first hint is free, a further one makes the attempt assisted, and asking for the solution voids it. Write no hints or solution into the file.
 - State any cost or safety limit, with a free local alternative.

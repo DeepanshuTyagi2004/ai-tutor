@@ -186,3 +186,33 @@ def test_connected_analogy_first_predict_then_reveal_rules():
     assert "before the part's first answer" in build
     assert "still hidden after" in build
 
+
+def test_goal_aligned_connected_course_project_rules():
+    onboard = read_skill("onboard")
+    assign = read_skill("assign")
+    review = read_skill("review")
+    capstone = read_ref("capstone.md")
+    pages = read_ref("pages.md")
+
+    assert "## Course project" in onboard
+    assert "not pure exam prep" in onboard
+    assert "## Course project" in assign
+    assert "next working milestone" in assign
+    assert "Project milestone:" in assign
+    assert "grade **only** the current brief's requirements" in assign
+    assert "Project milestone" in review
+    assert "grade" in review.lower()
+    assert "## Course project" in capstone
+    assert "## Course project" in pages
+
+    sample_roadmap = (
+        "# Roadmap\n"
+        "1. `agent-loop` - target 3 - core loop\n"
+        "2. `tool-calling` - target 3 - validated tools\n"
+        "\n"
+        "## Course project\n"
+        "Order-support agent (JS/TS): grows from bounded loop to validated tools, memory, evals, and capstone.\n"
+    )
+    assert roadmap.parse(sample_roadmap) == {"agent-loop": 3, "tool-calling": 3}
+
+

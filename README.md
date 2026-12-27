@@ -101,7 +101,7 @@ Pages differ between learners, and one can have a mistake or confusing diagram: 
 
 ### Practice
 
-Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
+Exercises and assignments are practice. When your goal is aligned with building something, the roadmap can define one **course project** that grows milestone by milestone across lessons, assignments, and the optional capstone — so you finish with a real working project of your own rather than disconnected exercises. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
 
 You can do assignments in any tool. The tutor reads your code first and asks before it runs it.
 
