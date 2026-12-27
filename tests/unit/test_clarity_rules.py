@@ -149,3 +149,40 @@ def test_roadmap_parser_accepts_skim_lines():
         "caching": 3,
         "rate-limiting": 4,
     }
+
+
+def test_connected_analogy_first_predict_then_reveal_rules():
+    pages = read_ref("pages.md")
+    teaching = read_ref("teaching.md")
+    build = read_ref("page-build.md")
+    replies = read_ref("page-replies.md")
+
+    # Connected running scenario across lesson and course, linked by so/but.
+    for wanted in (
+        "one everyday running scenario",
+        "Carry the thread across the course",
+        "Connected by *so* / *but*",
+        "Visible before answering",
+        "Revealed after answering (never before)",
+        "zero unintroduced jargon",
+        "Bridge to the real thing",
+        "where the analogy stops being true",
+        "reveal automatically on reload",
+    ):
+        assert wanted.lower() in pages.lower(), wanted
+
+    # Order invariant: situation/question appears before Definition inside Step 4.
+    step4 = pages.split("## Step 4.")[1].split("## Step 5.")[0]
+    assert step4.index("Situation / analogy background") < step4.index("Question.") < step4.index("Definition (required)")
+
+    # Teaching and replies agree on analogy-first + mandatory definitions.
+    assert "Only after they answer" in teaching
+    assert "running scenario" in teaching.lower()
+    assert "running scenario" in replies.lower()
+
+    # page-build.md and Check mode enforce hidden .reveal before first answer.
+    assert ".reveal" in build
+    assert "auto-reveal" in build
+    assert "before the part's first answer" in build
+    assert "still hidden after" in build
+

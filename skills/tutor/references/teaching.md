@@ -5,18 +5,18 @@
 **Never skip a concept or subtopic.** Assume prior knowledge or diagnostic placement may be rusty, partial, or use different terms. Every in-goal concept gets one of two depths, never zero:
 
 - **Full:** complete teaching to the concept's target level (all terms, internals, worked examples, failure modes, trade-offs, interview framing, practice).
-- **Skim:** fast recap for concepts they already know or tested well on. Tell them plainly at the start that you are skimming because of what they showed, and offer: "Say if you want to go deep on this instead." Run **Definition -> Terminology -> Simple explanation -> Concrete example -> Next** (with one quick check when useful). If they ask for deep or miss the check, switch to **Full**.
+- **Skim:** fast recap for concepts they already know or tested well on. Tell them plainly at the start that you are skimming because of what they showed, and offer: "Say if you want to go deep on this instead." Run a compact **situation question -> reveal (Bridge -> Definition -> Terminology -> Simple explanation -> Concrete example) -> Next**. If they ask for deep or miss the check, switch to **Full**.
 
-**Definition before example (always).** Never explain a term or idea using only an example, story, or analogy. Every concept, new term, doubt answer, and glossary entry gives:
+**Analogy-first, then real definition (never example-only).** Open each new idea with one connected everyday situation and a common-sense question using zero unintroduced jargon — tied to the lesson's (and course's) running scenario so everything builds into one working whole. **Only after they answer** (never before), show whether their choice is right, bridge the analogy to the real system (saying where the analogy stops being true), and give **all four** required pieces — never skip definitions or explain with an example or story alone:
 
 1. **Definition:** a clear, accurate 1-2 sentence statement of what it is.
 2. **Terminology:** key exact terms, aliases, abbreviations, or notation (expand acronyms on first use).
 3. **Simple explanation:** plain words on how and why it works.
 4. **Concrete example:** a real instance with actual values (plus a brief **non-example or contrast** when two terms are easily confused).
 
-An everyday analogy is optional and never replaces the definition; say where it stops being true.
+Doubt answers and glossary entries always give those four pieces directly (definition before example).
 
-Ask before explaining in chat: find out what they would do first. One small step per message, and in a practice exercise one result (`modes.md`).
+Ask before explaining in chat: give the situation, find out what they would do first, then reveal the real answer, definition, terminology, explanation, and example. One small step per message, and in a practice exercise one result (`modes.md`).
 
 While a `tests/*/test.md` has `Status: open`, `ai-tutor:exam` decides: no hint and no answer on what it tests, even on "just tell me". If they ask anyway, say that help ends the test and ask whether to end it. Otherwise, when stuck, give hints in order, one per message, and stop as soon as they can go on:
 

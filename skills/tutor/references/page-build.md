@@ -71,11 +71,11 @@ The bar: a clean, calm, well-made book that moves when helpful.
 **Lesson page.**
 - Lesson list at left with minutes, current marked, and `Skim` tag on skim lessons (folds behind a button on phone).
 - Title, one-sentence hook, segmented progress bar ("2 of 6 answered"). In `skim` mode, add a quiet top notice: *"Skim lesson — tell AI Tutor if you want the full deep dive."*
-- Concept block: clean, scannable **Definition**, **Terminology / Key terms**, **Explanation**, **Example** (and optional **Not / vs.**) before the question.
-- Question in a tinted box, full-width option buttons ≥ 48px high. After pick: accent border + tick on right, dashed border on wrong, feedback line below.
-- Visual sits in a quiet grey panel with a bold one-line title, clean diagram/animation, one-line caption directly under it, and (`> 1` step) `Step i of n` + `Back`, `Next`, `Replay` (optional `Play/Pause`).
+- Concept reveal flow (predict, then reveal): initially show only the **situation / analogy background** (plain words, no unintroduced terms) and the **Question** (with confidence pick). Keep the **Bridge**, **Definition**, **Terminology / Key terms**, **Explanation**, **Example** (plus optional **Not / vs.**), **Visual**, and **What this causes** hidden inside a `.reveal` block until the learner submits their first answer and confidence choice (auto-reveal on reload if already saved).
+- Question in a tinted box, full-width option buttons ≥ 48px high. After pick: accent border + tick on right, dashed border on wrong, feedback line below, then the `.reveal` block opens smoothly right beneath it.
+- Visual sits inside the revealed block in a quiet grey panel with a bold one-line title, clean diagram/animation, one-line caption directly under it, and (`> 1` step) `Step i of n` + `Back`, `Next`, `Replay` (optional `Play/Pause`).
 - Quiet "Add a doubt" text button.
-- Closing black box: what they practised, link to home, note to return to chat (and deep-dive reminder if `skim`).
+- Closing black box: ties the running scenario together into what they practised, link to home, note to return to chat (and deep-dive reminder if `skim`).
 - Quiet footer notes below: fact-check note (`fact-check.md`) and visual-audit note (`ai-tutor:animation-audit`).
 - Floating Copy button at bottom right once there is something to copy, bordered to show on light and dark.
 
@@ -97,13 +97,14 @@ No internet libraries, fonts, or files (source links are fine). Render learner t
 
 Build into `course.js` once. With `#check`, the page exercises itself without saving:
 
-- shows the whole lesson, picks every option (giving confidence on first picks), moves sliders to both ends, clicks every visual/task button;
-- steps every animation from Step 1 to its final step (and Back/Replay); runs each code task with right and wrong answers;
+- verifies every `.reveal` block starts hidden before answering, then picks every option (giving confidence on first picks) and verifies `.reveal` becomes visible with its Definition/Visual;
+- moves sliders to both ends, clicks every visual/task button, steps every animation from Step 1 to its final step (and Back/Replay), runs each code task with right and wrong answers;
 - tests warm-up, teach-back (with/without forbidden word, and skip), and closing line (miss and no miss).
 
 Then it writes `ok` or faults to `document.documentElement.dataset.check`, and displays all visuals two side by side at their final step for one screenshot. Lesson faults (home faults: `course-home.md`):
 
 - script errors (listen for `error` from line 1);
+- a `.reveal` block visible before the part's first answer + confidence pick, or still hidden after;
 - a part with a question but no visual, lab, table, or graph (warm-up needs none);
 - an empty visual, or a multi-step animation whose last step looks identical to Step 1;
 - a multi-step animation missing its step indicator (`Step i of n`), caption text, or `Back`/`Next`/`Replay` controls, or where stepping does not update the caption;
