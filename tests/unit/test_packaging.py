@@ -41,7 +41,8 @@ def test_manifests_agree():
 def test_client_check_expects_the_current_version():
     version = load_json(".claude-plugin/plugin.json")["version"]
     text = (ROOT / "docs" / "client-check.md").read_text(encoding="utf-8")
-    assert '`{"version": "%s"}`' % version in text.split("## Codex: steps")[1]
+    codex = text.split("## Codex: steps")[1].split("\n## ")[0]
+    assert '`{"version": "%s"}`' % version in codex
 
 
 def test_marketplaces_offer_the_plugin():

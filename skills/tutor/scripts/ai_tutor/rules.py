@@ -444,7 +444,8 @@ def _timing(state: dict, boundary: int) -> str:
 
 def _select(state: dict, id: str):
     """What the next level needs: (records that would be used, what is missing,
-    whether only the test is missing and may be taken now or next session).
+    whether only the test is missing and may be taken now or next session,
+    whether that test must wait for the next session).
 
     Promotion is allowed only when nothing is missing.
     """
@@ -459,7 +460,7 @@ def _select(state: dict, id: str):
         return [], [
             "a higher target: %r is at level %d with a target of %d, so %s"
             % (id, concept["level"], concept["target"], advice)
-        ], False
+        ], False, False
 
     history = _history(state, id)
     usable = _usable(history)
@@ -472,7 +473,7 @@ def _select(state: dict, id: str):
                 state, concept, history, [d for d in usable if d not in way], level
             ),
         )
-        return [d.record for d in way], [], False
+        return [d.record for d in way], [], False, False
     practice = [] if level == 1 else _practice(state, concept, usable, level)
 
     name = "a passed level %d test" % level
@@ -492,11 +493,12 @@ def _select(state: dict, id: str):
     if level > 2 and practice:
         boundary = max(boundary, min(d.session for d in practice))
     ready = not missing
-    missing.append(name + _timing(state, boundary))
+    timing = _timing(state, boundary)
+    missing.append(name + timing)
     # A rejected test is worth explaining only for the latest one.
     if rejected:
         missing.append(rejected[-1])
-    return [], missing, ready
+    return [], missing, ready, ready and bool(timing)
 
 
 def promotion_gap(state, id) -> list:
@@ -510,11 +512,16 @@ def test_ready(state, id) -> bool:
     return _select(state, id)[2]
 
 
+def test_wait(state, id) -> bool:
+    """True if the level test is ready but not before the next session."""
+    return _select(state, id)[3]
+
+
 def promote(state, id, session, today) -> int:
     """Raise the concept by one level, or refuse and say what is missing."""
     concept = _concept(state, id)
     _check_latest_session(state, session, "Promote")
-    records, missing, _ = _select(state, id)
+    records, missing, _, _ = _select(state, id)
     if missing:
         raise TutorError(
             "%r stays at level %d. Missing:\n- %s"
@@ -1086,6 +1093,7 @@ def course_progress(state: dict) -> dict:
             "target": concept["target"],
             "due": concept["due"],
             "test_ready": test_ready(sound, id),
+            "test_wait": test_wait(sound, id),
             "needs": [
                 {
                     "id": required,

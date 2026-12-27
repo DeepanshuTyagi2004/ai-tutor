@@ -1,10 +1,10 @@
 # Course home
 
-`course/course.js` draws `<subject>/index.html`. See `page-build.md` for files, look and safety.
+`course/course.js` draws `<subject>/index.html`. Files, look and safety: `page-build.md`.
 
 ## Levels and dates
 
-- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}, assignments: [{title, level, capstone, concepts, source}], capstone: {name, concepts, ready, passed, missing}}`. `assignments` are the open ones. The file, or any part of it, may be missing, and home must not fail. Without the file, Progress says "Not assessed" for every concept, and Exercises, Assignments and Tests show their empty sentence.
+- `progress.js` sets `window.PROGRESS = {concepts: {<id>: {name, level, target, due, test_ready, test_wait, needs: [{id, level}], proof: [{kind, level, assisted, date, source}]}}, assignments: [{title, level, capstone, concepts, source}], capstone: {name, concepts, ready, passed, missing}}`. `assignments` are the open ones. The file, or any part, may be missing, and home must not fail. Without the file, Progress says "Not assessed" for every concept, and Exercises, Assignments and Tests show their empty sentence.
 
 ## Look
 
@@ -22,7 +22,7 @@ Levels are in words: no percentage, points or streak. The home has one accent: t
 
 **Exercises and Assignments** list under "Passed" each proof entry of that kind, newest first: the concept's name linked to `source` (a path from the subject folder), then "Level <n>" unless `level` is null, the date, and "with help" if `assisted`; a tick at the right. Assignments first lists under "Open" each of `assignments`: its `title` linked to `source`, with "Capstone" if `capstone`, else "Level <n>" unless `level` is null. A tab with nothing to list says in one sentence when its work comes.
 
-**Tests.** Under "Next", each concept in the plan, with a lesson or `skipped`, that is `test_ready`, has no `needs` and is below `target`: its name, "Level <level + 1> test" (at level 0, unless `skipped`, "Level 1 test, after the lesson"), and a "Copy for chat" button that copies `Continue my AI Tutor lessons: I'm ready for the level <n> test on <name>`. Then "Passed", as above, for tests. With neither, one sentence.
+**Tests.** Under "Next", each concept in the plan, with a lesson or `skipped`, that is `test_ready` and has no `needs`: its name, "Level <level + 1> test" (at level 0, unless `skipped`, "Level 1 test, after the lesson"; with `test_wait`, add "in a new chat"), and a "Copy for chat" button that copies `Continue my AI Tutor lessons: I'm ready for the level <n> test on <name>`. Then "Passed", as above, for tests. With neither, one sentence.
 
 **Progress.** Every concept under its group, `Set aside` too. At the right, when due an accent pill, "Due", then four pips filled to `level`, a ring on the `target` pip. The quiet line says "Level 2, target 3", or at or above target "At target, level 2", and links the latest proof of a kind that has no tab, unless a `test` follows it in `proof` (oldest first): "Placed at level 2, 10 Dec" for diagnostic, else such as "Recall passed, 10 Dec". Quiet and without pips, "Due" still shown: a `Set aside` concept, "Not in your plan", and one that `PROGRESS` lacks, "Not assessed".
 

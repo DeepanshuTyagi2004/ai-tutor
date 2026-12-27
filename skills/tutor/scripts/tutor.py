@@ -46,7 +46,11 @@ def session_new(args):
     with store.edit(Path(args.folder)) as state:
         session = store.new_session(state, store.today(), Path(args.folder))
         status = rules.status(state, store.today())
-    return {"session": session, "status": status}
+    result = {"session": session, "status": status}
+    note = course.home_note(Path(args.folder))
+    if note:
+        result["course_home"] = note
+    return result
 
 
 def _source(folder, source):
