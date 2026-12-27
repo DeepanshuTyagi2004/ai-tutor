@@ -22,19 +22,16 @@ Do the steps in order; do not write them out in chat.
   - **`skim`:** a concept marked `skim` / `Skim lesson` (or legacy `Skip lesson`) in `roadmap.md`, or one they already showed or tested well on. **Never skip it.** Put a clear notice at the top: *"Skim lesson — based on what you already showed. Tell me anytime if you want the full deep dive."* Keep every key term, definition, simple explanation, and concrete example compact, with one quick analogy check that reveals them, and a lightweight visual (usually one static diagram or 2-3 step recap).
 - **Facts:** open one web page for anything unsure (`teaching.md`). Label made-up numbers as made up.
 
-## Step 2. Plan the connected running analogy
+## Step 2. Plan the simple running analogy
 
-Keep the whole lesson — and, when natural, the whole course — anchored in **one everyday running scenario** so every concept feels connected and builds into one finished system.
+Keep the whole lesson — and, when natural, the whole course — anchored in **one dead-simple everyday analogy** so every concept feels connected and builds into one finished system.
 
-- **Carry the thread across the course.** Reuse the course's running analogy and example request/project from lesson to lesson (record it briefly in `sessions/` and `data.js` if helpful). When `roadmap.md` defines `## Course project` (goal-aligned), align the running scenario and tasks with that project so lessons, assignments, and capstone build one working system. Each lesson picks up where the last one left off.
-- **One analogy per lesson, written in plain prose.** No miniature cartoon stories with drawn rooms, floor lines, faces, or hand-attached props — keep visuals simple and conventional (Step 5).
-- **Opening background (Part 1):** introduce in 4-6 short plain sentences:
-  1. who you are and what you do;
-  2. who needs something and what goes wrong if it fails;
-  3. what helper/system you work with and why you cannot do it alone;
-  4. the concrete real-world request/goal this lesson builds toward.
-- **Connected by *so* / *but*.** Every part begins directly from what the previous right answer caused (*"You did that, **so** this happened — **but** now this stands in the way"*). An idea joined only by "also", "another time", or "now imagine" gets folded into the part where it matters, not given its own disconnected question.
-- **Ending:** bring the whole running scenario together into the finished working thing, and hand one open thread to the next lesson.
+- **Keep analogies simple — never fancy or contrived.** Pick something anyone pictures in two seconds (texting a forgetful friend while cooking, packing a bag, a recipe card, splitting a bill). **Avoid** elaborate workplaces, multi-room buildings, "back rooms with no window", fake ticket/order lore, or disguised versions of the technical system.
+- **Tiny cast and tight length:** at most **2 everyday roles** (usually *you* + *one friend/helper*). Keep each situation to **3-4 short plain sentences (~45-65 words max)** so it reads easily on a phone screen. Introduce only what *this* question needs.
+- **Carry the thread across the course.** Reuse that simple everyday scenario (and real example) from lesson to lesson. When `roadmap.md` defines `## Course project` (goal-aligned), align the real examples and tasks with that project so lessons, assignments, and capstone build one working system.
+- **Plain prose only:** no cartoon stories with drawn rooms, floor lines, faces, or hand-attached props — keep visuals simple and conventional (Step 5).
+- **Connected by *so* / *but*.** Every part picks up from the previous right answer (*"That worked, **so** ... — **but** now ..."*). Fold side points into the part where they matter instead of adding disconnected detours.
+- **Ending:** bring the simple scenario and real system together into one working whole, and hand one thread to the next lesson.
 
 ## Step 3. Outline the plan table
 
@@ -42,14 +39,14 @@ One row per part. Keep it and the step 1 list in an HTML comment at the top of t
 
 | Column | Content |
 |---|---|
-| Problem / Situation | "You did (previous answer), so/but ..." — plain everyday words, zero unintroduced terms |
+| Problem / Situation | "You did (previous answer), so/but ..." — 3-4 short everyday sentences, zero jargon |
 | Question | Common-sense choice in the situation's words (no term from this row or later rows) |
 | Right answer | What solves the problem in the situation and why (causes the next row) |
 | Real name & definition | Exact term(s) and formal definition revealed *after* answering |
-| Real example | Same running request/numbers mapped into real code or values (inputs -> outputs) |
+| Real example | Concrete real code or values (inputs -> outputs) |
 | Visual | Simple static diagram, stepped animation (2-4 steps), table, or control — revealed after answering |
 
-Before writing, read only **Problem / Situation**, **Question**, and **Right answer** from top to bottom. Someone who knows nothing of the technical terms should follow one connected story and answer each question using common sense and prior knowledge.
+Before writing, read only **Problem / Situation**, **Question**, and **Right answer** from top to bottom. Someone who knows nothing of the subject should picture it in two seconds and answer each question using common sense.
 
 ## Step 4. Write each part in this order (predict, then reveal)
 
@@ -58,7 +55,7 @@ Before writing, read only **Problem / Situation**, **Question**, and **Right ans
 For each part, keep the **situation + question visible first**, and keep **everything after answering hidden until the learner picks an option and confidence level** (reveal automatically on reload if already answered in storage):
 
 ### Visible before answering
-1. **Situation / analogy background.** Three to five short sentences in plain everyday words — enough to answer without scrolling up: what you just did and what came of it, what happens now with concrete words/numbers, and what is needed right now. **Use zero unintroduced jargon** from this part or later parts. Keep the same people, roles, and running request from Part 1 (no surprise names).
+1. **Situation / simple analogy.** **3-4 short plain sentences (~45-65 words max)** — ordinary everyday life, at most 2 roles, zero fancy setup, zero unintroduced jargon. Enough to answer without scrolling up. Keep the same simple scenario from Part 1.
 2. **Question.** Three or four options, all in the situation's everyday words. Wrong ones are real mistakes people make. The right one is not the longest and rotates position. Every option has its own feedback explaining the thinking behind it.
 
 ### Revealed after answering (never before)

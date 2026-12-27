@@ -157,9 +157,12 @@ def test_connected_analogy_first_predict_then_reveal_rules():
     build = read_ref("page-build.md")
     replies = read_ref("page-replies.md")
 
-    # Connected running scenario across lesson and course, linked by so/but.
+    # Connected simple everyday analogy across lesson and course, linked by so/but.
     for wanted in (
-        "one everyday running scenario",
+        "one dead-simple everyday analogy",
+        "never fancy or contrived",
+        "2 everyday roles",
+        "3-4 short plain sentences",
         "Carry the thread across the course",
         "Connected by *so* / *but*",
         "Visible before answering",
@@ -173,11 +176,12 @@ def test_connected_analogy_first_predict_then_reveal_rules():
 
     # Order invariant: situation/question appears before Definition inside Step 4.
     step4 = pages.split("## Step 4.")[1].split("## Step 5.")[0]
-    assert step4.index("Situation / analogy background") < step4.index("Question.") < step4.index("Definition (required)")
+    assert step4.index("Situation / simple analogy") < step4.index("Question.") < step4.index("Definition (required)")
 
-    # Teaching and replies agree on analogy-first + mandatory definitions.
+    # Teaching and replies agree on simple analogy-first + mandatory definitions.
     assert "Only after they answer" in teaching
-    assert "running scenario" in teaching.lower()
+    assert "dead-simple everyday analogy" in teaching.lower()
+    assert "nothing fancy" in teaching.lower()
     assert "running scenario" in replies.lower()
 
     # page-build.md and Check mode enforce hidden .reveal before first answer.
