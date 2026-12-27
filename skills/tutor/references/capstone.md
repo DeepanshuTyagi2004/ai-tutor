@@ -28,7 +28,7 @@ In a course with pages whose home does not show the capstone, add it (`course-ho
 
 While `missing` lists concepts, say which are below target and write no brief. Otherwise it is an assignment (`ai-tutor:assign`) with `Capstone: yes` in place of `Level` and `Variant`, whose choice of concepts and levels does not apply:
 
-- one problem from their goal, using all the named concepts;
+- one problem from their goal, using all the named concepts (when `roadmap.md` defines `## Course project` and it still fits their current goal, integrate its milestones into the finished project; otherwise use a standalone problem from their goal and named concepts);
 - five to seven requirements. A joining one is marked with every concept it joins: `[<concept id>, <concept id>]`. Every named concept is marked on at least one, and at least one **cannot be met by any single concept**;
 - as mastery requirement, the two passes below, and that no level changes.
 

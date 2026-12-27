@@ -29,7 +29,7 @@ If you cannot run it, teach anyway: save Markdown notes, build pages as usual (`
 Without Python:
 
 - New subject: the yes creates nothing yet. At onboard's profile step, write `<root>/<subject>/profile.md` with your file tool, which creates the folders.
-- Next concept (there is no `available`): the first one in `roadmap.md` that is below level 2 and whose prerequisites (the specialist's Concepts table) are each at level 2, or at their target if lower. Levels come from `state.json`; with none, take the first one the session notes do not show as done.
+- Next concept (there is no `available`): the first one in `roadmap.md` not yet taught or skimmed whose prerequisites (the specialist's Concepts table) are each at level 2, or at their target if lower (one already at level 2+ or marked `skim` gets a fast skim pass). Levels come from `state.json`; with none, take the first one the session notes do not show as done.
 - Session id: `<YYYY-MM-DD>-<n>`, one more than the highest for today in `sessions/`.
 - Due reviews: read `state.json` (never write it). A concept with `level` above 0 and `due` today or earlier is due; offer at most three, and note the answers in the session note.
 

@@ -1,6 +1,6 @@
 # AI Tutor
 
-AI Tutor is a plugin that turns an AI coding client into a tutor that remembers your subject. It teaches, sets exercises and assignments, tests you for each level, and runs interview practice. It is made of nine skills and one Python script, and your notes and levels are saved in a folder you choose.
+AI Tutor is a plugin that turns an AI coding client into a tutor that remembers your subject. It teaches, sets exercises and assignments, tests you for each level, audits lesson visuals, and runs interview practice. It is made of ten skills and one Python script, and your notes and levels are saved in a folder you choose.
 
 > **Preview.** The script has automated tests. The pages the AI writes for you have none: they were tried in twenty-eight live courses. Much of the conversation behaviour is only lightly tested: many conversation tests have never run, and the instructions changed after the ones that did. See [What has been tested](#what-has-been-tested).
 
@@ -26,7 +26,7 @@ claude plugin marketplace add "<path to the repository>"
 claude plugin install ai-tutor@ai-tutor
 ```
 
-`claude plugin details ai-tutor@ai-tutor` should list nine skills.
+`claude plugin details ai-tutor@ai-tutor` should list ten skills.
 
 ### Codex and Cowork
 
@@ -55,8 +55,8 @@ What should happen:
 1. **Setup questions.** A few questions asked together, as clickable choices where your client has them: the folder (a full path you can accept), your goal, what you already know and the like. Answer in one go, skip any, or say "just start". Nothing is created until you say yes to a folder. Expect Claude Code to ask for permission to run the script, and to write outside the folder you started in.
 2. **Specialist.** It writes a file that says how to teach and check your first area; later areas get theirs when you reach them. It opens at most one web page, or none for a well-known area, and then marks the file unsourced. This takes a little time and uses your AI plan: see [Use less of your plan](#use-less-of-your-plan).
 3. **Level check.** Three to five questions: three or four at once, then one more message only if an answer leaves your level unclear. You can skip it. This check can place you at level 0, 1 or 2.
-4. **Roadmap.** A short ordered list of concepts with target levels. Change it, then approve it. Without a job description or a syllabus, it also says what it assumed and what it left out, and you can ask for a scope check against one official page. After a lesson the tutor may suggest one change with its reason, such as a short extra lesson or skipping what you already know. Nothing changes until you say yes.
-5. **First lesson.** It starts in the same reply that saves the roadmap, as a web page on your computer that asks one question at a time and explains as you go. It gives you the link.
+4. **Roadmap.** A short ordered list of concepts with target levels. Topics you already know or tested well on are **never skipped**: they stay on the roadmap marked `skim` so you still get a fast definition, terminology, explanation, and example, and you can ask to go deep anytime. Change it, then approve it. Without a job description or a syllabus, it also says what it assumed and what it left out, and you can ask for a scope check against one official page. After a lesson the tutor may suggest one change with its reason, such as a short extra lesson or marking a coming topic as `skim`. Nothing changes until you say yes.
+5. **First lesson.** It starts in the same reply that saves the roadmap, as a web page on your computer that opens each idea with a connected everyday situation and a common-sense question, then **after you answer** reveals the bridge, formal definition, terminology, simple explanation, concrete example, and a simple diagram or stepped animation. It gives you the link.
 
 Later, open the client in the same folder and say "continue my lessons". Other things to say: "give me an assignment", "I want to take the test", "where do I stand?", "run a mock interview".
 
@@ -78,11 +78,11 @@ Then start Claude Code like this each time:
 claude --model sonnet --setting-sources project --strict-mcp-config --tools "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Agent,Skill,AskUserQuestion"
 ```
 
-This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed. Keep `Agent` in the list: without it, no second agent can check the facts of your lessons.
+This leaves out your own settings, other plugins and connected tools for that session only. Nothing is changed or removed. Keep `Agent` in the list: without it, no second agent can check the facts or audit the visuals of your lessons.
 
 Six live setups started this way, each from the first message to a finished first lesson page, without the level check. Five of them processed about 440,000 to 540,000 tokens in 14 to 16 calls, most of them rereads of the conversation, and cost about $0.44 to $0.50 each at API prices. The latest, on nearly the present instructions, cost about $0.59, because its lesson and home page hold more. From version 0.3 lessons are deeper and are tested in a browser before you get them: twenty-one such setups or first lessons cost about $0.62 to $1.10. All these figures are from before the fact check was added, which costs more: in one trial, about a quarter more tokens over setup and a first lesson. The first lesson costs the most, because it also builds the look and the course home.
 
-Version 0.4.0 has not been measured against these figures. In one trial lesson its pages held about twice as much code as a 0.3.5 lesson on another topic, so expect it to cost more. Size targets were added after that trial, and nobody has measured their effect.
+Version 0.4.0 through 0.5.3 have not been measured against these figures. In 0.5.0–0.5.3 the core instruction rules replace cartoon-scene instructions with simple diagram rules, restore connected **simple** everyday-analogy predict-then-reveal, add goal-aligned course projects, and add the separate `animation-audit` skill. Live token use has not been measured yet.
 
 ## How it works
 
@@ -90,16 +90,18 @@ Version 0.4.0 has not been measured against these figures. In one trial lesson i
 
 Each concept is taught on an HTML page in your folder, made by the AI for you and your topic. Nothing ready-made ships with the plugin, only the rules the AI follows.
 
-- A lesson asks one everyday question at a time, with answers to choose from, then explains and shows the idea with an animation or something to try. Once you have an earlier concept, a short warm-up opens a lesson. Each new lesson page ends with a teach-back you can skip and a line on what you practised.
+- **Simple everyday analogy first, full definition after answering.** Each lesson (and across lessons where natural) follows one dead-simple everyday analogy (nothing fancy — 3-4 short sentences, max 2 roles) linked by cause and effect (*so* / *but*). Every part shows only the plain situation and a common-sense question first; **after you answer**, it reveals whether you were right, bridges the analogy to the real system (noting where it stops holding), and gives the formal **definition**, key **terminology**, **simple explanation**, **concrete example**, **contrast**, and a **visual**. Known or assessed-high topics are **never skipped**: they get a fast **skim** lesson that tells you it is being skimmed and lets you ask for the full deep dive anytime.
+- **Simple, audited visuals.** Instead of busy cartoon scenes, lessons use clean labeled diagrams (static when nothing changes) or short 2-4 step learner-paced animations (`Step i of n`, `Back`, `Next`, `Replay`, one active highlight, one plain caption). Before you get a lesson, the `animation-audit` skill reviews every visual for **correctness, simplicity, relevance, and coverage** — in a fresh second agent when available, or a self-audit pass otherwise.
+- Once you have an earlier concept, a short warm-up opens a lesson. Each new lesson page ends with a teach-back you can skip and a line on what you practised.
 - Before you get a new lesson, a second AI agent that did not write it checks its main claims, code and answers against web pages. The lesson says when, and against what. If no second agent or web access is there, it says it was not independently checked. This uses more of your AI plan.
-- A course home page has tabs for lessons, exercises, assignments, tests and your progress to your targets, with the reviews that are due above them. It says what to learn first where order matters, and links to the work you passed. A glossary keeps every new word.
+- A course home page has tabs for lessons (showing `Skim` where applicable), exercises, assignments, tests and your progress to your targets, with the reviews that are due above them. It says what to learn first where order matters, and links to the work you passed. A glossary keeps every new word with its definition, key terms, explanation, example, and optional contrast.
 - Write a doubt anywhere on the page, press the copy button, and paste the block into the chat. The tutor answers on the page. Reload to see it.
 
-Pages differ between learners, and one can have a mistake: tell the tutor and it fixes the page. Prefer to learn in the chat, or want shorter pages to save usage? Say so.
+Pages differ between learners, and one can have a mistake or confusing diagram: tell the tutor and it fixes or audits the page. Prefer to learn in the chat, or want shorter pages to save usage? Say so.
 
 ### Practice
 
-Exercises and assignments are practice. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
+Exercises and assignments are practice. When your goal is aligned with building something, the roadmap can define one **course project** that grows milestone by milestone across lessons, assignments, and the optional capstone — so you finish with a real working project of your own rather than disconnected exercises. You can get hints. The first hint is free. Any further hint marks the attempt as assisted. So does resubmitting after feedback told you what was wrong, so that resubmission cannot open the level 3 test. Asking for an assignment's solution voids that assignment.
 
 You can do assignments in any tool. The tutor reads your code first and asks before it runs it.
 
