@@ -207,6 +207,7 @@ def test_goal_aligned_connected_course_project_rules():
     assert "Project milestone" in review
     assert "grade" in review.lower()
     assert "## Course project" in capstone
+    assert "still fits their current goal" in capstone
     assert "## Course project" in pages
 
     sample_roadmap = (
@@ -220,3 +221,24 @@ def test_goal_aligned_connected_course_project_rules():
     assert roadmap.parse(sample_roadmap) == {"agent-loop": 3, "tool-calling": 3}
 
 
+def test_pr15_review_fixes():
+    exam = read_skill("exam")
+    plan = read_ref("plan-changes.md")
+    home = read_ref("course-home.md")
+    progress = read_skill("progress")
+    tutor = read_skill("tutor")
+    onboard = read_skill("onboard")
+    client_check = (Path(__file__).resolve().parents[2] / "docs" / "client-check.md").read_text(encoding="utf-8")
+
+    assert "inline `- skim -` tag" in exam
+    assert "legacy `skipped: true`" in plan
+    assert "ask once whether to switch it to the full lesson" in plan
+    assert "with any new `##` heading" in plan
+    assert "is `skimmed` or not at `target`" in home
+    assert "Skim planned" in home
+    assert "skim planned" in progress.lower()
+    assert "whose prerequisites are each at level 2" in tutor
+    assert "no untaught or unskimmed roadmap concept qualifies under step 5" in tutor
+    assert "with each prerequisite at level 2" in onboard
+    assert "ten separate skills" in client_check
+    assert "other nine" in client_check

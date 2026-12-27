@@ -11,7 +11,7 @@ Checked on 2026-12-25 with plugin version 0.1.0 on macOS. Results are `pass`, `f
 | The file is there in a new session | pass, after access is granted | not checked | not checked |
 | HTML file opens, copies text with a button, and reloads | pending (see note 2) | not checked | not checked |
 
-Shared files (`../tutor/`): work in Claude Code. **Unverified in Codex.** The plugin ships as nine separate skills; if Codex fails this check, the fallback is one `tutor` skill with the other eight as files in its `references/` folder.
+Shared files (`../tutor/`): work in Claude Code. **Unverified in Codex.** The plugin ships as ten separate skills; if Codex fails this check, the fallback is one `tutor` skill with the other nine as files in its `references/` folder.
 
 ## Claude Code details
 
